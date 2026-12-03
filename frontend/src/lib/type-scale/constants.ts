@@ -1,10 +1,11 @@
 /**
  * Viewport range over which every fluid value interpolates.
  * Below MIN the min size is used; above MAX the max size is used.
- * Match these to the Figma mobile and desktop frame widths.
+ * Desktop matches the Figma frames (1920). No mobile frames exist yet, so the
+ * mobile end is a standard 375 until the designer supplies mobile designs.
  */
 export const MIN_VIEWPORT_PX = 375;
-export const MAX_VIEWPORT_PX = 1440;
+export const MAX_VIEWPORT_PX = 1920; // Figma desktop frame width
 
 /** Browser root font size — used to convert px specs to rem (respects user zoom). */
 export const ROOT_FONT_SIZE_PX = 16;
