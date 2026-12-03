@@ -16,11 +16,13 @@ import localFont from "next/font/local";
  */
 
 /**
- * Helvetica Neue — designer-supplied (Linotype). Subset to Latin + ₹ and
- * converted to woff2. Weights shipped: Light 300, Roman 400 (+ Italic),
- * Medium 500, Bold 700. Original files in the designer's folder also include
- * UltraLight, Thin, Heavy, Black and other italics — add them here only when
- * a design actually uses them.
+ * Helvetica Neue LT Std — designer-supplied (Adobe/Linotype), matching the
+ * "Helvetica Neue LT Std" family used in Figma. Converted from .otf to woff2.
+ * Styles shipped (Linotype numbering): 45 Light 300, 55 Roman 400,
+ * 56 Italic 400, 65 Medium 500, 75 Bold 700. The designer's folder also has
+ * Ultra Light, Thin, Heavy, Black, Condensed and Extended cuts — add them
+ * only when a design uses them. Note: this family has no ₹ glyph; ₹ falls
+ * back to the next font in the stack.
  */
 export const helveticaNeue = localFont({
   src: [
