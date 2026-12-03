@@ -1,4 +1,4 @@
-import { Typography } from "@/shared/components/Typography";
+import { Typography } from "@/lib/Typography";
 
 export default function AdminDashboardPage() {
   return (
