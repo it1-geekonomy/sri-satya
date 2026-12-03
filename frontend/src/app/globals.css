@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* ─── Color tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+/* ─── Theme ────────────────────────────────────────────────────────────────────
+   --ff-helvetica-neue is set by next/font (src/lib/fonts.ts). Both roles use
+   Helvetica Neue for now; point --font-secondary at a new family if needed. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-primary: var(--ff-helvetica-neue, "Helvetica Neue"), Helvetica, Arial, sans-serif;
+  --font-secondary: var(--ff-helvetica-neue, "Helvetica Neue"), Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-secondary);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ─── Font utilities: family + weight in one class ────────────────────────────
+   `font-primary` / `font-secondary` come from @theme above. These add the
+   Figma-style "Family / Weight" pairs (Helvetica Neue ships 300/400/500/700), e.g. class="font-primary-bold".      */
+@utility font-primary-regular {
+  font-family: var(--font-primary);
+  font-weight: 400;
+}
+@utility font-primary-medium {
+  font-family: var(--font-primary);
+  font-weight: 500;
+}
+@utility font-primary-light {
+  font-family: var(--font-primary);
+  font-weight: 300;
+}
+@utility font-primary-bold {
+  font-family: var(--font-primary);
+  font-weight: 700;
+}
+@utility font-secondary-regular {
+  font-family: var(--font-secondary);
+  font-weight: 400;
+}
+@utility font-secondary-medium {
+  font-family: var(--font-secondary);
+  font-weight: 500;
+}
+@utility font-secondary-light {
+  font-family: var(--font-secondary);
+  font-weight: 300;
+}
+@utility font-secondary-bold {
+  font-family: var(--font-secondary);
+  font-weight: 700;
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+}
+
+/* ─── Fluid typography ────────────────────────────────────────────────────────
+   <Typography /> writes --typo-* vars inline (src/lib/type-scale/registry.ts).
+   Lives in @layer components so Tailwind utilities in className still win. */
+@layer components {
+  [data-typo-fluid] {
+    font-family: var(--typo-ff);
+    font-size: var(--typo-fs);
+    line-height: var(--typo-lh);
+    font-weight: var(--typo-fw);
+    letter-spacing: var(--typo-ls);
+    text-transform: var(--typo-tt);
+    text-wrap: pretty;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6)[data-typo-fluid] {
+    text-wrap: balance;
+  }
+}
