@@ -22,6 +22,9 @@
 
   --font-primary: var(--ff-helvetica-neue, "Helvetica Neue"), Helvetica, Arial, sans-serif;
   --font-secondary: var(--ff-helvetica-neue, "Helvetica Neue"), Helvetica, Arial, sans-serif;
+  --font-condensed: var(--ff-helvetica-neue-condensed, "Helvetica Neue LT Std"), "Arial Narrow", Arial, sans-serif;
+  --font-extended: var(--ff-helvetica-neue-extended, "Helvetica Neue LT Std"), Arial, sans-serif;
+  --font-outline: var(--ff-helvetica-neue-outline, "Helvetica Neue LT Std"), Arial, sans-serif;
   --font-switzer: var(--ff-switzer, "Switzer"), Arial, sans-serif;
   --font-manrope: var(--ff-manrope, "Manrope"), Arial, sans-serif;
   --font-sans: var(--font-secondary);
@@ -30,7 +33,7 @@
 
 /* ─── Font utilities: family + weight in one class ────────────────────────────
    `font-primary` / `font-secondary` come from @theme above. These add the
-   Figma-style "Family / Weight" pairs (Helvetica Neue ships 300/400/500/700), e.g. class="font-primary-bold".      */
+   Figma-style "Family / Weight" pairs (Helvetica Neue LT Std ships 100–900), e.g. class="font-primary-bold".      */
 @utility font-primary-regular {
   font-family: var(--font-primary);
   font-weight: 400;
@@ -62,6 +65,363 @@
 @utility font-secondary-bold {
   font-family: var(--font-secondary);
   font-weight: 700;
+}
+
+/* ─── Figma style classes: Helvetica Neue LT Std ─────────────────────────────
+   One class per Figma "Style" name — Figma shows "45 Light", you write
+   class="font-45-light". Each sets family + weight + italic. Size, line height
+   and letter spacing still come from <Typography> or Tailwind classes. */
+@utility font-23-ultra-light-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 23 Ultra Light Extended · Weight: 100 */
+  font-family: var(--font-extended);
+  font-weight: 100;
+  font-style: normal;
+}
+@utility font-23-ultra-light-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 23 Ultra Light Extended Oblique · Weight: 100 */
+  font-family: var(--font-extended);
+  font-weight: 100;
+  font-style: italic;
+}
+@utility font-25-ultra-light {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 25 Ultra Light · Weight: 100 */
+  font-family: var(--font-primary);
+  font-weight: 100;
+  font-style: normal;
+}
+@utility font-26-ultra-light-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 26 Ultra Light Italic · Weight: 100 */
+  font-family: var(--font-primary);
+  font-weight: 100;
+  font-style: italic;
+}
+@utility font-27-ultra-light-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 27 Ultra Light Condensed · Weight: 100 */
+  font-family: var(--font-condensed);
+  font-weight: 100;
+  font-style: normal;
+}
+@utility font-27-ultra-light-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 27 Ultra Light Condensed Oblique · Weight: 100 */
+  font-family: var(--font-condensed);
+  font-weight: 100;
+  font-style: italic;
+}
+@utility font-33-thin-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 33 Thin Extended · Weight: 200 */
+  font-family: var(--font-extended);
+  font-weight: 200;
+  font-style: normal;
+}
+@utility font-33-thin-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 33 Thin Extended Oblique · Weight: 200 */
+  font-family: var(--font-extended);
+  font-weight: 200;
+  font-style: italic;
+}
+@utility font-35-thin {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 35 Thin · Weight: 200 */
+  font-family: var(--font-primary);
+  font-weight: 200;
+  font-style: normal;
+}
+@utility font-36-thin-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 36 Thin Italic · Weight: 200 */
+  font-family: var(--font-primary);
+  font-weight: 200;
+  font-style: italic;
+}
+@utility font-37-thin-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 37 Thin Condensed · Weight: 200 */
+  font-family: var(--font-condensed);
+  font-weight: 200;
+  font-style: normal;
+}
+@utility font-37-thin-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 37 Thin Condensed Oblique · Weight: 200 */
+  font-family: var(--font-condensed);
+  font-weight: 200;
+  font-style: italic;
+}
+@utility font-43-light-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 43 Light Extended · Weight: 300 */
+  font-family: var(--font-extended);
+  font-weight: 300;
+  font-style: normal;
+}
+@utility font-43-light-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 43 Light Extended Oblique · Weight: 300 */
+  font-family: var(--font-extended);
+  font-weight: 300;
+  font-style: italic;
+}
+@utility font-45-light {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 45 Light · Weight: 300 */
+  font-family: var(--font-primary);
+  font-weight: 300;
+  font-style: normal;
+}
+@utility font-46-light-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 46 Light Italic · Weight: 300 */
+  font-family: var(--font-primary);
+  font-weight: 300;
+  font-style: italic;
+}
+@utility font-47-light-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 47 Light Condensed · Weight: 300 */
+  font-family: var(--font-condensed);
+  font-weight: 300;
+  font-style: normal;
+}
+@utility font-47-light-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 47 Light Condensed Oblique · Weight: 300 */
+  font-family: var(--font-condensed);
+  font-weight: 300;
+  font-style: italic;
+}
+@utility font-53-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 53 Extended · Weight: 400 */
+  font-family: var(--font-extended);
+  font-weight: 400;
+  font-style: normal;
+}
+@utility font-55-roman {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 55 Roman · Weight: 400 */
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-style: normal;
+}
+@utility font-56-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 56 Italic · Weight: 400 */
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-style: italic;
+}
+@utility font-57-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 57 Condensed · Weight: 400 */
+  font-family: var(--font-condensed);
+  font-weight: 400;
+  font-style: normal;
+}
+@utility font-57-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 57 Condensed Oblique · Weight: 400 */
+  font-family: var(--font-condensed);
+  font-weight: 400;
+  font-style: italic;
+}
+@utility font-63-medium-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 63 Medium Extended · Weight: 500 */
+  font-family: var(--font-extended);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-63-medium-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 63 Medium Extended Oblique · Weight: 500 */
+  font-family: var(--font-extended);
+  font-weight: 500;
+  font-style: italic;
+}
+@utility font-65-medium {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 65 Medium · Weight: 500 */
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-66-medium-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 66 Medium Italic · Weight: 500 */
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-style: italic;
+}
+@utility font-67-medium-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 67 Medium Condensed · Weight: 500 */
+  font-family: var(--font-condensed);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-67-medium-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 67 Medium Condensed Oblique · Weight: 500 */
+  font-family: var(--font-condensed);
+  font-weight: 500;
+  font-style: italic;
+}
+@utility font-73-bold-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 73 Bold Extended · Weight: 700 */
+  font-family: var(--font-extended);
+  font-weight: 700;
+  font-style: normal;
+}
+@utility font-73-bold-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 73 Bold Extended Oblique · Weight: 700 */
+  font-family: var(--font-extended);
+  font-weight: 700;
+  font-style: italic;
+}
+@utility font-75-bold {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 75 Bold · Weight: 700 */
+  font-family: var(--font-primary);
+  font-weight: 700;
+  font-style: normal;
+}
+@utility font-75-bold-outline {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 75 Bold Outline · Weight: 700 */
+  font-family: var(--font-outline);
+  font-weight: 700;
+  font-style: normal;
+}
+@utility font-76-bold-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 76 Bold Italic · Weight: 700 */
+  font-family: var(--font-primary);
+  font-weight: 700;
+  font-style: italic;
+}
+@utility font-77-bold-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 77 Bold Condensed · Weight: 700 */
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-style: normal;
+}
+@utility font-77-bold-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 77 Bold Condensed Oblique · Weight: 700 */
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-style: italic;
+}
+@utility font-83-heavy-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 83 Heavy Extended · Weight: 800 */
+  font-family: var(--font-extended);
+  font-weight: 800;
+  font-style: normal;
+}
+@utility font-83-heavy-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 83 Heavy Extended Oblique · Weight: 800 */
+  font-family: var(--font-extended);
+  font-weight: 800;
+  font-style: italic;
+}
+@utility font-85-heavy {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 85 Heavy · Weight: 800 */
+  font-family: var(--font-primary);
+  font-weight: 800;
+  font-style: normal;
+}
+@utility font-86-heavy-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 86 Heavy Italic · Weight: 800 */
+  font-family: var(--font-primary);
+  font-weight: 800;
+  font-style: italic;
+}
+@utility font-87-heavy-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 87 Heavy Condensed · Weight: 800 */
+  font-family: var(--font-condensed);
+  font-weight: 800;
+  font-style: normal;
+}
+@utility font-87-heavy-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 87 Heavy Condensed Oblique · Weight: 800 */
+  font-family: var(--font-condensed);
+  font-weight: 800;
+  font-style: italic;
+}
+@utility font-93-black-extended {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 93 Black Extended · Weight: 900 */
+  font-family: var(--font-extended);
+  font-weight: 900;
+  font-style: normal;
+}
+@utility font-93-black-extended-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 93 Black Extended Oblique · Weight: 900 */
+  font-family: var(--font-extended);
+  font-weight: 900;
+  font-style: italic;
+}
+@utility font-95-black {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 95 Black · Weight: 900 */
+  font-family: var(--font-primary);
+  font-weight: 900;
+  font-style: normal;
+}
+@utility font-96-black-italic {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 96 Black Italic · Weight: 900 */
+  font-family: var(--font-primary);
+  font-weight: 900;
+  font-style: italic;
+}
+@utility font-97-black-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 97 Black Condensed · Weight: 900 */
+  font-family: var(--font-condensed);
+  font-weight: 900;
+  font-style: normal;
+}
+@utility font-97-black-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 97 Black Condensed Oblique · Weight: 900 */
+  font-family: var(--font-condensed);
+  font-weight: 900;
+  font-style: italic;
+}
+@utility font-107-extra-black-condensed {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 107 Extra Black Condensed · Weight: 950 */
+  font-family: var(--font-condensed);
+  font-weight: 950;
+  font-style: normal;
+}
+@utility font-107-extra-black-condensed-oblique {
+  /* Figma → Font: Helvetica Neue LT Std · Style: 107 Extra Black Condensed Oblique · Weight: 950 */
+  font-family: var(--font-condensed);
+  font-weight: 950;
+  font-style: italic;
+}
+
+/* ─── Figma style classes: other fonts used in Figma ──────────────────────────
+   Rule: Figma Style has no number → font- + Font name + Style.
+   Helvetica Now Display and plain "Helvetica Neue" were not supplied by the
+   designer, so these classes use the closest Helvetica Neue LT Std style for
+   now. When the real font arrives, change only these classes. */
+@utility font-helvetica-now-display-bold {
+  /* Figma → Font: Helvetica Now Display · Style: Bold · Weight: 700
+     (font not supplied yet → Helvetica Neue LT Std 75 Bold) */
+  font-family: var(--font-primary);
+  font-weight: 700;
+  font-style: normal;
+}
+@utility font-helvetica-now-display-medium {
+  /* Figma → Font: Helvetica Now Display · Style: Medium · Weight: 500
+     (font not supplied yet → Helvetica Neue LT Std 65 Medium) */
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-helvetica-neue-light {
+  /* Figma → Font: Helvetica Neue · Style: Light · Weight: 300
+     (same design as Helvetica Neue LT Std 45 Light) */
+  font-family: var(--font-primary);
+  font-weight: 300;
+  font-style: normal;
+}
+@utility font-helvetica-neue-medium {
+  /* Figma → Font: Helvetica Neue · Style: Medium · Weight: 500
+     (same design as Helvetica Neue LT Std 65 Medium) */
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-switzer-regular {
+  /* Figma → Font: Switzer · Style: Regular · Weight: 400 */
+  font-family: var(--font-switzer);
+  font-weight: 400;
+  font-style: normal;
+}
+@utility font-switzer-medium {
+  /* Figma → Font: Switzer · Style: Medium · Weight: 500 */
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-manrope-regular {
+  /* Figma → Font: Manrope · Style: Regular · Weight: 400 */
+  font-family: var(--font-manrope);
+  font-weight: 400;
+  font-style: normal;
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────────── */

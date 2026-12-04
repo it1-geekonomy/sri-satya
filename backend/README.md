@@ -5,7 +5,7 @@ NestJS + TypeScript + PostgreSQL (Docker) + Prisma ORM + JWT Auth + Swagger.
 ## Stack
 
 - **NestJS** (TypeScript)
-- **PostgreSQL** via Docker (port `5437`)
+- **PostgreSQL** via Docker (port `5438`)
 - **Prisma ORM** (`prisma/schema.prisma`, migrations via Prisma Migrate)
 - **JWT + Role-based Auth** (`ADMIN`)
 - **Swagger** at `/api/docs`

@@ -207,6 +207,26 @@ type OwnProps<T extends ElementType> = {
 export type TypographyProps<T extends ElementType = "p"> = OwnProps<T> &
   Omit<ComponentPropsWithoutRef<T>, keyof OwnProps<T>>;
 
+/**
+ * True for font family / weight / style classes (font-primary, font-light,
+ * font-45-light, md:font-bold…). Font size classes are text-*, not font-*.
+ */
+const isFontClass = (cls: string) => /^font-/.test(cls.slice(cls.lastIndexOf(":") + 1));
+
+/**
+ * Variant classes, minus its font classes when the caller passes their own
+ * font (e.g. className="font-55-roman"), so the Figma font always wins —
+ * two font classes on one element would otherwise conflict unpredictably.
+ */
+function variantClasses(variantClassName: string, className?: string): string {
+  const hasFontOverride = className?.split(/\s+/).some(isFontClass) ?? false;
+  if (!hasFontOverride) return variantClassName;
+  return variantClassName
+    .split(/\s+/)
+    .filter((cls) => !isFontClass(cls))
+    .join(" ");
+}
+
 export function Typography<T extends ElementType = "p">({
   children,
   variant = "body-2",
@@ -221,7 +241,7 @@ export function Typography<T extends ElementType = "p">({
   return createElement(
     Component,
     {
-      className: cn(config.className, className),
+      className: cn(variantClasses(config.className, className), className),
       style: { fontSize: config.fontSize, ...style },
       ...rest,
     },
