@@ -5,14 +5,17 @@ services:
     image: pgvector/pgvector:pg16
     container_name: sri_satya_postgres
     restart: unless-stopped
+
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: ${DB_NAME:-sri_satya_db}
+
     ports:
       - "${DB_PORT:-5438}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 5s
