@@ -7,3 +7,4 @@ import { CdnService } from './cdn.service';
   exports: [CdnService],
 })
 export class StorageModule {}
+

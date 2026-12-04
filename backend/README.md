@@ -7,7 +7,7 @@ NestJS + TypeScript + PostgreSQL (Docker) + Prisma ORM + JWT Auth + Swagger.
 - **NestJS** (TypeScript)
 - **PostgreSQL** via Docker (port `5437`)
 - **Prisma ORM** (`prisma/schema.prisma`, migrations via Prisma Migrate)
-- **JWT + Role-based Auth** (`ADMIN`, `CONTENT`)
+- **JWT + Role-based Auth** (`ADMIN`)
 - **Swagger** at `/api/docs`
 
 ## Getting started
@@ -65,5 +65,5 @@ pnpm run start:dev
 
 1. Add your model to `prisma/schema.prisma` and run `pnpm run prisma:migrate:dev -- --name <change>`.
 2. Create a module folder using the Nest CLI: `npx nest g module modules/<name>`.
-3. Add DTOs (using `PaginationQueryDto` and `SeoFieldsDto` where needed), service (injecting `PrismaService`), and controller.
+3. Add DTOs (using `PaginationQueryDto` where needed), service (injecting `PrismaService`), and controller.
 4. Import the feature module into `src/app.module.ts`.

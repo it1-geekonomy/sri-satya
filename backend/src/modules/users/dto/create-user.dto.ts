@@ -21,12 +21,12 @@ export class CreateUserDto {
   @ApiPropertyOptional({
     enum: UserRole,
     example: UserRole.ADMIN,
-    description: 'User role (ADMIN or CONTENT, defaults to ADMIN)',
+    description: 'User role (ADMIN, defaults to ADMIN)',
     default: UserRole.ADMIN,
   })
   @IsOptional()
   @IsEnum(UserRole, {
-    message: 'role must be either ADMIN or CONTENT',
+    message: 'role must be ADMIN',
   })
   role?: UserRole;
 

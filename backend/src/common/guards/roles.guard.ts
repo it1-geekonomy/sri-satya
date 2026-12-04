@@ -65,7 +65,7 @@ export class RolesGuard extends JwtAuthGuard {
     }
 
     // 5. Default access policy for unannotated protected endpoints:
-    // Any authenticated user (ADMIN or CONTENT) is permitted to access general CMS modules.
+    // Any authenticated ADMIN user is permitted to access general CMS modules.
     return true;
   }
 }
