@@ -125,23 +125,41 @@ export class HomeBannersService {
     }
 
     if (file) {
-      const nextUrl = await this.cdnService.replace(
-        existing.bannerImageUrl,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      data.bannerImageUrl = await this.cdnService.upload(
         file,
         CDN_FOLDER,
         'image',
       );
-      if (nextUrl) {
-        data.bannerImageUrl = nextUrl;
-      }
     } else if (dto.bannerImageUrl !== undefined) {
       data.bannerImageUrl = dto.bannerImageUrl.trim();
     }
 
-    return this.prisma.homeBanner.update({
+    const updated = await this.prisma.homeBanner.update({
       where: { id },
       data,
     });
+
+    if (file && existing.bannerImageUrl !== updated.bannerImageUrl) {
+      await this.cdnService.delete(existing.bannerImageUrl);
+    }
+
+    return updated;
   }
 
   async remove(id: string) {
