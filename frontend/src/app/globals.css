@@ -432,3 +432,51 @@
   }
 }
 
+/* ─── Fluid typography ────────────────────────────────────────────────────────
+   Same system as HCG. <Typography /> writes --typo-* vars inline
+   (src/lib/type-scale/registry.ts):
+     < 640px     fixed mobile size        640–767px  fixed sm step
+     768–1023px  fixed md step            ≥ 1024px   fluid clamp up to 1920
+   Lives in @layer components so Tailwind utilities in className still win. */
+@layer components {
+  [data-typo-fluid] {
+    font-family: var(--typo-ff);
+    font-size: var(--typo-size-base);
+    line-height: var(--typo-lh);
+    font-weight: var(--typo-fw);
+    letter-spacing: var(--typo-ls);
+    text-transform: var(--typo-tt);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 640px) {
+    [data-typo-fluid] {
+      font-size: var(--typo-size-sm);
+    }
+  }
+
+  @media (min-width: 768px) {
+    [data-typo-fluid] {
+      font-size: var(--typo-size-md);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-typo-fluid] {
+      font-size: var(--typo-clamp);
+    }
+  }
+
+  :is(h1, h2, h3, h4, h5, h6)[data-typo-fluid] {
+    text-wrap: balance;
+  }
+}
+
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge / IE */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
