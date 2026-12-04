@@ -22,7 +22,7 @@ export function PurposeValues() {
                 key={item.title}
                 className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12 2xl:gap-28"
               >
-                <div className={cn("relative aspect-[781/265] w-full overflow-hidden", imageRight && "lg:order-2")}>
+                <div className={cn("relative aspect-3/1 w-full overflow-hidden", imageRight && "lg:order-2")}>
                   <Image
                     src={item.image.src}
                     alt={item.image.alt}

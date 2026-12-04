@@ -38,15 +38,15 @@ export function WhoWeAre() {
           </div>
         </div>
 
-        {/* One photo split into three panels; centre panel is taller. Widths/gaps = Figma 222 / 270 / 222, gap 13 (of 740). */}
-        <div className="flex w-full items-center gap-2 lg:gap-3 2xl:pl-17">
+        {/* One photo split into three panels; centre panel is taller. Figma widths 222 / 270 / 222 → columns 1 : 1.2 : 1. */}
+        <div className="grid grid-cols-[1fr_1.2fr_1fr] items-center gap-2 lg:gap-3 2xl:pl-17">
           <Image
             src={collage.left.src}
             width={collage.left.width}
             height={collage.left.height}
             alt=""
             sizes="(min-width: 1024px) 12vw, 30vw"
-            className="h-auto w-[30%]"
+            className="h-auto w-full"
           />
           <Image
             src={collage.center.src}
@@ -54,7 +54,7 @@ export function WhoWeAre() {
             height={collage.center.height}
             alt={collage.alt}
             sizes="(min-width: 1024px) 15vw, 37vw"
-            className="h-auto w-[36.486%]"
+            className="h-auto w-full"
           />
           <Image
             src={collage.right.src}
@@ -62,7 +62,7 @@ export function WhoWeAre() {
             height={collage.right.height}
             alt=""
             sizes="(min-width: 1024px) 12vw, 30vw"
-            className="h-auto w-[30%]"
+            className="h-auto w-full"
           />
         </div>
       </Container>

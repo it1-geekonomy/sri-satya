@@ -34,10 +34,10 @@ export function LeadershipTeam() {
                   className="object-cover"
                 />
                 {/* Dark fade behind name/role so the white text is readable.
-                    Figma: Leadership card › Rectangle 46 (133px of a 450px card, 3-stop linear gradient) */}
+                    Figma: Leadership card › Rectangle 46 (bottom third of the card, transparent → 45% black → black) */}
                 <div
                   aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-[29.6%] bg-linear-to-b from-transparent from-0% via-black/45 via-[32.5%] to-black to-[90.7%]"
+                  className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent via-black/45 to-black"
                 />
                 <figcaption className="absolute inset-x-0 bottom-0 flex flex-col px-8 pb-5 text-[#ffffff]">
                   <Typography variant="label-3" as="span" className="font-65-medium">
