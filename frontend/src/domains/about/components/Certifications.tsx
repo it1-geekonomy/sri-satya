@@ -10,7 +10,7 @@ export function Certifications() {
 
   return (
     <section aria-labelledby="certifications-title" className="bg-white">
-      <Container className="grid gap-10 pt-14 lg:pt-24 2xl:pt-36 pb-16 lg:pb-28 2xl:pb-39 xl:grid-cols-[auto_1fr] xl:items-center xl:gap-16 2xl:gap-24">
+      <Container className="grid gap-10 pt-14 lg:pt-24 2xl:pt-36 pb-16 lg:pb-28 2xl:pb-39 xl:grid-cols-3 xl:items-center xl:gap-16 2xl:gap-24">
         <div>
           <SectionEyebrow textCase="uppercase">{eyebrow}</SectionEyebrow>
           <Typography
@@ -23,13 +23,13 @@ export function Certifications() {
           </Typography>
           <Typography
             variant="body-2"
-            className="mt-4 lg:mt-8 2xl:mt-14 max-w-124 font-55-roman lowercase text-[#242424]"
+            className="mt-4 lg:mt-8 2xl:mt-14 font-55-roman lowercase text-[#242424]"
           >
             {text}
           </Typography>
         </div>
 
-        <ul className="grid gap-6 sm:grid-cols-2">
+        <ul className="grid gap-6 sm:grid-cols-2 xl:col-span-2">
           {items.map((item) => (
             <li key={item.src}>
               <Image

@@ -42,7 +42,7 @@ export function PurposeValues() {
                   </Typography>
                   <Typography
                     variant="body-2"
-                    className="max-w-187 font-55-roman lowercase text-[#242424]"
+                    className="font-55-roman lowercase text-[#242424]"
                   >
                     {item.text}
                   </Typography>

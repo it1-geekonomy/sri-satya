@@ -22,7 +22,7 @@ export function LeadershipTeam() {
           {title}
         </Typography>
 
-        <ul className="mx-auto mt-8 lg:mt-12 2xl:mt-17 grid max-w-312 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 lg:mt-12 2xl:mt-17 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 2xl:px-54">
           {members.map((member) => (
             <li key={member.name}>
               <figure className="relative aspect-[397/450] overflow-hidden">

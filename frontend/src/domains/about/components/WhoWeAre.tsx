@@ -11,7 +11,7 @@ export function WhoWeAre() {
   return (
     <section aria-labelledby="who-we-are-title" className="bg-white">
       <Container className="grid items-center gap-12 py-14 lg:py-20 2xl:py-29 lg:grid-cols-2 lg:gap-16">
-        <div className="flex flex-col gap-7 lg:gap-10 2xl:gap-12 lg:max-w-181">
+        <div className="flex flex-col gap-7 lg:gap-10 2xl:gap-12">
           <SectionEyebrow>{eyebrow}</SectionEyebrow>
 
           <div className="flex flex-col gap-5">
@@ -19,12 +19,12 @@ export function WhoWeAre() {
               id="who-we-are-title"
               variant="heading-5"
               as="h2"
-              className="max-w-165 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
+              className="2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
             >
               {title}
             </Typography>
 
-            <div className="flex flex-col gap-[1.5em]">
+            <div className="flex flex-col gap-5 2xl:gap-7">
               {paragraphs.map((text) => (
                 <Typography
                   key={text}
@@ -39,7 +39,7 @@ export function WhoWeAre() {
         </div>
 
         {/* One photo split into three panels; centre panel is taller. Widths/gaps = Figma 222 / 270 / 222, gap 13 (of 740). */}
-        <div className="mx-auto lg:mr-0 flex w-full max-w-185 items-center gap-[1.757%]">
+        <div className="flex w-full items-center gap-2 lg:gap-3 2xl:pl-17">
           <Image
             src={collage.left.src}
             width={collage.left.width}
