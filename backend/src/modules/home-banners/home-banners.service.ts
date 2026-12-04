@@ -116,6 +116,14 @@ export class HomeBannersService {
       status?: PrismaContentStatus;
     } = {};
 
+    if (dto.displayOrder !== undefined) {
+      data.displayOrder = dto.displayOrder;
+    }
+
+    if (dto.status !== undefined) {
+      data.status = dto.status as PrismaContentStatus;
+    }
+
     if (file) {
       const nextUrl = await this.cdnService.replace(
         existing.bannerImageUrl,
@@ -128,14 +136,6 @@ export class HomeBannersService {
       }
     } else if (dto.bannerImageUrl !== undefined) {
       data.bannerImageUrl = dto.bannerImageUrl.trim();
-    }
-
-    if (dto.displayOrder !== undefined) {
-      data.displayOrder = dto.displayOrder;
-    }
-
-    if (dto.status !== undefined) {
-      data.status = dto.status as PrismaContentStatus;
     }
 
     return this.prisma.homeBanner.update({
