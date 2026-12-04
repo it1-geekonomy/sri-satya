@@ -60,3 +60,28 @@ model HomeBanner {
   @@index([deletedAt], map: "idx_home_banners_deleted_at")
   @@map("home_banners")
 }
+
+model Project {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  category         String        @db.VarChar(100)
+  clientName       String?       @map("client_name") @db.VarChar(255)
+  location         String?       @db.VarChar(255)
+  serviceScope     String?       @map("service_scope") @db.VarChar(255)
+  projectCostCrore Decimal?      @map("project_cost_crore") @db.Decimal(10, 2)
+  shortDescription String?       @map("short_description") @db.Text
+  content          String?       @db.Text
+  cardImageUrl     String        @map("card_image_url") @db.Text
+  bannerImageUrl   String?       @map("banner_image_url") @db.Text
+  galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
+  isFeatured       Boolean       @default(false) @map("is_featured")
+  displayOrder     Int           @default(1) @map("display_order")
+  status           ContentStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([category], map: "idx_projects_category")
+  @@map("projects")
+}
