@@ -1,6 +1,6 @@
 export default () => ({
   nodeEnv: process.env.NODE_ENV ?? 'development',
-    port: parseInt(process.env.PORT ?? '6060', 10),
+  port: parseInt(process.env.PORT ?? '6060', 10),
   database: {
     url:
       process.env.DATABASE_URL ??
