@@ -55,8 +55,10 @@ const PROJECT_FORM_PROPERTIES = {
     type: 'array',
     items: { type: 'string', format: 'binary' },
   },
-  isFeatured: { type: 'boolean', default: false },
-  displayOrder: { type: 'integer', default: 1 },
+  displayOrder: {
+    type: 'integer',
+    description: 'Unique display order (auto-assigned if omitted)',
+  },
   status: {
     type: 'string',
     enum: Object.values(ContentStatus),

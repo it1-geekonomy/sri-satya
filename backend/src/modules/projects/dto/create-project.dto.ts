@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
-  IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -145,16 +144,11 @@ export class CreateProjectDto {
   @IsString({ each: true })
   galleryImages?: string[];
 
-  @ApiPropertyOptional({ default: false, description: 'Show on home page' })
-  @Transform(({ value }) => {
-    if (value === '' || value === null || value === undefined) return undefined;
-    return value === true || value === 'true';
+  @ApiPropertyOptional({
+    example: 1,
+    minimum: 0,
+    description: 'Unique display order (auto-assigned if omitted)',
   })
-  @IsOptional()
-  @IsBoolean()
-  isFeatured?: boolean;
-
-  @ApiPropertyOptional({ default: 1, minimum: 0 })
   @Transform(emptyToUndefined)
   @IsOptional()
   @Type(() => Number)

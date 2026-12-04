@@ -49,7 +49,12 @@ export class ProjectsService {
       throw new BadRequestException('cardImage file is required');
     }
 
+    const status = (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus;
     const slug = await this.resolveSlug(dto.title, dto.slug);
+    const displayOrder = await this.resolveDisplayOrder(
+      dto.displayOrder,
+      status,
+    );
     const media = await this.uploadMediaFiles(files);
 
     try {
@@ -67,9 +72,8 @@ export class ProjectsService {
           cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
           bannerImageUrl: media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
           galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
-          isFeatured: dto.isFeatured ?? false,
-          displayOrder: dto.displayOrder ?? 1,
-          status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
+          displayOrder,
+          status,
         },
       });
 
@@ -136,6 +140,15 @@ export class ProjectsService {
       dto.slug !== undefined
         ? await this.resolveSlug(dto.title ?? existing.title, dto.slug, id)
         : undefined;
+    const nextStatus =
+      (dto.status as PrismaContentStatus | undefined) ?? existing.status;
+    const nextOrder = dto.displayOrder ?? existing.displayOrder;
+    if (
+      nextStatus === PrismaContentStatus.published &&
+      (dto.status !== undefined || dto.displayOrder !== undefined)
+    ) {
+      await this.ensurePublishedDisplayOrderAvailable(nextOrder, id);
+    }
 
     const { mediaData, uploadedUrls, oldUrlsToDelete } =
       await this.prepareMediaUpdate(existing, dto, files);
@@ -153,7 +166,6 @@ export class ProjectsService {
           projectCostCrore: dto.projectCostCrore,
           shortDescription: nullableTrim(dto.shortDescription),
           content: dto.content,
-          isFeatured: dto.isFeatured,
           displayOrder: dto.displayOrder,
           status: dto.status as PrismaContentStatus | undefined,
           ...mediaData,
@@ -183,6 +195,12 @@ export class ProjectsService {
     if (!existing.deletedAt) {
       throw new BadRequestException('Project is not deleted');
     }
+    if (existing.status === PrismaContentStatus.published) {
+      await this.ensurePublishedDisplayOrderAvailable(
+        existing.displayOrder,
+        id,
+      );
+    }
     const restored = await this.prisma.project.update({
       where: { id },
       data: { deletedAt: null },
@@ -198,6 +216,44 @@ export class ProjectsService {
       throw new NotFoundException('Project not found');
     }
     return project;
+  }
+
+  private async ensurePublishedDisplayOrderAvailable(
+    displayOrder: number,
+    ignoreId?: string,
+  ) {
+    const conflict = await this.prisma.project.findFirst({
+      where: {
+        displayOrder,
+        status: PrismaContentStatus.published,
+        deletedAt: null,
+        ...(ignoreId ? { id: { not: ignoreId } } : {}),
+      },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new ConflictException(
+        `Display order ${displayOrder} is already in use by another published project`,
+      );
+    }
+  }
+
+  private async resolveDisplayOrder(
+    requestedOrder: number | undefined,
+    status: PrismaContentStatus,
+  ): Promise<number> {
+    if (status !== PrismaContentStatus.published) {
+      return requestedOrder ?? 1;
+    }
+    if (requestedOrder !== undefined) {
+      await this.ensurePublishedDisplayOrderAvailable(requestedOrder);
+      return requestedOrder;
+    }
+    const agg = await this.prisma.project.aggregate({
+      where: { status: PrismaContentStatus.published, deletedAt: null },
+      _max: { displayOrder: true },
+    });
+    return (agg._max.displayOrder ?? 0) + 1;
   }
 
   private async uploadMediaFiles(files: ProjectUploadFiles) {
@@ -293,9 +349,6 @@ export class ProjectsService {
 
     if (query.category?.trim()) {
       where.category = query.category.trim();
-    }
-    if (query.isFeatured !== undefined) {
-      where.isFeatured = query.isFeatured;
     }
     if (query.search?.trim()) {
       const term = query.search.trim();
