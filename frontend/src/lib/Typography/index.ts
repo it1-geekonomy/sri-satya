@@ -1,2 +1,1 @@
-export { Typography, type TypographyProps } from "./Typography";
-export { Typography as default } from "./Typography";
+export { Typography, type TypographyProps, type TypographyVariant } from "./Typography";
