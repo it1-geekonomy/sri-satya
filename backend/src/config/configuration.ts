@@ -1,10 +1,10 @@
 export default () => ({
   nodeEnv: process.env.NODE_ENV ?? 'development',
-  port: parseInt(process.env.PORT ?? '6060', 10),
+  port: parseInt(process.env.PORT ?? '7070', 10),
   database: {
     url:
       process.env.DATABASE_URL ??
-      'postgresql://postgres:postgres@localhost:5437/sri_satya_db?schema=public',
+      'postgresql://postgres:postgres@localhost:5438/sri_satya_db?schema=public',
   },
   jwt: {
     secret: process.env.JWT_SECRET ?? 'sri-satya-dev-jwt-secret-change-me',
