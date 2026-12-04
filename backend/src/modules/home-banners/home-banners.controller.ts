@@ -34,11 +34,15 @@ import {
   UpdateHomeBannerMultipartDto,
 } from './dto/home-banner-multipart.dto';
 import {
-  HomeBannerPaginationDto,
+  DeletedHomeBannerQueryDto,
   QueryHomeBannerDto,
 } from './dto/query-home-banner.dto';
 import { UpdateHomeBannerDto } from './dto/update-home-banner.dto';
 import { HomeBannersService } from './home-banners.service';
+
+const UNAUTHORIZED = {
+  description: 'Missing, invalid, or expired bearer token',
+};
 
 @ApiTags(ApiTagsConst.HOME_BANNERS)
 @Controller('home-banners')
@@ -71,9 +75,7 @@ export class HomeBannersController {
   @ApiCreatedResponse({
     description: 'Home banner created successfully',
   })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
-  })
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
   async create(
     @Body() dto: CreateHomeBannerDto,
     @UploadedFile() file?: CdnFile,
@@ -90,11 +92,13 @@ export class HomeBannersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List all home banners with pagination (admin)' })
   @ApiOkResponse({ description: 'Paginated list of home banners' })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
-  })
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
   async findAll(@Query() query: QueryHomeBannerDto) {
-    return this.homeBannersService.findAll(query);
+    const result = await this.homeBannersService.findAll(query);
+    return {
+      statusCode: HttpStatus.OK,
+      ...result,
+    };
   }
 
   @Get('deleted')
@@ -104,10 +108,8 @@ export class HomeBannersController {
     summary: 'List recently deleted home banners (CMS trash)',
   })
   @ApiOkResponse({ description: 'Paginated trash list' })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
-  })
-  async findDeleted(@Query() query: HomeBannerPaginationDto) {
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
+  async findDeleted(@Query() query: DeletedHomeBannerQueryDto) {
     const result = await this.homeBannersService.findDeleted(query);
     return {
       statusCode: HttpStatus.OK,
@@ -122,9 +124,7 @@ export class HomeBannersController {
   @ApiOkResponse({
     description: 'Home banner details',
   })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
-  })
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.homeBannersService.findOne(id);
     return {
@@ -143,9 +143,7 @@ export class HomeBannersController {
   @ApiOkResponse({
     description: 'Home banner updated successfully',
   })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
-  })
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateHomeBannerDto,
@@ -162,10 +160,10 @@ export class HomeBannersController {
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Restore soft-deleted home banner (admin)' })
-  @ApiOkResponse({ description: 'Home banner restored successfully' })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
+  @ApiOkResponse({
+    description: 'Home banner restored successfully',
   })
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
   async restore(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.homeBannersService.restore(id);
     return {
@@ -179,9 +177,7 @@ export class HomeBannersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Soft delete home banner (admin)' })
   @ApiOkResponse({ description: 'Home banner soft deleted successfully' })
-  @ApiUnauthorizedResponse({
-    description: 'Missing, invalid, or expired bearer token',
-  })
+  @ApiUnauthorizedResponse(UNAUTHORIZED)
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.homeBannersService.remove(id);
     return {

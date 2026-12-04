@@ -61,15 +61,20 @@ function form(
 const validFields = (extra: Record<string, string | number> = {}) => ({
   fullName: `Member ${TAG}`,
   designation: 'Director',
-  teamImageUrl: `${IMG}/m.webp`,
   ...extra,
+});
+
+const validFile = (name = 'member.png') => ({
+  content: new Uint8Array([1, 2, 3]),
+  type: 'image/png',
+  name,
 });
 
 async function createMember(fields: Record<string, string | number>) {
   const res = await api<{ data: TeamRecord }>('/teams', {
     method: 'POST',
     headers: auth(),
-    body: form(fields),
+    body: form(fields, validFile()),
   });
   assert.equal(res.status, 201, JSON.stringify(res.body));
   createdIds.push(res.body.data.id);
@@ -175,11 +180,8 @@ describe('Teams (Leadership) API', () => {
 
   describe('POST validation', () => {
     const cases: [string, Record<string, string | number>][] = [
-      [
-        'fullName missing',
-        { designation: 'Director', teamImageUrl: `${IMG}/a.webp` },
-      ],
-      ['designation missing', { fullName: 'A', teamImageUrl: `${IMG}/a.webp` }],
+      ['fullName missing', { designation: 'Director' }],
+      ['designation missing', { fullName: 'A' }],
       ['fullName empty', validFields({ fullName: '' })],
       ['fullName whitespace-only', validFields({ fullName: '   ' })],
       ['designation whitespace-only', validFields({ designation: '   ' })],
@@ -188,8 +190,7 @@ describe('Teams (Leadership) API', () => {
         'designation > 255 chars',
         validFields({ designation: 'x'.repeat(256) }),
       ],
-      ['teamImageUrl empty', validFields({ teamImageUrl: '' })],
-      ['teamImageUrl whitespace-only', validFields({ teamImageUrl: '   ' })],
+      ['teamImageUrl passed', validFields({ teamImageUrl: `${IMG}/a.webp` })],
       ['displayOrder 0', validFields({ displayOrder: 0 })],
       ['displayOrder negative', validFields({ displayOrder: -3 })],
       ['displayOrder not integer', validFields({ displayOrder: 'abc' })],
@@ -203,20 +204,20 @@ describe('Teams (Leadership) API', () => {
         const { status } = await api('/teams', {
           method: 'POST',
           headers: auth(),
-          body: form(fields),
+          body: form(fields, validFile()),
         });
         assert.equal(status, 400);
       });
     }
 
-    test('returns 400 when neither file nor teamImageUrl given', async () => {
+    test('returns 400 when file is missing', async () => {
       const { status, body } = await api<{ message: unknown }>('/teams', {
         method: 'POST',
         headers: auth(),
         body: form({ fullName: 'A', designation: 'B' }),
       });
       assert.equal(status, 400);
-      assert.match(JSON.stringify(body), /teamImageUrl/);
+      assert.match(JSON.stringify(body), /file/i);
     });
 
     test('accepts fullName/designation of exactly 255 chars', async () => {
@@ -274,20 +275,16 @@ describe('Teams (Leadership) API', () => {
       const { status, body } = await api<{ data: TeamRecord }>('/teams', {
         method: 'POST',
         headers: auth(),
-        body: form(
-          { ...base, teamImageUrl: `${IMG}/ignored.webp` },
-          {
-            content: new Uint8Array([1, 2, 3]),
-            type: 'image/webp',
-            name: 'Photo One.webp',
-          },
-        ),
+        body: form(base, {
+          content: new Uint8Array([1, 2, 3]),
+          type: 'image/webp',
+          name: 'Photo One.webp',
+        }),
       });
       assert.equal(status, 201, JSON.stringify(body));
       createdIds.push(body.data.id);
       uploadedId = body.data.id;
       uploadedUrl = body.data.teamImageUrl;
-      // file wins over teamImageUrl
       assert.ok(uploadedUrl.startsWith(`${cdnBaseUrl}/teams/`), uploadedUrl);
       assert.match(uploadedUrl, /photo-one\.webp$/);
       assert.deepEqual(s3Commands, ['PutObjectCommand']);
@@ -378,12 +375,11 @@ describe('Teams (Leadership) API', () => {
       const m = await createMember({
         fullName: `  Draft ${TAG}  `,
         designation: '  Treasurer  ',
-        teamImageUrl: `  ${IMG}/draft.webp  `,
       });
       draftId = m.id;
       assert.equal(m.fullName, `Draft ${TAG}`);
       assert.equal(m.designation, 'Treasurer');
-      assert.equal(m.teamImageUrl, `${IMG}/draft.webp`);
+      assert.ok(m.teamImageUrl.startsWith(`${cdnBaseUrl}/teams/`));
       assert.equal(m.displayOrder, 1);
       assert.equal(m.status, 'draft');
       assert.equal(m.deletedAt, null);
@@ -568,7 +564,7 @@ describe('Teams (Leadership) API', () => {
       ['empty fullName', { fullName: '' }],
       ['whitespace designation', { designation: '  ' }],
       ['fullName > 255', { fullName: 'x'.repeat(256) }],
-      ['empty teamImageUrl', { teamImageUrl: '' }],
+      ['teamImageUrl passed', { teamImageUrl: `${IMG}/a.webp` }],
       ['non-whitelisted field', { extra: 'x' }],
     ];
     for (const [name, fields] of bad) {
@@ -617,7 +613,7 @@ describe('Teams (Leadership) API', () => {
       assert.equal(body.data.designation, 'Vice President');
       assert.equal(body.data.displayOrder, 5);
       assert.equal(body.data.status, 'published');
-      assert.equal(body.data.teamImageUrl, `${IMG}/m.webp`);
+      assert.ok(body.data.teamImageUrl.startsWith(`${cdnBaseUrl}/teams/`));
     });
 
     test('updating only displayOrder preserves the rest and bumps updatedAt', async () => {
@@ -647,15 +643,14 @@ describe('Teams (Leadership) API', () => {
       assert.ok(!pub.body.data.some((m) => m.id === pubAId));
     });
 
-    test('updating only teamImageUrl (no file) trims it and does not touch CDN', async () => {
+    test('PATCH with teamImageUrl returns 400 and does not touch CDN', async () => {
       s3Commands.length = 0;
-      const { body } = await api<{ data: TeamRecord }>(`/teams/${pubAId}`, {
+      const { status } = await api<{ data: TeamRecord }>(`/teams/${pubAId}`, {
         method: 'PATCH',
         headers: auth(),
-        body: form({ teamImageUrl: `  ${IMG}/updated.webp  ` }),
+        body: form({ teamImageUrl: `${IMG}/updated.webp` }),
       });
-      assert.equal(body.data.teamImageUrl, `${IMG}/updated.webp`);
-      assert.equal(body.data.status, 'draft');
+      assert.equal(status, 400);
       assert.deepEqual(s3Commands, []);
     });
   });

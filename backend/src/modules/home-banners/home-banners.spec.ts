@@ -520,6 +520,18 @@ describe('Home Banners API', () => {
         headers: authHeaders(),
       });
       assert.equal(badSearch.status, 400);
+
+      const badIncludeDeleted = await apiRequest(
+        '/home-banners/deleted?includeDeleted=true',
+        { headers: authHeaders() },
+      );
+      assert.equal(badIncludeDeleted.status, 400);
+
+      const badOnlyDeleted = await apiRequest(
+        '/home-banners/deleted?onlyDeleted=true',
+        { headers: authHeaders() },
+      );
+      assert.equal(badOnlyDeleted.status, 400);
     });
 
     test('GET /api/home-banners/:id returns banner details', async () => {

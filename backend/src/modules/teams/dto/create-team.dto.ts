@@ -30,17 +30,6 @@ export class CreateTeamDto {
   @MaxLength(255)
   designation!: string;
 
-  @ApiPropertyOptional({
-    description:
-      'Public image URL. Optional if uploading an image file via the `file` field.',
-    example: 'https://cdn.example.com/teams/member-1.webp',
-  })
-  @IsOptional()
-  @Transform(trim)
-  @IsString()
-  @IsNotEmpty()
-  teamImageUrl?: string;
-
   @ApiPropertyOptional({ default: 1, minimum: 1, example: 1 })
   @IsOptional()
   @Type(() => Number)
