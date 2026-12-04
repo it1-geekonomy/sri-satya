@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { FONT_ROLES } from "@/lib/fonts";
 import { TYPO_VARS } from "./constants";
-import { fluid, fluidLineHeight } from "./fluid";
+import { getBreakpointFontSizes, type FluidSizes } from "./fluid";
 import { TYPOGRAPHY_SPECS, type TypographySpec, type TypographyVariant } from "./specs";
 
 export type ResolvedTypography = {
@@ -9,10 +9,11 @@ export type ResolvedTypography = {
   spec: TypographySpec;
   /** CSS custom properties consumed by `[data-typo-fluid]` in globals.css. */
   style: CSSProperties;
-  /** Human-readable computed values (used by the /fonts showcase). */
+  /** Per-breakpoint sizes (rem strings + px numbers). */
+  sizes: FluidSizes;
+  /** Human-readable computed values. */
   css: {
     fontFamily: string;
-    fontSize: string;
     lineHeight: string;
     fontWeight: number;
     letterSpacing: string;
@@ -22,11 +23,11 @@ export type ResolvedTypography = {
 
 function resolve(variant: TypographyVariant): ResolvedTypography {
   const spec: TypographySpec = TYPOGRAPHY_SPECS[variant];
+  const sizes = getBreakpointFontSizes(spec.size[0], spec.size[1]);
 
   const css = {
     fontFamily: FONT_ROLES[spec.family],
-    fontSize: fluid(spec.size[0], spec.size[1]),
-    lineHeight: fluidLineHeight(spec.lineHeight),
+    lineHeight: String(spec.lineHeight),
     fontWeight: spec.weight,
     letterSpacing: spec.tracking ? `${spec.tracking}em` : "normal",
     textTransform: spec.transform ?? "none",
@@ -34,14 +35,17 @@ function resolve(variant: TypographyVariant): ResolvedTypography {
 
   const style = {
     [TYPO_VARS.fontFamily]: css.fontFamily,
-    [TYPO_VARS.fontSize]: css.fontSize,
+    [TYPO_VARS.sizeBase]: sizes.base,
+    [TYPO_VARS.sizeSm]: sizes.sm,
+    [TYPO_VARS.sizeMd]: sizes.md,
+    [TYPO_VARS.clamp]: sizes.clamp,
     [TYPO_VARS.lineHeight]: css.lineHeight,
     [TYPO_VARS.fontWeight]: String(css.fontWeight),
     [TYPO_VARS.letterSpacing]: css.letterSpacing,
     [TYPO_VARS.textTransform]: css.textTransform,
   } as CSSProperties;
 
-  return { variant, spec, style, css };
+  return { variant, spec, style, sizes, css };
 }
 
 /** Pre-computed once at module load — zero runtime cost per render. */

@@ -16,15 +16,15 @@ export type TypographyProps<T extends ElementType = "p"> = OwnProps<T> &
 /**
  * Fluid, design-token driven text.
  *
- *   <Typography variant="h2">Section</Typography>
- *   <Typography variant="h1" as="h2">Looks like h1, is an h2</Typography>
- *   <Typography variant="body" className="text-foreground/70">…</Typography>
+ *   <Typography variant="heading-2">Section</Typography>
+ *   <Typography variant="heading-1" as="h2">Looks like heading-1, is an h2</Typography>
+ *   <Typography variant="body-2" className="text-foreground/70">…</Typography>
  *
  * Tailwind classes in `className` override the variant (the fluid rules live
  * in @layer components, utilities win).
  */
 export function Typography<T extends ElementType = "p">({
-  variant = "body",
+  variant = "body-2",
   as,
   className,
   style,
