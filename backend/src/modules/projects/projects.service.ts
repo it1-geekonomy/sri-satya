@@ -23,6 +23,9 @@ export type ProjectUploadFiles = {
   galleryImages?: CdnFile[];
 };
 
+const nullableTrim = (value?: string): string | null | undefined =>
+  value === undefined ? undefined : value.trim() || null;
+
 function slugify(value: string): string {
   return (
     value
@@ -42,36 +45,12 @@ export class ProjectsService {
   ) {}
 
   async create(dto: CreateProjectDto, files: ProjectUploadFiles = {}) {
-    const cardFile = files.cardImage?.[0];
-    const bannerFile = files.bannerImage?.[0];
-    const galleryFiles = files.galleryImages ?? [];
-
-    if (!cardFile && !dto.cardImageUrl?.trim()) {
+    if (!files.cardImage?.[0] && !dto.cardImageUrl?.trim()) {
       throw new BadRequestException('cardImage file is required');
     }
 
     const slug = await this.resolveSlug(dto.title, dto.slug);
-
-    const [cardImageUrl, bannerImageUrl, uploadedGallery] = await Promise.all([
-      cardFile
-        ? this.cdn.upload(cardFile, 'projects/cards', 'image')
-        : Promise.resolve(dto.cardImageUrl!.trim()),
-      bannerFile
-        ? this.cdn.upload(bannerFile, 'projects/banners', 'image')
-        : Promise.resolve(dto.bannerImageUrl?.trim() ?? null),
-      Promise.all(
-        galleryFiles.map((file) =>
-          this.cdn.upload(file, 'projects/gallery', 'image'),
-        ),
-      ),
-    ]);
-
-    const uploadedUrls = [
-      ...(cardFile ? [cardImageUrl] : []),
-      ...(bannerFile && bannerImageUrl ? [bannerImageUrl] : []),
-      ...uploadedGallery,
-    ];
-    const galleryImages = [...(dto.galleryImages ?? []), ...uploadedGallery];
+    const media = await this.uploadMediaFiles(files);
 
     try {
       const created = await this.prisma.project.create({
@@ -82,13 +61,12 @@ export class ProjectsService {
           clientName: dto.clientName?.trim(),
           location: dto.location?.trim(),
           serviceScope: dto.serviceScope?.trim(),
-          projectCostCrore:
-            dto.projectCostCrore !== undefined ? dto.projectCostCrore : null,
+          projectCostCrore: dto.projectCostCrore ?? null,
           shortDescription: dto.shortDescription?.trim(),
           content: dto.content,
-          cardImageUrl,
-          bannerImageUrl,
-          galleryImages,
+          cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
+          bannerImageUrl: media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
+          galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
           isFeatured: dto.isFeatured ?? false,
           displayOrder: dto.displayOrder ?? 1,
           status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
@@ -97,7 +75,7 @@ export class ProjectsService {
 
       return this.serialize(created);
     } catch (error) {
-      await this.deleteFromCdnSafe(uploadedUrls);
+      await this.deleteFromCdnSafe(media.uploadedUrls);
       throw error;
     }
   }
@@ -124,21 +102,14 @@ export class ProjectsService {
   }
 
   findAllPublished(query: QueryProjectsDto) {
-    const where: Prisma.ProjectWhereInput = {
-      status: PrismaContentStatus.published,
-      deletedAt: null,
-    };
-    return this.listProjects(where, query);
+    return this.listProjects(
+      { status: PrismaContentStatus.published, deletedAt: null },
+      query,
+    );
   }
 
   async findOne(id: string) {
-    const project = await this.prisma.project.findFirst({
-      where: { id, deletedAt: null },
-    });
-    if (!project) {
-      throw new NotFoundException('Project not found');
-    }
-    return this.serialize(project);
+    return this.serialize(await this.findActiveRow(id));
   }
 
   async findPublishedBySlug(slug: string) {
@@ -160,134 +131,44 @@ export class ProjectsService {
     dto: UpdateProjectDto,
     files: ProjectUploadFiles = {},
   ) {
-    const existing = await this.prisma.project.findFirst({
-      where: { id, deletedAt: null },
-    });
-    if (!existing) {
-      throw new NotFoundException('Project not found');
-    }
+    const existing = await this.findActiveRow(id);
+    const slug =
+      dto.slug !== undefined
+        ? await this.resolveSlug(dto.title ?? existing.title, dto.slug, id)
+        : undefined;
 
-    const cardFile = files.cardImage?.[0];
-    const bannerFile = files.bannerImage?.[0];
-    const galleryFiles = files.galleryImages ?? [];
+    const { mediaData, uploadedUrls, oldUrlsToDelete } =
+      await this.prepareMediaUpdate(existing, dto, files);
 
-    const data: Prisma.ProjectUpdateInput = {};
-
-    if (dto.title !== undefined) data.title = dto.title.trim();
-    if (dto.slug !== undefined) {
-      data.slug = await this.resolveSlug(
-        dto.title ?? existing.title,
-        dto.slug,
-        id,
-      );
-    }
-    if (dto.category !== undefined) data.category = dto.category.trim();
-    if (dto.clientName !== undefined) {
-      data.clientName = dto.clientName?.trim() || null;
-    }
-    if (dto.location !== undefined) {
-      data.location = dto.location?.trim() || null;
-    }
-    if (dto.serviceScope !== undefined) {
-      data.serviceScope = dto.serviceScope?.trim() || null;
-    }
-    if (dto.projectCostCrore !== undefined) {
-      data.projectCostCrore = dto.projectCostCrore;
-    }
-    if (dto.shortDescription !== undefined) {
-      data.shortDescription = dto.shortDescription?.trim() || null;
-    }
-    if (dto.content !== undefined) data.content = dto.content;
-
-    const uploadedUrls: string[] = [];
-    const oldUrlsToDelete: string[] = [];
-
-    if (cardFile) {
-      const uploadedCardUrl = await this.cdn.upload(
-        cardFile,
-        'projects/cards',
-        'image',
-      );
-      uploadedUrls.push(uploadedCardUrl);
-      data.cardImageUrl = uploadedCardUrl;
-      if (existing.cardImageUrl !== uploadedCardUrl) {
-        oldUrlsToDelete.push(existing.cardImageUrl);
-      }
-    } else if (dto.cardImageUrl !== undefined) {
-      data.cardImageUrl = dto.cardImageUrl.trim();
-    }
-
-    if (bannerFile) {
-      const uploadedBannerUrl = await this.cdn.upload(
-        bannerFile,
-        'projects/banners',
-        'image',
-      );
-      uploadedUrls.push(uploadedBannerUrl);
-      data.bannerImageUrl = uploadedBannerUrl;
-      if (
-        existing.bannerImageUrl &&
-        existing.bannerImageUrl !== uploadedBannerUrl
-      ) {
-        oldUrlsToDelete.push(existing.bannerImageUrl);
-      }
-    } else if (dto.bannerImageUrl !== undefined) {
-      data.bannerImageUrl = dto.bannerImageUrl?.trim() || null;
-    }
-
-    if (dto.galleryImages !== undefined || galleryFiles.length > 0) {
-      const existingGallery = Array.isArray(existing.galleryImages)
-        ? (existing.galleryImages as string[])
-        : [];
-      const keptGallery =
-        dto.galleryImages !== undefined ? dto.galleryImages : existingGallery;
-
-      if (dto.galleryImages !== undefined) {
-        const keptSet = new Set(keptGallery);
-        oldUrlsToDelete.push(
-          ...existingGallery.filter((url) => !keptSet.has(url)),
-        );
-      }
-
-      const uploadedGallery = await Promise.all(
-        galleryFiles.map((file) =>
-          this.cdn.upload(file, 'projects/gallery', 'image'),
-        ),
-      );
-      uploadedUrls.push(...uploadedGallery);
-
-      data.galleryImages = [...keptGallery, ...uploadedGallery];
-    }
-
-    if (dto.isFeatured !== undefined) data.isFeatured = dto.isFeatured;
-    if (dto.displayOrder !== undefined) data.displayOrder = dto.displayOrder;
-    if (dto.status !== undefined) {
-      data.status = dto.status as PrismaContentStatus;
-    }
-
-    let updated: Project;
     try {
-      updated = await this.prisma.project.update({
+      const updated = await this.prisma.project.update({
         where: { id },
-        data,
+        data: {
+          title: dto.title?.trim(),
+          slug,
+          category: dto.category?.trim(),
+          clientName: nullableTrim(dto.clientName),
+          location: nullableTrim(dto.location),
+          serviceScope: nullableTrim(dto.serviceScope),
+          projectCostCrore: dto.projectCostCrore,
+          shortDescription: nullableTrim(dto.shortDescription),
+          content: dto.content,
+          isFeatured: dto.isFeatured,
+          displayOrder: dto.displayOrder,
+          status: dto.status as PrismaContentStatus | undefined,
+          ...mediaData,
+        },
       });
+      await this.deleteFromCdnSafe(oldUrlsToDelete);
+      return this.serialize(updated);
     } catch (error) {
       await this.deleteFromCdnSafe(uploadedUrls);
       throw error;
     }
-
-    await this.deleteFromCdnSafe(oldUrlsToDelete);
-
-    return this.serialize(updated);
   }
 
   async remove(id: string) {
-    const existing = await this.prisma.project.findFirst({
-      where: { id, deletedAt: null },
-    });
-    if (!existing) {
-      throw new NotFoundException('Project not found');
-    }
+    await this.findActiveRow(id);
     await this.prisma.project.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -307,6 +188,95 @@ export class ProjectsService {
       data: { deletedAt: null },
     });
     return this.serialize(restored);
+  }
+
+  private async findActiveRow(id: string): Promise<Project> {
+    const project = await this.prisma.project.findFirst({
+      where: { id, deletedAt: null },
+    });
+    if (!project) {
+      throw new NotFoundException('Project not found');
+    }
+    return project;
+  }
+
+  private async uploadMediaFiles(files: ProjectUploadFiles) {
+    const cardFile = files.cardImage?.[0];
+    const bannerFile = files.bannerImage?.[0];
+    const galleryFiles = files.galleryImages ?? [];
+
+    const [cardUrl, bannerUrl, galleryUrls] = await Promise.all([
+      cardFile
+        ? this.cdn.upload(cardFile, 'projects/cards', 'image')
+        : Promise.resolve(undefined),
+      bannerFile
+        ? this.cdn.upload(bannerFile, 'projects/banners', 'image')
+        : Promise.resolve(undefined),
+      Promise.all(
+        galleryFiles.map((file) =>
+          this.cdn.upload(file, 'projects/gallery', 'image'),
+        ),
+      ),
+    ]);
+
+    const uploadedUrls = [
+      ...(cardUrl ? [cardUrl] : []),
+      ...(bannerUrl ? [bannerUrl] : []),
+      ...galleryUrls,
+    ];
+
+    return { cardUrl, bannerUrl, galleryUrls, uploadedUrls };
+  }
+
+  private async prepareMediaUpdate(
+    existing: Project,
+    dto: UpdateProjectDto,
+    files: ProjectUploadFiles,
+  ) {
+    const media = await this.uploadMediaFiles(files);
+    const oldUrlsToDelete: string[] = [];
+    const mediaData: Pick<
+      Prisma.ProjectUpdateInput,
+      'cardImageUrl' | 'bannerImageUrl' | 'galleryImages'
+    > = {};
+
+    if (media.cardUrl) {
+      mediaData.cardImageUrl = media.cardUrl;
+      if (existing.cardImageUrl !== media.cardUrl) {
+        oldUrlsToDelete.push(existing.cardImageUrl);
+      }
+    } else if (dto.cardImageUrl !== undefined) {
+      mediaData.cardImageUrl = dto.cardImageUrl.trim();
+    }
+
+    if (media.bannerUrl) {
+      mediaData.bannerImageUrl = media.bannerUrl;
+      if (
+        existing.bannerImageUrl &&
+        existing.bannerImageUrl !== media.bannerUrl
+      ) {
+        oldUrlsToDelete.push(existing.bannerImageUrl);
+      }
+    } else if (dto.bannerImageUrl !== undefined) {
+      mediaData.bannerImageUrl = nullableTrim(dto.bannerImageUrl);
+    }
+
+    if (dto.galleryImages !== undefined || media.galleryUrls.length > 0) {
+      const existingGallery = Array.isArray(existing.galleryImages)
+        ? (existing.galleryImages as string[])
+        : [];
+      const keptGallery = dto.galleryImages ?? existingGallery;
+
+      if (dto.galleryImages !== undefined) {
+        const keptSet = new Set(keptGallery);
+        oldUrlsToDelete.push(
+          ...existingGallery.filter((url) => !keptSet.has(url)),
+        );
+      }
+      mediaData.galleryImages = [...keptGallery, ...media.galleryUrls];
+    }
+
+    return { mediaData, uploadedUrls: media.uploadedUrls, oldUrlsToDelete };
   }
 
   private async listProjects(
