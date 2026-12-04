@@ -162,9 +162,30 @@ export class BlogsService {
 
   async update(id: string, dto: UpdateBlogDto, files?: BlogUploadFiles) {
     const existing = await this.findOne(id);
-    const cardFile = files?.cardImage?.[0];
-    const bannerFile = files?.bannerImage?.[0];
+    const data = await this.buildBlogUpdateData(id, dto, existing);
+    const uploadedUrls: string[] = [];
+    const urlsToDeleteAfterDb: string[] = [];
 
+    try {
+      return await this.uploadUpdateImagesAndSave(
+        id,
+        data,
+        existing,
+        files,
+        uploadedUrls,
+        urlsToDeleteAfterDb,
+      );
+    } catch (error) {
+      await this.cleanupCdnUrls(uploadedUrls);
+      this.rethrowKnownPrismaError(error);
+    }
+  }
+
+  private async buildBlogUpdateData(
+    id: string,
+    dto: UpdateBlogDto,
+    existing: Blog,
+  ): Promise<Prisma.BlogUpdateInput> {
     const data: Prisma.BlogUpdateInput = {};
 
     if (dto.slug !== undefined) {
@@ -174,7 +195,6 @@ export class BlogsService {
         id,
       );
     }
-
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.category !== undefined) data.category = dto.category;
     if (dto.blogDate !== undefined) data.blogDate = new Date(dto.blogDate);
@@ -186,43 +206,42 @@ export class BlogsService {
       data.status = dto.status as PrismaContentStatus;
     }
 
-    const uploadedUrls: string[] = [];
-    const urlsToDeleteAfterDb: string[] = [];
+    return data;
+  }
 
-    try {
-      if (cardFile) {
-        const nextCardUrl = await this.uploadTracked(cardFile, uploadedUrls);
-        data.cardImageUrl = nextCardUrl;
-        if (existing.cardImageUrl !== nextCardUrl) {
-          urlsToDeleteAfterDb.push(existing.cardImageUrl);
-        }
+  private async uploadUpdateImagesAndSave(
+    id: string,
+    data: Prisma.BlogUpdateInput,
+    existing: Blog,
+    files: BlogUploadFiles | undefined,
+    uploadedUrls: string[],
+    urlsToDeleteAfterDb: string[],
+  ) {
+    const cardFile = files?.cardImage?.[0];
+    const bannerFile = files?.bannerImage?.[0];
+
+    if (cardFile) {
+      const nextCardUrl = await this.uploadTracked(cardFile, uploadedUrls);
+      data.cardImageUrl = nextCardUrl;
+      if (existing.cardImageUrl !== nextCardUrl) {
+        urlsToDeleteAfterDb.push(existing.cardImageUrl);
       }
-
-      if (bannerFile) {
-        const nextBannerUrl = await this.uploadTracked(
-          bannerFile,
-          uploadedUrls,
-        );
-        data.bannerImageUrl = nextBannerUrl;
-        if (
-          existing.bannerImageUrl &&
-          existing.bannerImageUrl !== nextBannerUrl
-        ) {
-          urlsToDeleteAfterDb.push(existing.bannerImageUrl);
-        }
-      }
-
-      const updated = await this.prisma.blog.update({
-        where: { id },
-        data,
-      });
-
-      await this.cleanupCdnUrls(urlsToDeleteAfterDb);
-      return updated;
-    } catch (error) {
-      await this.cleanupCdnUrls(uploadedUrls);
-      this.rethrowKnownPrismaError(error);
     }
+
+    if (bannerFile) {
+      const nextBannerUrl = await this.uploadTracked(bannerFile, uploadedUrls);
+      data.bannerImageUrl = nextBannerUrl;
+      if (
+        existing.bannerImageUrl &&
+        existing.bannerImageUrl !== nextBannerUrl
+      ) {
+        urlsToDeleteAfterDb.push(existing.bannerImageUrl);
+      }
+    }
+
+    const updated = await this.prisma.blog.update({ where: { id }, data });
+    await this.cleanupCdnUrls(urlsToDeleteAfterDb);
+    return updated;
   }
 
   async remove(id: string) {
