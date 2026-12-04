@@ -4,7 +4,13 @@ Self-hosted font files loaded through `next/font/local` in `src/lib/fonts.ts`.
 
 | Family | Files | Styles |
 | --- | --- | --- |
-| Helvetica Neue LT Std | `HelveticaNeue/*.woff2` | 45 Light 300, 55 Roman 400, 56 Italic 400, 65 Medium 500, 75 Bold 700 |
+| Helvetica Neue LT Std | `HelveticaNeueLTStd/*.woff2` | 45 Light 300, 55 Roman 400, 56 Italic 400, 65 Medium 500, 75 Bold 700 |
+| Switzer | `Switzer/*.woff2` | Regular 400, Medium 500 — navbar links (`text-1`, `font-switzer`) |
+| Manrope | `Manrope/*.woff2` | Regular 400 — footer copyright (`caption-2`, `font-manrope`) |
+
+Not included: **Helvetica Now Display** (used in Figma for section labels and
+client tags). It is a paid Monotype font and no files were supplied; those
+styles use Helvetica Neue LT Std Medium/Bold until the files arrive.
 
 Notes
 

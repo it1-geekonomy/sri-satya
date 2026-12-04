@@ -153,7 +153,8 @@ const VARIANT_DEFS = {
   "text-1": {
     size: 18,
     tag: "span",
-    className: "font-secondary font-normal leading-[1.2] tracking-[0.04em] uppercase text-pretty",
+    // Figma: navbar links — Switzer Regular 17.83 / auto / 4% / UPPER
+    className: "font-switzer font-normal leading-[1.2] tracking-[0.04em] uppercase text-pretty",
   },
   "button-1": {
     size: 15,
@@ -164,6 +165,12 @@ const VARIANT_DEFS = {
     size: 12,
     tag: "span",
     className: "font-secondary font-normal leading-[1.5] tracking-[0.04em] uppercase text-pretty",
+  },
+  "caption-2": {
+    size: 16,
+    tag: "p",
+    // Figma: footer copyright — Manrope Regular 16 / 27.68px / 0%
+    className: "font-manrope font-normal leading-[1.73] text-pretty",
   },
 } as const satisfies Record<string, VariantDef>;
 

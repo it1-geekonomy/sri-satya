@@ -26,11 +26,11 @@ import localFont from "next/font/local";
  */
 export const helveticaNeue = localFont({
   src: [
-    { path: "../app/Fonts/HelveticaNeue/HelveticaNeue-Light.woff2", weight: "300", style: "normal" },
-    { path: "../app/Fonts/HelveticaNeue/HelveticaNeue-Roman.woff2", weight: "400", style: "normal" },
-    { path: "../app/Fonts/HelveticaNeue/HelveticaNeue-Italic.woff2", weight: "400", style: "italic" },
-    { path: "../app/Fonts/HelveticaNeue/HelveticaNeue-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../app/Fonts/HelveticaNeue/HelveticaNeue-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-45Light.woff2", weight: "300", style: "normal" },
+    { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-55Roman.woff2", weight: "400", style: "normal" },
+    { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-56Italic.woff2", weight: "400", style: "italic" },
+    { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-65Medium.woff2", weight: "500", style: "normal" },
+    { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-75Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--ff-helvetica-neue",
   display: "swap",
@@ -45,7 +45,33 @@ export const helveticaNeue = localFont({
  *   export const inter = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap" });
  */
 
-const fontInstances = [helveticaNeue];
+/**
+ * Switzer — Indian Type Foundry (Fontshare, free commercial licence).
+ * Figma: navbar links (Regular 400, Medium 500 for the active link).
+ */
+export const switzer = localFont({
+  src: [
+    { path: "../app/Fonts/Switzer/Switzer-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../app/Fonts/Switzer/Switzer-Medium.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--ff-switzer",
+  display: "swap",
+  fallback: ["Arial", "sans-serif"],
+});
+
+/**
+ * Manrope — open source (SIL OFL). Figma: footer copyright line (Regular 400).
+ * Not preloaded: it is only used at the bottom of the page.
+ */
+export const manrope = localFont({
+  src: [{ path: "../app/Fonts/Manrope/Manrope-Regular.woff2", weight: "400", style: "normal" }],
+  variable: "--ff-manrope",
+  display: "swap",
+  preload: false,
+  fallback: ["Arial", "sans-serif"],
+});
+
+const fontInstances = [helveticaNeue, switzer, manrope];
 
 /** Space-separated class list that sets every font CSS variable. Apply on <html>. */
 export const fontVariables = fontInstances.map((f) => f.variable).join(" ");

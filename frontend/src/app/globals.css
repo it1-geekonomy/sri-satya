@@ -22,6 +22,8 @@
 
   --font-primary: var(--ff-helvetica-neue, "Helvetica Neue"), Helvetica, Arial, sans-serif;
   --font-secondary: var(--ff-helvetica-neue, "Helvetica Neue"), Helvetica, Arial, sans-serif;
+  --font-switzer: var(--ff-switzer, "Switzer"), Arial, sans-serif;
+  --font-manrope: var(--ff-manrope, "Manrope"), Arial, sans-serif;
   --font-sans: var(--font-secondary);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
