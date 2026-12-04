@@ -54,6 +54,7 @@ describe('ProjectsService', () => {
       aggregate: ReturnType<typeof mock.fn>;
     };
     $transaction: ReturnType<typeof mock.fn>;
+    $executeRaw: ReturnType<typeof mock.fn>;
   };
   let cdnMock: {
     upload: ReturnType<typeof mock.fn>;
@@ -72,7 +73,13 @@ describe('ProjectsService', () => {
         count: mock.fn(),
         aggregate: mock.fn(),
       },
-      $transaction: mock.fn(),
+      $transaction: mock.fn(async (arg: unknown) => {
+        if (typeof arg === 'function') {
+          return (arg as (tx: unknown) => unknown)(prismaMock);
+        }
+        return Promise.all(arg as Promise<unknown>[]);
+      }),
+      $executeRaw: mock.fn(async () => 1),
     };
 
     cdnMock = {
@@ -105,7 +112,11 @@ describe('ProjectsService', () => {
       assert.equal(prismaMock.project.create.mock.callCount(), 0);
     });
 
-    it('throws ConflictException when explicit slug already exists', async () => {
+    it('throws ConflictException when explicit slug already exists and cleans up upload', async () => {
+      cdnMock.upload.mock.mockImplementationOnce(
+        async () => 'https://cdn.example.com/projects/cards/c.webp',
+        0,
+      );
       prismaMock.project.findUnique.mock.mockImplementationOnce(async () => ({
         id: 'existing-id',
       }));
@@ -122,10 +133,18 @@ describe('ProjectsService', () => {
           ),
         ConflictException,
       );
-      assert.equal(cdnMock.upload.mock.callCount(), 0);
+      assert.equal(cdnMock.delete.mock.callCount(), 1);
+      assert.equal(
+        cdnMock.delete.mock.calls[0].arguments[0],
+        'https://cdn.example.com/projects/cards/c.webp',
+      );
     });
 
-    it('throws ConflictException when creating published project with existing published displayOrder', async () => {
+    it('throws ConflictException when creating published project with existing published displayOrder and cleans up upload', async () => {
+      cdnMock.upload.mock.mockImplementationOnce(
+        async () => 'https://cdn.example.com/projects/cards/c.webp',
+        0,
+      );
       prismaMock.project.findUnique.mock.mockImplementationOnce(
         async () => null,
         0,
@@ -148,7 +167,12 @@ describe('ProjectsService', () => {
           ),
         ConflictException,
       );
-      assert.equal(cdnMock.upload.mock.callCount(), 0);
+      assert.equal(prismaMock.$executeRaw.mock.callCount(), 1);
+      assert.equal(cdnMock.delete.mock.callCount(), 1);
+      assert.equal(
+        cdnMock.delete.mock.calls[0].arguments[0],
+        'https://cdn.example.com/projects/cards/c.webp',
+      );
     });
 
     it('uploads card, banner, and gallery images, auto-suffixes duplicate slug, and assigns next published displayOrder', async () => {
@@ -426,13 +450,17 @@ describe('ProjectsService', () => {
       );
     });
 
-    it('throws ConflictException on update when published project displayOrder collides with another published project', async () => {
+    it('throws ConflictException on update when published project displayOrder collides and cleans up new upload', async () => {
       const existing = makeProjectRow({
         status: PrismaContentStatus.published,
         displayOrder: 2,
       });
       prismaMock.project.findFirst.mock.mockImplementationOnce(
         async () => existing,
+        0,
+      );
+      cdnMock.upload.mock.mockImplementationOnce(
+        async () => 'https://cdn.example.com/projects/cards/new-card.webp',
         0,
       );
       prismaMock.project.findFirst.mock.mockImplementationOnce(
@@ -449,7 +477,11 @@ describe('ProjectsService', () => {
           ),
         ConflictException,
       );
-      assert.equal(cdnMock.upload.mock.callCount(), 0);
+      assert.equal(prismaMock.$executeRaw.mock.callCount(), 1);
+      assert.deepEqual(
+        cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
+        ['https://cdn.example.com/projects/cards/new-card.webp'],
+      );
     });
 
     it('throws ConflictException when publishing a draft whose displayOrder is already used by a published project', async () => {

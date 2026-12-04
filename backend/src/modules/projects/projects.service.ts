@@ -50,31 +50,39 @@ export class ProjectsService {
     }
 
     const status = (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus;
-    const slug = await this.resolveSlug(dto.title, dto.slug);
-    const displayOrder = await this.resolveDisplayOrder(
-      dto.displayOrder,
-      status,
-    );
     const media = await this.uploadMediaFiles(files);
 
     try {
-      const created = await this.prisma.project.create({
-        data: {
-          title: dto.title.trim(),
-          slug,
-          category: dto.category.trim(),
-          clientName: dto.clientName?.trim(),
-          location: dto.location?.trim(),
-          serviceScope: dto.serviceScope?.trim(),
-          projectCostCrore: dto.projectCostCrore ?? null,
-          shortDescription: dto.shortDescription?.trim(),
-          content: dto.content,
-          cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
-          bannerImageUrl: media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
-          galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
-          displayOrder,
+      const created = await this.prisma.$transaction(async (tx) => {
+        if (status === PrismaContentStatus.published) {
+          await this.lockPublishedOrder(tx);
+        }
+        const slug = await this.resolveSlug(tx, dto.title, dto.slug);
+        const displayOrder = await this.resolveDisplayOrder(
+          tx,
+          dto.displayOrder,
           status,
-        },
+        );
+
+        return tx.project.create({
+          data: {
+            title: dto.title.trim(),
+            slug,
+            category: dto.category.trim(),
+            clientName: dto.clientName?.trim(),
+            location: dto.location?.trim(),
+            serviceScope: dto.serviceScope?.trim(),
+            projectCostCrore: dto.projectCostCrore ?? null,
+            shortDescription: dto.shortDescription?.trim(),
+            content: dto.content,
+            cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
+            bannerImageUrl:
+              media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
+            galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
+            displayOrder,
+            status,
+          },
+        });
       });
 
       return this.serialize(created);
@@ -136,41 +144,50 @@ export class ProjectsService {
     files: ProjectUploadFiles = {},
   ) {
     const existing = await this.findActiveRow(id);
-    const slug =
-      dto.slug !== undefined
-        ? await this.resolveSlug(dto.title ?? existing.title, dto.slug, id)
-        : undefined;
-    const nextStatus =
-      (dto.status as PrismaContentStatus | undefined) ?? existing.status;
-    const nextOrder = dto.displayOrder ?? existing.displayOrder;
-    if (
-      nextStatus === PrismaContentStatus.published &&
-      (dto.status !== undefined || dto.displayOrder !== undefined)
-    ) {
-      await this.ensurePublishedDisplayOrderAvailable(nextOrder, id);
-    }
-
     const { mediaData, uploadedUrls, oldUrlsToDelete } =
       await this.prepareMediaUpdate(existing, dto, files);
 
     try {
-      const updated = await this.prisma.project.update({
-        where: { id },
-        data: {
-          title: dto.title?.trim(),
-          slug,
-          category: dto.category?.trim(),
-          clientName: nullableTrim(dto.clientName),
-          location: nullableTrim(dto.location),
-          serviceScope: nullableTrim(dto.serviceScope),
-          projectCostCrore: dto.projectCostCrore,
-          shortDescription: nullableTrim(dto.shortDescription),
-          content: dto.content,
-          displayOrder: dto.displayOrder,
-          status: dto.status as PrismaContentStatus | undefined,
-          ...mediaData,
-        },
+      const updated = await this.prisma.$transaction(async (tx) => {
+        const slug =
+          dto.slug !== undefined
+            ? await this.resolveSlug(
+                tx,
+                dto.title ?? existing.title,
+                dto.slug,
+                id,
+              )
+            : undefined;
+        const nextStatus =
+          (dto.status as PrismaContentStatus | undefined) ?? existing.status;
+        const nextOrder = dto.displayOrder ?? existing.displayOrder;
+        if (
+          nextStatus === PrismaContentStatus.published &&
+          (dto.status !== undefined || dto.displayOrder !== undefined)
+        ) {
+          await this.lockPublishedOrder(tx);
+          await this.ensurePublishedDisplayOrderAvailable(tx, nextOrder, id);
+        }
+
+        return tx.project.update({
+          where: { id },
+          data: {
+            title: dto.title?.trim(),
+            slug,
+            category: dto.category?.trim(),
+            clientName: nullableTrim(dto.clientName),
+            location: nullableTrim(dto.location),
+            serviceScope: nullableTrim(dto.serviceScope),
+            projectCostCrore: dto.projectCostCrore,
+            shortDescription: nullableTrim(dto.shortDescription),
+            content: dto.content,
+            displayOrder: dto.displayOrder,
+            status: dto.status as PrismaContentStatus | undefined,
+            ...mediaData,
+          },
+        });
       });
+
       await this.deleteFromCdnSafe(oldUrlsToDelete);
       return this.serialize(updated);
     } catch (error) {
@@ -188,23 +205,28 @@ export class ProjectsService {
   }
 
   async restore(id: string) {
-    const existing = await this.prisma.project.findUnique({ where: { id } });
-    if (!existing) {
-      throw new NotFoundException('Project not found');
-    }
-    if (!existing.deletedAt) {
-      throw new BadRequestException('Project is not deleted');
-    }
-    if (existing.status === PrismaContentStatus.published) {
-      await this.ensurePublishedDisplayOrderAvailable(
-        existing.displayOrder,
-        id,
-      );
-    }
-    const restored = await this.prisma.project.update({
-      where: { id },
-      data: { deletedAt: null },
+    const restored = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.project.findUnique({ where: { id } });
+      if (!existing) {
+        throw new NotFoundException('Project not found');
+      }
+      if (!existing.deletedAt) {
+        throw new BadRequestException('Project is not deleted');
+      }
+      if (existing.status === PrismaContentStatus.published) {
+        await this.lockPublishedOrder(tx);
+        await this.ensurePublishedDisplayOrderAvailable(
+          tx,
+          existing.displayOrder,
+          id,
+        );
+      }
+      return tx.project.update({
+        where: { id },
+        data: { deletedAt: null },
+      });
     });
+
     return this.serialize(restored);
   }
 
@@ -218,11 +240,16 @@ export class ProjectsService {
     return project;
   }
 
+  private async lockPublishedOrder(tx: Prisma.TransactionClient) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('projects:published'))`;
+  }
+
   private async ensurePublishedDisplayOrderAvailable(
+    tx: Prisma.TransactionClient,
     displayOrder: number,
     ignoreId?: string,
   ) {
-    const conflict = await this.prisma.project.findFirst({
+    const conflict = await tx.project.findFirst({
       where: {
         displayOrder,
         status: PrismaContentStatus.published,
@@ -239,6 +266,7 @@ export class ProjectsService {
   }
 
   private async resolveDisplayOrder(
+    tx: Prisma.TransactionClient,
     requestedOrder: number | undefined,
     status: PrismaContentStatus,
   ): Promise<number> {
@@ -246,10 +274,10 @@ export class ProjectsService {
       return requestedOrder ?? 1;
     }
     if (requestedOrder !== undefined) {
-      await this.ensurePublishedDisplayOrderAvailable(requestedOrder);
+      await this.ensurePublishedDisplayOrderAvailable(tx, requestedOrder);
       return requestedOrder;
     }
-    const agg = await this.prisma.project.aggregate({
+    const agg = await tx.project.aggregate({
       where: { status: PrismaContentStatus.published, deletedAt: null },
       _max: { displayOrder: true },
     });
@@ -380,13 +408,14 @@ export class ProjectsService {
   }
 
   private async resolveSlug(
+    tx: Prisma.TransactionClient,
     title: string,
     requestedSlug?: string,
     ignoreId?: string,
   ): Promise<string> {
     if (requestedSlug?.trim()) {
       const explicit = slugify(requestedSlug);
-      const conflict = await this.prisma.project.findUnique({
+      const conflict = await tx.project.findUnique({
         where: { slug: explicit },
         select: { id: true },
       });
@@ -402,7 +431,7 @@ export class ProjectsService {
     let candidate = base;
     let suffix = 1;
     while (true) {
-      const existing = await this.prisma.project.findUnique({
+      const existing = await tx.project.findUnique({
         where: { slug: candidate },
         select: { id: true },
       });
