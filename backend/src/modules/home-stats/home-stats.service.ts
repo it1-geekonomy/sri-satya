@@ -68,6 +68,10 @@ export class HomeStatsService {
     return buildPaginatedResult(items, total, page, limit);
   }
 
+  findDeleted(query: QueryHomeStatsDto) {
+    return this.findAll({ ...query, onlyDeleted: true });
+  }
+
   findPublic() {
     return this.prisma.homeStat.findMany({
       where: {

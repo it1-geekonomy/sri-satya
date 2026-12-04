@@ -21,6 +21,7 @@ import {
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateHomeStatDto } from './dto/create-home-stat.dto';
 import { QueryHomeStatsDto } from './dto/query-home-stats.dto';
@@ -73,6 +74,19 @@ export class HomeStatsController {
       statusCode: HttpStatus.OK,
       data,
     };
+  }
+
+  @Get('deleted')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List recently deleted home stats (CMS trash)',
+  })
+  @ApiOkResponse({ description: 'Paginated trash list' })
+  @ApiUnauthorizedResponse({
+    description: 'Missing, invalid, or expired bearer token',
+  })
+  findDeleted(@Query() query: PaginationQueryDto) {
+    return this.homeStatsService.findDeleted(query);
   }
 
   @Get(':id')
