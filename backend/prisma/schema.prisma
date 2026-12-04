@@ -60,3 +60,24 @@ model HomeBanner {
   @@index([deletedAt], map: "idx_home_banners_deleted_at")
   @@map("home_banners")
 }
+
+model Blog {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  category         String        @db.VarChar(100)
+  blogDate         DateTime      @map("blog_date") @db.Date
+  shortDescription String?       @map("short_description") @db.Text
+  content          String?       @db.Text
+  cardImageUrl     String        @map("card_image_url") @db.Text
+  bannerImageUrl   String?       @map("banner_image_url") @db.Text
+  status           ContentStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([blogDate], map: "idx_blogs_blog_date")
+  @@index([category], map: "idx_blogs_category")
+  @@index([deletedAt], map: "idx_blogs_deleted_at")
+  @@map("blogs")
+}
