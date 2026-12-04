@@ -46,3 +46,17 @@ model HomeStat {
 
   @@map("home_stats")
 }
+
+model HomeBanner {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bannerImageUrl String        @map("banner_image_url") @db.Text
+  displayOrder   Int           @default(1) @map("display_order")
+  status         ContentStatus @default(draft)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_home_banners_status_order")
+  @@index([deletedAt], map: "idx_home_banners_deleted_at")
+  @@map("home_banners")
+}

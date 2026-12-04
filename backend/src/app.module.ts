@@ -7,6 +7,7 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { StorageModule } from './common/storage/storage.module';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
+import { HomeBannersModule } from './modules/home-banners/home-banners.module';
 import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -22,6 +23,7 @@ import { PrismaModule } from './prisma/prisma.module';
     StorageModule,
     AuthModule,
     UsersModule,
+    HomeBannersModule,
     HomeStatsModule,
   ],
   controllers: [AppController],
