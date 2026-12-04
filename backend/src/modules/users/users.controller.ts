@@ -22,7 +22,6 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
 
 @ApiTags(ApiTagsConst.USERS)
@@ -36,7 +35,6 @@ export class UsersController {
   @ApiOperation({ summary: 'Create user with role (admin)' })
   @ApiCreatedResponse({
     description: 'User created successfully',
-    type: User,
   })
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
@@ -65,7 +63,7 @@ export class UsersController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get user by id (admin)' })
-  @ApiOkResponse({ description: 'User details', type: User })
+  @ApiOkResponse({ description: 'User details' })
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
@@ -79,7 +77,7 @@ export class UsersController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update user details / role / password (admin)' })
-  @ApiOkResponse({ description: 'User updated successfully', type: User })
+  @ApiOkResponse({ description: 'User updated successfully' })
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
