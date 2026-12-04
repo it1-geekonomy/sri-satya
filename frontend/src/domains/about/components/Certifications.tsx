@@ -10,26 +10,26 @@ export function Certifications() {
 
   return (
     <section aria-labelledby="certifications-title" className="bg-white">
-      <Container className="grid gap-10 pt-14 lg:pt-24 2xl:pt-36 pb-16 lg:pb-28 2xl:pb-39.25 xl:grid-cols-[minmax(0,532px)_minmax(0,1040px)] xl:items-center xl:justify-between xl:gap-16 2xl:gap-24">
+      <Container className="grid gap-10 pt-14 lg:pt-24 2xl:pt-36 pb-16 lg:pb-28 2xl:pb-39 xl:grid-cols-[auto_1fr] xl:items-center xl:gap-16 2xl:gap-24">
         <div>
           <SectionEyebrow textCase="uppercase">{eyebrow}</SectionEyebrow>
           <Typography
             id="certifications-title"
             variant="heading-1"
             as="h2"
-            className="mt-5 lg:mt-8 2xl:mt-10.75 font-55-roman capitalize text-black"
+            className="mt-5 lg:mt-8 2xl:mt-11 font-55-roman capitalize text-[#000000]"
           >
             {title}
           </Typography>
           <Typography
             variant="body-2"
-            className="mt-4 lg:mt-8 2xl:mt-13.75 max-w-[494px] font-55-roman lowercase text-[#242424]"
+            className="mt-4 lg:mt-8 2xl:mt-14 max-w-124 font-55-roman lowercase text-[#242424]"
           >
             {text}
           </Typography>
         </div>
 
-        <ul className="grid gap-5.5 sm:grid-cols-2">
+        <ul className="grid gap-6 sm:grid-cols-2">
           {items.map((item) => (
             <li key={item.src}>
               <Image
@@ -38,7 +38,7 @@ export function Certifications() {
                 width={509}
                 height={294}
                 sizes="(min-width: 1280px) 27vw, (min-width: 640px) 50vw, 100vw"
-                className="h-auto w-full rounded-[14px]"
+                className="h-auto w-full rounded-2xl"
               />
             </li>
           ))}

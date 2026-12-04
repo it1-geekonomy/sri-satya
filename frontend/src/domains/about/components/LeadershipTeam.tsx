@@ -10,19 +10,19 @@ export function LeadershipTeam() {
 
   return (
     <section aria-labelledby="leadership-title" className="bg-[#0f0303]">
-      <Container className="pt-8 lg:pt-12 2xl:pt-14.5 pb-16 lg:pb-32 2xl:pb-60.25">
+      <Container className="pt-8 lg:pt-12 2xl:pt-15 pb-16 lg:pb-32 2xl:pb-60">
         <SectionEyebrow tone="light">{eyebrow}</SectionEyebrow>
 
         <Typography
           id="leadership-title"
           variant="heading-1"
           as="h2"
-          className="mt-10 lg:mt-16 2xl:mt-25.5 text-center font-55-roman uppercase text-white"
+          className="mt-10 lg:mt-16 2xl:mt-26 text-center font-55-roman uppercase text-[#ffffff]"
         >
           {title}
         </Typography>
 
-        <ul className="mx-auto mt-8 lg:mt-12 2xl:mt-17 grid max-w-[1247px] gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mx-auto mt-8 lg:mt-12 2xl:mt-17 grid max-w-312 gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((member) => (
             <li key={member.name}>
               <figure className="relative aspect-[397/450] overflow-hidden">
@@ -39,7 +39,7 @@ export function LeadershipTeam() {
                   aria-hidden
                   className="absolute inset-x-0 bottom-0 h-[29.6%] bg-linear-to-b from-transparent from-0% via-black/45 via-[32.5%] to-black to-[90.7%]"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 flex flex-col px-8 pb-4.5 text-white">
+                <figcaption className="absolute inset-x-0 bottom-0 flex flex-col px-8 pb-5 text-[#ffffff]">
                   <Typography variant="label-3" as="span" className="font-65-medium">
                     {member.name}
                   </Typography>

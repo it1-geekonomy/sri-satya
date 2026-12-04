@@ -22,7 +22,7 @@ export function SectionEyebrow({ children, tone = "dark", textCase = "capitalize
       <Typography
         variant="label-2"
         as="p"
-        className={cn("font-55-roman", textCase, tone === "light" ? "text-white" : "text-black")}
+        className={cn("font-55-roman", textCase, tone === "light" ? "text-[#ffffff]" : "text-[#000000]")}
       >
         {children}
       </Typography>

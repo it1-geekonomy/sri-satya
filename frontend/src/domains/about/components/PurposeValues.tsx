@@ -11,16 +11,16 @@ export function PurposeValues() {
 
   return (
     <section aria-label="Our purpose and values" className="bg-white">
-      <Container className="pt-4 lg:pt-8 2xl:pt-10.5 pb-14 lg:pb-16 2xl:pb-21.75">
+      <Container className="pt-4 lg:pt-8 2xl:pt-11 pb-14 lg:pb-16 2xl:pb-22">
         <SectionEyebrow>{eyebrow}</SectionEyebrow>
 
-        <div className="mt-6 lg:mt-8 2xl:mt-9.5 flex flex-col gap-12 lg:gap-16 2xl:gap-23.5">
+        <div className="mt-6 lg:mt-8 2xl:mt-10 flex flex-col gap-12 lg:gap-16 2xl:gap-24">
           {items.map((item, index) => {
             const imageRight = index % 2 === 1;
             return (
               <article
                 key={item.title}
-                className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12 2xl:gap-27.5"
+                className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12 2xl:gap-28"
               >
                 <div className={cn("relative aspect-[781/265] w-full overflow-hidden", imageRight && "lg:order-2")}>
                   <Image
@@ -32,17 +32,17 @@ export function PurposeValues() {
                   />
                 </div>
 
-                <div className={cn("flex flex-col gap-3.5 lg:pt-2 2xl:pt-3.25", imageRight && "lg:order-1")}>
+                <div className={cn("flex flex-col gap-3.5 lg:pt-2 2xl:pt-3", imageRight && "lg:order-1")}>
                   <Typography
                     variant="heading-1"
                     as="h3"
-                    className="font-55-roman capitalize text-black"
+                    className="font-55-roman capitalize text-[#000000]"
                   >
                     {item.title}
                   </Typography>
                   <Typography
                     variant="body-2"
-                    className="max-w-[748px] font-55-roman lowercase text-[#242424]"
+                    className="max-w-187 font-55-roman lowercase text-[#242424]"
                   >
                     {item.text}
                   </Typography>
