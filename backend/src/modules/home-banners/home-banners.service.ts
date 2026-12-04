@@ -9,6 +9,7 @@ import {
   Prisma,
   ContentStatus as PrismaContentStatus,
 } from '@prisma/client';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   buildPaginatedResult,
   type PaginatedResult,
@@ -16,10 +17,7 @@ import {
 import { CdnFile, CdnService } from '../../common/storage/cdn.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateHomeBannerDto } from './dto/create-home-banner.dto';
-import {
-  DeletedHomeBannerQueryDto,
-  QueryHomeBannerDto,
-} from './dto/query-home-banner.dto';
+import { QueryHomeBannerDto } from './dto/query-home-banner.dto';
 import { UpdateHomeBannerDto } from './dto/update-home-banner.dto';
 
 const CDN_FOLDER = 'home-banners';
@@ -106,7 +104,7 @@ export class HomeBannersService {
   }
 
   findDeleted(
-    query: DeletedHomeBannerQueryDto,
+    query: PaginationQueryDto,
   ): Promise<PaginatedResult<PrismaHomeBanner>> {
     return this.findAll({ ...query, onlyDeleted: true });
   }

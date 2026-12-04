@@ -26,6 +26,7 @@ import {
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateHomeBannerDto } from './dto/create-home-banner.dto';
@@ -33,10 +34,7 @@ import {
   CreateHomeBannerMultipartDto,
   UpdateHomeBannerMultipartDto,
 } from './dto/home-banner-multipart.dto';
-import {
-  DeletedHomeBannerQueryDto,
-  QueryHomeBannerDto,
-} from './dto/query-home-banner.dto';
+import { QueryHomeBannerDto } from './dto/query-home-banner.dto';
 import { UpdateHomeBannerDto } from './dto/update-home-banner.dto';
 import { HomeBannersService } from './home-banners.service';
 
@@ -109,7 +107,7 @@ export class HomeBannersController {
   })
   @ApiOkResponse({ description: 'Paginated trash list' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
-  async findDeleted(@Query() query: DeletedHomeBannerQueryDto) {
+  async findDeleted(@Query() query: PaginationQueryDto) {
     const result = await this.homeBannersService.findDeleted(query);
     return {
       statusCode: HttpStatus.OK,

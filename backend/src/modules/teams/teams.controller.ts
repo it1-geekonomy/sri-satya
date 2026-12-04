@@ -26,10 +26,11 @@ import {
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateTeamDto } from './dto/create-team.dto';
-import { DeletedTeamQueryDto, QueryTeamDto } from './dto/query-team.dto';
+import { QueryTeamDto } from './dto/query-team.dto';
 import {
   CreateTeamMultipartDto,
   UpdateTeamMultipartDto,
@@ -92,7 +93,7 @@ export class TeamsController {
   @ApiOperation({ summary: 'List recently deleted team members (CMS trash)' })
   @ApiOkResponse({ description: 'Paginated trash list' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
-  async findDeleted(@Query() query: DeletedTeamQueryDto) {
+  async findDeleted(@Query() query: PaginationQueryDto) {
     const result = await this.teamsService.findDeleted(query);
     return { statusCode: HttpStatus.OK, ...result };
   }

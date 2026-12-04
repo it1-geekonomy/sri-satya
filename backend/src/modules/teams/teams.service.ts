@@ -9,6 +9,7 @@ import {
   ContentStatus as PrismaContentStatus,
   Team as PrismaTeam,
 } from '@prisma/client';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   buildPaginatedResult,
   type PaginatedResult,
@@ -16,7 +17,7 @@ import {
 import { CdnFile, CdnService } from '../../common/storage/cdn.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTeamDto } from './dto/create-team.dto';
-import { DeletedTeamQueryDto, QueryTeamDto } from './dto/query-team.dto';
+import { QueryTeamDto } from './dto/query-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 
 const CDN_FOLDER = 'teams';
@@ -100,9 +101,7 @@ export class TeamsService {
     return buildPaginatedResult(data, total, page, limit);
   }
 
-  findDeleted(
-    query: DeletedTeamQueryDto,
-  ): Promise<PaginatedResult<PrismaTeam>> {
+  findDeleted(query: PaginationQueryDto): Promise<PaginatedResult<PrismaTeam>> {
     return this.findAll({ ...query, onlyDeleted: true });
   }
 

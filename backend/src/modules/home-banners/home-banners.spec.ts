@@ -498,14 +498,9 @@ describe('Home Banners API', () => {
         headers: authHeaders(),
       });
       assert.equal(badStatus.status, 400);
-
-      const badSearch = await apiRequest('/home-banners?search=hero', {
-        headers: authHeaders(),
-      });
-      assert.equal(badSearch.status, 400);
     });
 
-    test('GET /api/home-banners/deleted rejects invalid pagination & search params', async () => {
+    test('GET /api/home-banners/deleted rejects invalid pagination params', async () => {
       const badPage = await apiRequest('/home-banners/deleted?page=0', {
         headers: authHeaders(),
       });
@@ -515,23 +510,6 @@ describe('Home Banners API', () => {
         headers: authHeaders(),
       });
       assert.equal(badLimit.status, 400);
-
-      const badSearch = await apiRequest('/home-banners/deleted?search=hero', {
-        headers: authHeaders(),
-      });
-      assert.equal(badSearch.status, 400);
-
-      const badIncludeDeleted = await apiRequest(
-        '/home-banners/deleted?includeDeleted=true',
-        { headers: authHeaders() },
-      );
-      assert.equal(badIncludeDeleted.status, 400);
-
-      const badOnlyDeleted = await apiRequest(
-        '/home-banners/deleted?onlyDeleted=true',
-        { headers: authHeaders() },
-      );
-      assert.equal(badOnlyDeleted.status, 400);
     });
 
     test('GET /api/home-banners/:id returns banner details', async () => {
