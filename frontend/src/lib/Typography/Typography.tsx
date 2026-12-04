@@ -115,6 +115,11 @@ const VARIANT_DEFS = {
     tag: "p",
     className: "font-secondary font-light leading-[1.56] text-pretty",
   },
+  body: {
+    size: 16,
+    tag: "p",
+    className: "font-secondary font-light leading-[1.5] tracking-[0.04em] text-pretty",
+  },
   "body-2": {
     size: 20,
     tag: "p",
