@@ -5,4 +5,5 @@ export const ApiTagsConst = {
   HOME_BANNERS: 'home-banners',
   HOME_STATS: 'home-stats',
   TEAMS: 'teams',
+  PROJECTS: 'projects',
 } as const;

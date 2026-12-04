@@ -172,6 +172,12 @@ const VARIANT_DEFS = {
     // Figma: footer copyright — Manrope Regular 16 / 27.68px / 0%
     className: "font-manrope font-normal leading-[1.73] text-pretty",
   },
+  "caption-3": {
+    size: 9,
+    tag: "span",
+    // Figma: CTA label — Helvetica Now Display Bold 9.44 (kept at 9) / 150% / 40% / UPPER
+    className: "font-secondary font-bold leading-[1.5] tracking-[0.4em] uppercase text-pretty",
+  },
 } as const satisfies Record<string, VariantDef>;
 
 export type TypographyVariant = keyof typeof VARIANT_DEFS;
