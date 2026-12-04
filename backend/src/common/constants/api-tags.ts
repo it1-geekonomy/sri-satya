@@ -2,6 +2,7 @@
 export const ApiTagsConst = {
   AUTH: 'auth',
   USERS: 'users',
+  BLOGS: 'blogs',
   HOME_BANNERS: 'home-banners',
   HOME_STATS: 'home-stats',
   TEAMS: 'teams',
