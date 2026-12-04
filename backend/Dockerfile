@@ -19,6 +19,6 @@ COPY package.json pnpm-lock.yaml ./
 COPY prisma ./prisma
 RUN pnpm install --frozen-lockfile --prod && pnpm run prisma:generate && pnpm store prune
 COPY --from=builder /app/dist ./dist
-EXPOSE 7070
+EXPOSE 6060
 # Apply pending Prisma migrations, then start the API
 CMD ["sh", "-c", "pnpm run prisma:migrate:deploy && node dist/main"]

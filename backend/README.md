@@ -57,9 +57,9 @@ Default credentials:
 pnpm run start:dev
 ```
 
-- API: `http://localhost:7070/api`
-- Swagger: `http://localhost:7070/api/docs`
-- Health: `http://localhost:7070/api/health`
+- API: `http://localhost:6060/api`
+- Swagger: `http://localhost:6060/api/docs`
+- Health: `http://localhost:6060/api/health`
 
 ## Adding a new CMS module
 

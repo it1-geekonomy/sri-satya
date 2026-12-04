@@ -31,7 +31,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  const port = process.env.PORT ?? 7070;
+  const port = process.env.PORT ?? 6060;
   await app.listen(port);
   // eslint-disable-next-line no-console
   console.log(`Application is running on: http://localhost:${port}/api`);
