@@ -2,4 +2,6 @@
 export const ApiTagsConst = {
   AUTH: 'auth',
   USERS: 'users',
+  HOME_BANNERS: 'home-banners',
+  HOME_STATS: 'home-stats',
 } as const;
