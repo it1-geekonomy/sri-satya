@@ -9,6 +9,7 @@ import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
 import { HomeStatsModule } from './modules/home-stats/home-stats.module';
+import { TeamsModule } from './modules/teams/teams.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -25,6 +26,7 @@ import { PrismaModule } from './prisma/prisma.module';
     UsersModule,
     HomeBannersModule,
     HomeStatsModule,
+    TeamsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -26,12 +26,17 @@ import {
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { ContentStatus } from '../../common/enums/content-status.enum';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateHomeBannerDto } from './dto/create-home-banner.dto';
-import { QueryHomeBannerDto } from './dto/query-home-banner.dto';
+import {
+  CreateHomeBannerMultipartDto,
+  UpdateHomeBannerMultipartDto,
+} from './dto/home-banner-multipart.dto';
+import {
+  HomeBannerPaginationDto,
+  QueryHomeBannerDto,
+} from './dto/query-home-banner.dto';
 import { UpdateHomeBannerDto } from './dto/update-home-banner.dto';
 import { HomeBannersService } from './home-banners.service';
 
@@ -62,33 +67,7 @@ export class HomeBannersController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create home banner (admin)' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        file: {
-          type: 'string',
-          format: 'binary',
-          description: 'Banner image file (WebP, AVIF, JPEG, or PNG, max 5MB)',
-        },
-        bannerImageUrl: {
-          type: 'string',
-          description: 'Public image URL (optional if uploading a file)',
-          example: 'https://cdn.example.com/home-banners/hero-1.webp',
-        },
-        displayOrder: {
-          type: 'integer',
-          minimum: 1,
-          default: 1,
-        },
-        status: {
-          type: 'string',
-          enum: Object.values(ContentStatus),
-          default: ContentStatus.DRAFT,
-        },
-      },
-    },
-  })
+  @ApiBody({ type: CreateHomeBannerMultipartDto })
   @ApiCreatedResponse({
     description: 'Home banner created successfully',
   })
@@ -128,7 +107,7 @@ export class HomeBannersController {
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
-  async findDeleted(@Query() query: PaginationQueryDto) {
+  async findDeleted(@Query() query: HomeBannerPaginationDto) {
     const result = await this.homeBannersService.findDeleted(query);
     return {
       statusCode: HttpStatus.OK,
@@ -160,30 +139,7 @@ export class HomeBannersController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update home banner (admin)' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        file: {
-          type: 'string',
-          format: 'binary',
-          description: 'New banner image file (optional)',
-        },
-        bannerImageUrl: {
-          type: 'string',
-          description: 'New public image URL (optional)',
-        },
-        displayOrder: {
-          type: 'integer',
-          minimum: 1,
-        },
-        status: {
-          type: 'string',
-          enum: Object.values(ContentStatus),
-        },
-      },
-    },
-  })
+  @ApiBody({ type: UpdateHomeBannerMultipartDto })
   @ApiOkResponse({
     description: 'Home banner updated successfully',
   })

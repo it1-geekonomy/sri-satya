@@ -4,11 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ContentStatus as PrismaContentStatus } from '@prisma/client';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { CdnFile, CdnService } from '../../common/storage/cdn.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateHomeBannerDto } from './dto/create-home-banner.dto';
-import { QueryHomeBannerDto } from './dto/query-home-banner.dto';
+import {
+  HomeBannerPaginationDto,
+  QueryHomeBannerDto,
+} from './dto/query-home-banner.dto';
 import { UpdateHomeBannerDto } from './dto/update-home-banner.dto';
 
 const CDN_FOLDER = 'home-banners';
@@ -21,16 +23,15 @@ export class HomeBannersService {
   ) {}
 
   async create(dto: CreateHomeBannerDto, file?: CdnFile) {
-    let bannerImageUrl: string;
-    if (file) {
-      bannerImageUrl = await this.cdnService.upload(file, CDN_FOLDER, 'image');
-    } else if (dto.bannerImageUrl?.trim()) {
-      bannerImageUrl = dto.bannerImageUrl.trim();
-    } else {
-      throw new BadRequestException(
-        'Either an image file or bannerImageUrl is required.',
-      );
+    if (!file) {
+      throw new BadRequestException('Banner image file is required.');
     }
+
+    const bannerImageUrl = await this.cdnService.upload(
+      file,
+      CDN_FOLDER,
+      'image',
+    );
 
     return this.prisma.homeBanner.create({
       data: {
@@ -93,7 +94,7 @@ export class HomeBannersService {
     };
   }
 
-  findDeleted(query: PaginationQueryDto) {
+  findDeleted(query: HomeBannerPaginationDto) {
     return this.findAll({ ...query, onlyDeleted: true });
   }
 
@@ -125,29 +126,11 @@ export class HomeBannersService {
     }
 
     if (file) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       data.bannerImageUrl = await this.cdnService.upload(
         file,
         CDN_FOLDER,
         'image',
       );
-    } else if (dto.bannerImageUrl !== undefined) {
-      data.bannerImageUrl = dto.bannerImageUrl.trim();
     }
 
     const updated = await this.prisma.homeBanner.update({

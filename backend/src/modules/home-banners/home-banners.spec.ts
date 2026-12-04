@@ -9,6 +9,10 @@ import { ResponseTransformInterceptor } from '../../common/interceptors/response
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@srisatya.org';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'Admin@123';
 const MISSING_UUID = '00000000-0000-4000-8000-000000000000';
+const TINY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  'base64',
+);
 
 interface BannerRecord {
   id: string;
@@ -62,6 +66,10 @@ function bannerForm(
     );
   }
   return form;
+}
+
+function validImagePart(name = 'banner.png') {
+  return { content: TINY_PNG, type: 'image/png', name };
 }
 
 describe('Home Banners API', () => {
@@ -148,7 +156,7 @@ describe('Home Banners API', () => {
     test('POST /api/home-banners rejects unauthenticated request (401)', async () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
-        body: bannerForm({ bannerImageUrl: 'https://cdn.example.com/a.webp' }),
+        body: bannerForm({}, validImagePart()),
       });
       assert.equal(status, 401);
     });
@@ -157,7 +165,7 @@ describe('Home Banners API', () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: { Authorization: 'Bearer invalid.jwt.token' },
-        body: bannerForm({ bannerImageUrl: 'https://cdn.example.com/a.webp' }),
+        body: bannerForm({}, validImagePart()),
       });
       assert.equal(status, 401);
     });
@@ -197,7 +205,7 @@ describe('Home Banners API', () => {
   });
 
   describe('POST Validation & File Upload Checks', () => {
-    test('POST returns 400 when neither file nor bannerImageUrl is provided', async () => {
+    test('POST returns 400 when file is missing', async () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
@@ -206,20 +214,14 @@ describe('Home Banners API', () => {
       assert.equal(status, 400);
     });
 
-    test('POST returns 400 when bannerImageUrl is whitespace-only', async () => {
+    test('POST returns 400 when bannerImageUrl is passed (not allowed in DTO)', async () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({ bannerImageUrl: '   ' }),
-      });
-      assert.equal(status, 400);
-    });
-
-    test('POST returns 400 when bannerImageUrl is empty string', async () => {
-      const { status } = await apiRequest('/home-banners', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: bannerForm({ bannerImageUrl: '' }),
+        body: bannerForm(
+          { bannerImageUrl: 'https://cdn.example.com/home-banners/a.webp' },
+          validImagePart(),
+        ),
       });
       assert.equal(status, 400);
     });
@@ -228,10 +230,7 @@ describe('Home Banners API', () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({
-          bannerImageUrl: 'https://cdn.example.com/home-banners/invalid.webp',
-          displayOrder: 0,
-        }),
+        body: bannerForm({ displayOrder: 0 }, validImagePart()),
       });
       assert.equal(status, 400);
     });
@@ -240,10 +239,7 @@ describe('Home Banners API', () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({
-          bannerImageUrl: 'https://cdn.example.com/home-banners/invalid.webp',
-          displayOrder: 'abc',
-        }),
+        body: bannerForm({ displayOrder: 'abc' }, validImagePart()),
       });
       assert.equal(status, 400);
     });
@@ -252,10 +248,7 @@ describe('Home Banners API', () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({
-          bannerImageUrl: 'https://cdn.example.com/home-banners/invalid.webp',
-          status: 'invalid',
-        }),
+        body: bannerForm({ status: 'invalid' }, validImagePart()),
       });
       assert.equal(status, 400);
     });
@@ -264,10 +257,7 @@ describe('Home Banners API', () => {
       const { status } = await apiRequest('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({
-          bannerImageUrl: 'https://cdn.example.com/home-banners/invalid.webp',
-          unknownField: 'nope',
-        }),
+        body: bannerForm({ unknownField: 'nope' }, validImagePart()),
       });
       assert.equal(status, 400);
     });
@@ -380,25 +370,19 @@ describe('Home Banners API', () => {
   });
 
   describe('Create, Public Visibility & Query Validation', () => {
-    test('POST defaults displayOrder=1 and status=draft and trims bannerImageUrl', async () => {
+    test('POST uploads image to CDN and defaults displayOrder=1 and status=draft', async () => {
       const { status, body } = await apiRequest<{ data: BannerRecord }>(
         '/home-banners',
         {
           method: 'POST',
           headers: authHeaders(),
-          body: bannerForm({
-            bannerImageUrl:
-              '  https://cdn.example.com/home-banners/draft.webp  ',
-          }),
+          body: bannerForm({}, validImagePart('draft.png')),
         },
       );
 
       assert.equal(status, 201);
       assert.ok(body?.data?.id);
-      assert.equal(
-        body.data.bannerImageUrl,
-        'https://cdn.example.com/home-banners/draft.webp',
-      );
+      assert.ok(body.data.bannerImageUrl.includes('/home-banners/'));
       assert.equal(body.data.displayOrder, 1);
       assert.equal(body.data.status, 'draft');
       draftBannerId = body.data.id;
@@ -411,11 +395,10 @@ describe('Home Banners API', () => {
         {
           method: 'POST',
           headers: authHeaders(),
-          body: bannerForm({
-            bannerImageUrl:
-              'https://cdn.example.com/home-banners/archived.webp',
-            status: 'archived',
-          }),
+          body: bannerForm(
+            { status: 'archived' },
+            validImagePart('archived.png'),
+          ),
         },
       );
 
@@ -429,11 +412,10 @@ describe('Home Banners API', () => {
       const first = await apiRequest<{ data: BannerRecord }>('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({
-          bannerImageUrl: 'https://cdn.example.com/home-banners/pub-a.webp',
-          displayOrder: 5,
-          status: 'published',
-        }),
+        body: bannerForm(
+          { displayOrder: 5, status: 'published' },
+          validImagePart('pub-a.png'),
+        ),
       });
       assert.equal(first.status, 201);
       publishedBannerAId = first.body!.data.id;
@@ -442,11 +424,10 @@ describe('Home Banners API', () => {
       const second = await apiRequest<{ data: BannerRecord }>('/home-banners', {
         method: 'POST',
         headers: authHeaders(),
-        body: bannerForm({
-          bannerImageUrl: 'https://cdn.example.com/home-banners/pub-b.webp',
-          displayOrder: 2,
-          status: 'published',
-        }),
+        body: bannerForm(
+          { displayOrder: 2, status: 'published' },
+          validImagePart('pub-b.png'),
+        ),
       });
       assert.equal(second.status, 201);
       publishedBannerBId = second.body!.data.id;
@@ -497,7 +478,7 @@ describe('Home Banners API', () => {
       assert.ok(body!.meta.total >= 4);
     });
 
-    test('GET /api/home-banners rejects invalid query params (page < 1, limit > 100, invalid status)', async () => {
+    test('GET /api/home-banners rejects invalid query params (page < 1, limit > 100, invalid status, search)', async () => {
       const badPage = await apiRequest('/home-banners?page=0', {
         headers: authHeaders(),
       });
@@ -517,9 +498,14 @@ describe('Home Banners API', () => {
         headers: authHeaders(),
       });
       assert.equal(badStatus.status, 400);
+
+      const badSearch = await apiRequest('/home-banners?search=hero', {
+        headers: authHeaders(),
+      });
+      assert.equal(badSearch.status, 400);
     });
 
-    test('GET /api/home-banners/deleted rejects invalid pagination params', async () => {
+    test('GET /api/home-banners/deleted rejects invalid pagination & search params', async () => {
       const badPage = await apiRequest('/home-banners/deleted?page=0', {
         headers: authHeaders(),
       });
@@ -529,6 +515,11 @@ describe('Home Banners API', () => {
         headers: authHeaders(),
       });
       assert.equal(badLimit.status, 400);
+
+      const badSearch = await apiRequest('/home-banners/deleted?search=hero', {
+        headers: authHeaders(),
+      });
+      assert.equal(badSearch.status, 400);
     });
 
     test('GET /api/home-banners/:id returns banner details', async () => {
@@ -580,13 +571,15 @@ describe('Home Banners API', () => {
       assert.equal(status, 400);
     });
 
-    test('PATCH with empty bannerImageUrl returns 400', async () => {
+    test('PATCH with bannerImageUrl returns 400 (not allowed in DTO)', async () => {
       const { status } = await apiRequest(
         `/home-banners/${publishedBannerAId}`,
         {
           method: 'PATCH',
           headers: authHeaders(),
-          body: bannerForm({ bannerImageUrl: '' }),
+          body: bannerForm({
+            bannerImageUrl: 'https://cdn.example.com/home-banners/a.webp',
+          }),
         },
       );
       assert.equal(status, 400);
@@ -620,6 +613,12 @@ describe('Home Banners API', () => {
     });
 
     test('PATCH updating only displayOrder preserves status and bannerImageUrl', async () => {
+      const beforeGet = await apiRequest<{ data: BannerRecord }>(
+        `/home-banners/${publishedBannerAId}`,
+        { headers: authHeaders() },
+      );
+      const originalUrl = beforeGet.body!.data.bannerImageUrl;
+
       const { status, body } = await apiRequest<{ data: BannerRecord }>(
         `/home-banners/${publishedBannerAId}`,
         {
@@ -632,10 +631,7 @@ describe('Home Banners API', () => {
       assert.equal(status, 200);
       assert.equal(body!.data.displayOrder, 1);
       assert.equal(body!.data.status, 'published');
-      assert.equal(
-        body!.data.bannerImageUrl,
-        'https://cdn.example.com/home-banners/pub-a.webp',
-      );
+      assert.equal(body!.data.bannerImageUrl, originalUrl);
     });
 
     test('PATCH updating only status preserves displayOrder', async () => {
@@ -653,24 +649,25 @@ describe('Home Banners API', () => {
       assert.equal(body!.data.displayOrder, 1);
     });
 
-    test('PATCH updating only bannerImageUrl trims URL and preserves displayOrder and status', async () => {
+    test('PATCH uploading new file replaces CDN image and preserves displayOrder and status', async () => {
+      const beforeGet = await apiRequest<{ data: BannerRecord }>(
+        `/home-banners/${publishedBannerAId}`,
+        { headers: authHeaders() },
+      );
+      const previousUrl = beforeGet.body!.data.bannerImageUrl;
+
       const { status, body } = await apiRequest<{ data: BannerRecord }>(
         `/home-banners/${publishedBannerAId}`,
         {
           method: 'PATCH',
           headers: authHeaders(),
-          body: bannerForm({
-            bannerImageUrl:
-              '  https://cdn.example.com/home-banners/pub-a-updated.webp  ',
-          }),
+          body: bannerForm({}, validImagePart('replaced.png')),
         },
       );
 
       assert.equal(status, 200);
-      assert.equal(
-        body!.data.bannerImageUrl,
-        'https://cdn.example.com/home-banners/pub-a-updated.webp',
-      );
+      assert.notEqual(body!.data.bannerImageUrl, previousUrl);
+      assert.ok(body!.data.bannerImageUrl.includes('/home-banners/'));
       assert.equal(body!.data.displayOrder, 1);
       assert.equal(body!.data.status, 'draft');
     });
