@@ -11,6 +11,14 @@ enum UserRole {
   ADMIN
 }
 
+enum ContentStatus {
+  draft
+  published
+  archived
+
+  @@map("content_status")
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   fullName     String    @map("full_name") @db.VarChar(255)
@@ -24,4 +32,16 @@ model User {
   @@index([email], map: "idx_users_email")
   @@index([role], map: "idx_users_role")
   @@map("users")
+}
+
+model HomeStat {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  statValue    String        @map("stat_value") @db.VarChar(20)
+  label        String        @db.VarChar(150)
+  displayOrder Int           @default(1) @map("display_order")
+  status       ContentStatus @default(draft)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("home_stats")
 }
