@@ -42,7 +42,7 @@ export const CONTACT = {
 
 export const SOCIALS: readonly SocialLink[] = [
   { label: "Instagram", href: "#", icon: "/footer/insta.svg" },
-  { label: "LinkedIn", href: "#", icon: "/footer/link.svg" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/", icon: "/footer/link.svg" },
   { label: "Facebook", href: "#", icon: "/footer/faceb.svg" },
 ];
 

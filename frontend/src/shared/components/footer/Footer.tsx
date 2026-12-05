@@ -53,23 +53,25 @@ function LinkList({ label, links }: { label: string; links: readonly FooterLink[
   );
 }
 
-/** TODO: remove this override to use the real URLs from SOCIALS once they're ready. */
-const SOCIAL_PLACEHOLDER_HREF = "/";
-
 function SocialLinks({ className = "" }: { className?: string }) {
   return (
     <ul className={`flex items-center justify-center gap-3 lg:justify-start ${className}`}>
-      {SOCIALS.map(({ label, icon }) => (
-        <li key={label}>
-          <a
-            href={SOCIAL_PLACEHOLDER_HREF}
-            aria-label={label}
-            className="flex size-[clamp(40px,2.45vw,48px)] items-center justify-center rounded-full bg-[#6B1720] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]"
-          >
-            <Image src={icon} alt="" width={24} height={24} className="size-1/2" />
-          </a>
-        </li>
-      ))}
+      {SOCIALS.map(({ label, href, icon }) => {
+        const isExternal = href.startsWith("http");
+
+        return (
+          <li key={label}>
+            <a
+              href={href}
+              aria-label={label}
+              {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+              className="flex size-[clamp(40px,2.45vw,48px)] items-center justify-center rounded-full bg-[#6B1720] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]"
+            >
+              <Image src={icon} alt="" width={24} height={24} className="size-1/2" />
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }
