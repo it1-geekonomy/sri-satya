@@ -13,6 +13,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ClientsModule } from './modules/clients/clients.module';
+import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ClientsModule } from './modules/clients/clients.module';
     HomeStatsModule,
     ProjectsModule,
     ClientsModule,
+    LegalDocumentsModule,
   ],
   controllers: [AppController],
   providers: [
@@ -40,3 +42,5 @@ import { ClientsModule } from './modules/clients/clients.module';
   ],
 })
 export class AppModule {}
+
+
