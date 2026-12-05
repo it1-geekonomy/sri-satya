@@ -88,7 +88,7 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
   return (
     <div
       aria-hidden="true"
-      className={`relative col-start-1 row-start-1 self-start transition-opacity duration-700 ease-in-out motion-reduce:transition-none xl:h-full xl:self-stretch ${state}`}
+      className={`relative col-start-1 row-start-1 self-start max-lg:self-stretch transition-opacity duration-700 ease-in-out motion-reduce:transition-none xl:h-full xl:self-stretch ${state}`}
     >
       <Image
         src={src}
@@ -97,13 +97,13 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
         height={HOME_BANNER_IMAGE_SIZE.height}
         sizes="100vw"
         priority={priority}
-        className="block h-auto w-full select-none xl:h-full xl:object-cover xl:object-center"
+        className="block h-auto w-full select-none max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover max-lg:object-center xl:h-full xl:object-cover xl:object-center"
       />
 
-      {/* Below 1024px the image is shorter than the content: darken it slightly for legible text and fade it into the page colour. */}
+      {/* Below 1024px the image covers the whole section (also under the card): a light overlay keeps the text legible. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.4),rgba(0,0,0,0.1)_55%,#090204)] lg:hidden"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.45),rgba(0,0,0,0.15)_45%,rgba(0,0,0,0.3))] lg:hidden"
       />
     </div>
   );
@@ -182,7 +182,7 @@ export default function HomeBanner() {
     <section
       aria-roledescription="carousel"
       aria-label="Featured construction projects"
-      className="relative grid w-full overflow-hidden bg-[#090204] text-white xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))] xl:grid-rows-[minmax(0,1fr)]"
+      className="relative grid w-full overflow-hidden bg-[#090204] text-white max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))] xl:grid-rows-[minmax(0,1fr)]"
     >
       {HOME_BANNER_SLIDES.map((slide, i) => (
         <SlideImage
@@ -196,7 +196,7 @@ export default function HomeBanner() {
 
       {/* Content (fixed) */}
       <div
-        className={`relative z-10 col-start-1 row-start-1 grid min-h-0 gap-6 ${HOME_BANNER_PAD_X} pt-[clamp(20px,4vw,80px)] pb-[clamp(32px,3.5vw,64px)] max-lg:gap-8 max-lg:pt-[clamp(24px,5vw,80px)] max-lg:pb-[clamp(56px,9vw,72px)] lg:grid-cols-[1fr_auto] lg:gap-x-10 xl:grid-rows-[minmax(0,1fr)]`}
+        className={`relative z-10 col-start-1 row-start-1 grid min-h-0 gap-6 ${HOME_BANNER_PAD_X} pt-[clamp(20px,4vw,80px)] pb-[clamp(32px,3.5vw,64px)] max-lg:flex max-lg:flex-col max-lg:justify-between max-lg:gap-8 max-lg:pt-[clamp(24px,5vw,80px)] max-lg:pb-[clamp(56px,9vw,72px)] lg:grid-cols-[1fr_auto] lg:gap-x-10 xl:grid-rows-[minmax(0,1fr)]`}
       >
         <div className="flex min-h-0 flex-col">
           {/* Flexible space: grows up to the Figma value, shrinks so the description and button always fit */}
@@ -250,7 +250,7 @@ export default function HomeBanner() {
           </div>
         </div>
 
-        <GlassCard className="w-[clamp(280px,100%,400px)] lg:w-[clamp(300px,24vw,434px)] lg:self-end" />
+        <GlassCard className="w-[clamp(280px,100%,400px)] sm:self-end lg:w-[clamp(300px,24vw,434px)] lg:self-end" />
       </div>
 
       <Dots count={HOME_BANNER_SLIDES.length} active={active} onSelect={goTo} />
