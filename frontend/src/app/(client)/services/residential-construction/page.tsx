@@ -1,11 +1,9 @@
-import { Typography } from "@/lib/Typography";
+import ServiceDetailPage from "@/domains/services/components/ServiceDetailPage";
+import { getServiceMetadata } from "@/domains/services/data";
+
+const slug = "residential-construction";
+export const metadata = getServiceMetadata(slug);
 
 export default function ResidentialConstructionPage() {
-  return (
-    <main className="flex min-h-[calc(100vh-93px)] w-full items-center justify-center px-5">
-      <Typography variant="heading-1" className="text-center font-bold text-[#6B1720]">
-        Residential Construction
-      </Typography>
-    </main>
-  );
+  return <ServiceDetailPage slug={slug} />;
 }
