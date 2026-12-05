@@ -1,6 +1,5 @@
 import { PartialType, ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsString, MaxLength, Min } from 'class-validator';
+import { IsEnum, IsString, MaxLength } from 'class-validator';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
 export class CreateClientMultipartDto {
@@ -8,12 +7,6 @@ export class CreateClientMultipartDto {
   @IsString()
   @MaxLength(255)
   name: string;
-
-  @ApiProperty({ example: 1, minimum: 1 })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  displayOrder: number;
 
   @ApiProperty({ enum: ContentStatus })
   @IsEnum(ContentStatus)

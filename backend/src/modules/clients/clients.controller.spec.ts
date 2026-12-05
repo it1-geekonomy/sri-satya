@@ -15,7 +15,6 @@ const client = {
   id: CLIENT_ID,
   name: 'Acme Corp',
   logoUrl: 'https://cdn.example.com/clients/logo.webp',
-  displayOrder: 1,
   status: ContentStatus.PUBLISHED,
 };
 const page = {
@@ -59,7 +58,6 @@ describe('ClientsController', () => {
   it('passes the logo file to create and returns a created response', async () => {
     const dto: CreateClientMultipartDto = {
       name: 'Acme Corp',
-      displayOrder: 1,
       status: ContentStatus.DRAFT,
     };
     const logo = {

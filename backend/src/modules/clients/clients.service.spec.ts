@@ -20,7 +20,6 @@ const makeClient = (overrides: Record<string, unknown> = {}) => ({
   id: '11111111-1111-4111-8111-111111111111',
   name: 'Acme Corp',
   logoUrl: 'https://cdn.example.com/clients/logo.webp',
-  displayOrder: 1,
   status: PrismaContentStatus.draft,
   createdAt: new Date('2026-12-04T10:00:00.000Z'),
   updatedAt: new Date('2026-12-04T10:00:00.000Z'),
@@ -32,14 +31,12 @@ describe('ClientsService', () => {
   let service: ClientsService;
   let prismaMock: {
     client: {
-      aggregate: ReturnType<typeof mock.fn>;
       count: ReturnType<typeof mock.fn>;
       create: ReturnType<typeof mock.fn>;
       findFirst: ReturnType<typeof mock.fn>;
       findMany: ReturnType<typeof mock.fn>;
       findUnique: ReturnType<typeof mock.fn>;
       update: ReturnType<typeof mock.fn>;
-      updateMany: ReturnType<typeof mock.fn>;
     };
     $transaction: ReturnType<typeof mock.fn>;
   };
@@ -51,7 +48,6 @@ describe('ClientsService', () => {
   beforeEach(async () => {
     prismaMock = {
       client: {
-        aggregate: mock.fn(async () => ({ _max: { displayOrder: 0 } })),
         count: mock.fn(async () => 0),
         create: mock.fn(async ({ data }: { data: unknown }) =>
           makeClient(data as Record<string, unknown>),
@@ -62,7 +58,6 @@ describe('ClientsService', () => {
         update: mock.fn(async ({ data }: { data: unknown }) =>
           makeClient(data as Record<string, unknown>),
         ),
-        updateMany: mock.fn(async () => ({ count: 0 })),
       },
       $transaction: mock.fn(async (arg: unknown) => {
         if (typeof arg === 'function') {
@@ -93,7 +88,6 @@ describe('ClientsService', () => {
         () =>
           service.create({
             name: 'Acme Corp',
-            displayOrder: 1,
             status: ContentStatus.DRAFT,
           }),
         BadRequestException,
@@ -101,9 +95,9 @@ describe('ClientsService', () => {
       assert.equal(prismaMock.client.create.mock.callCount(), 0);
     });
 
-    it('uploads the logo and creates the client with supplied order and status', async () => {
+    it('uploads the logo and creates the client with its status', async () => {
       const result = await service.create(
-        { name: ' Acme Corp ', displayOrder: 1, status: ContentStatus.DRAFT },
+        { name: ' Acme Corp ', status: ContentStatus.DRAFT },
         { logo: makeFile() },
       );
 
@@ -112,33 +106,24 @@ describe('ClientsService', () => {
         data: {
           name: 'Acme Corp',
           logoUrl: 'https://cdn.example.com/clients/logo.webp',
-          displayOrder: 1,
           status: ContentStatus.DRAFT,
         },
       });
       assert.equal(result.name, 'Acme Corp');
     });
 
-    it('rejects an explicitly requested display order that is already used', async () => {
-      prismaMock.client.findFirst.mock.mockImplementationOnce(async () => ({
-        id: 'another-client',
-      }));
-
-      await assert.rejects(
-        () =>
-          service.create(
-            {
-              name: 'Acme Corp',
-              displayOrder: 2,
-              status: ContentStatus.PUBLISHED,
-            },
-            { logo: makeFile() },
-          ),
-        BadRequestException,
+    it('creates published clients without an ordering field', async () => {
+      await service.create(
+        { name: 'Acme Corp', status: ContentStatus.PUBLISHED },
+        { logo: makeFile() },
       );
-      assert.equal(prismaMock.client.create.mock.callCount(), 0);
-      assert.equal(cdnMock.upload.mock.callCount(), 0);
-      assert.equal(cdnMock.delete.mock.callCount(), 0);
+      assert.deepEqual(prismaMock.client.create.mock.calls[0].arguments[0], {
+        data: {
+          name: 'Acme Corp',
+          logoUrl: 'https://cdn.example.com/clients/logo.webp',
+          status: ContentStatus.PUBLISHED,
+        },
+      });
     });
 
     it('deletes the uploaded logo if the database transaction fails', async () => {
@@ -149,7 +134,7 @@ describe('ClientsService', () => {
       await assert.rejects(
         () =>
           service.create(
-            { name: 'Acme Corp', displayOrder: 1, status: ContentStatus.DRAFT },
+            { name: 'Acme Corp', status: ContentStatus.DRAFT },
             { logo: makeFile() },
           ),
         /database failed/,
@@ -179,7 +164,7 @@ describe('ClientsService', () => {
           status: ContentStatus.PUBLISHED,
           name: { contains: 'Acme', mode: 'insensitive' },
         },
-        orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
+        orderBy: [{ createdAt: 'asc' }],
         skip: 5,
         take: 5,
       });
@@ -247,8 +232,8 @@ describe('ClientsService', () => {
     });
   });
 
-  it('soft-deletes a client and closes the active display-order gap', async () => {
-    const existing = makeClient({ displayOrder: 2 });
+  it('soft-deletes a client', async () => {
+    const existing = makeClient();
     prismaMock.client.findFirst.mock.mockImplementationOnce(
       async () => existing,
     );
@@ -260,10 +245,7 @@ describe('ClientsService', () => {
     };
     assert.deepEqual(deletion.where, { id: existing.id });
     assert.ok(deletion.data.deletedAt instanceof Date);
-    assert.deepEqual(prismaMock.client.updateMany.mock.calls[0].arguments[0], {
-      where: { deletedAt: null, displayOrder: { gt: 2 } },
-      data: { displayOrder: { decrement: 1 } },
-    });
+    assert.equal(prismaMock.client.update.mock.callCount(), 1);
   });
 
   it('restores a deleted client at its previous display order', async () => {
@@ -278,7 +260,7 @@ describe('ClientsService', () => {
     });
   });
 
-  it('rejects restoring a published client when its display order is occupied', async () => {
+  it('restores a published client without ordering checks', async () => {
     const deleted = makeClient({
       status: PrismaContentStatus.published,
       deletedAt: new Date(),
@@ -286,14 +268,7 @@ describe('ClientsService', () => {
     prismaMock.client.findUnique.mock.mockImplementationOnce(
       async () => deleted,
     );
-    prismaMock.client.findFirst.mock.mockImplementationOnce(async () => ({
-      id: 'another-published-client',
-    }));
-
-    await assert.rejects(
-      () => service.restore(deleted.id),
-      BadRequestException,
-    );
-    assert.equal(prismaMock.client.update.mock.callCount(), 0);
+    await service.restore(deleted.id);
+    assert.equal(prismaMock.client.update.mock.callCount(), 1);
   });
 });

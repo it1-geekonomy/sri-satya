@@ -35,27 +35,14 @@ export class ClientsService {
     }
 
     const status = dto.status as PrismaContentStatus;
-    const order = dto.displayOrder;
-
-    if (order < 1) {
-      throw new BadRequestException('Invalid display order');
-    }
-    if (status === PrismaContentStatus.published) {
-      await this.assertPublishedDisplayOrderAvailable(this.prisma, order);
-    }
 
     const uploadedUrl = await this.cdn.upload(files.logo, 'clients', 'image');
     try {
       return await this.prisma.$transaction(async (tx) => {
-        if (status === PrismaContentStatus.published) {
-          await this.assertPublishedDisplayOrderAvailable(tx, order);
-        }
-
         return tx.client.create({
           data: {
             name: dto.name.trim(),
             logoUrl: uploadedUrl,
-            displayOrder: order,
             status,
           },
         });
@@ -63,27 +50,6 @@ export class ClientsService {
     } catch (error) {
       await Promise.allSettled([this.cdn.delete(uploadedUrl)]);
       throw error;
-    }
-  }
-
-  private async assertPublishedDisplayOrderAvailable(
-    tx: Prisma.TransactionClient | PrismaService,
-    displayOrder: number,
-    ignoreId?: string,
-  ) {
-    const existing = await tx.client.findFirst({
-      where: {
-        displayOrder,
-        status: PrismaContentStatus.published,
-        deletedAt: null,
-        ...(ignoreId ? { id: { not: ignoreId } } : {}),
-      },
-      select: { id: true },
-    });
-    if (existing) {
-      throw new BadRequestException(
-        `Display order ${displayOrder} is already in use by another published client.`,
-      );
     }
   }
 
@@ -115,7 +81,7 @@ export class ClientsService {
 
     const orderBy: Prisma.ClientOrderByWithRelationInput[] = query.onlyDeleted
       ? [{ deletedAt: 'desc' }, { createdAt: 'desc' }]
-      : [{ displayOrder: 'asc' }, { createdAt: 'desc' }];
+      : [{ createdAt: 'asc' }];
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.client.findMany({
@@ -165,18 +131,6 @@ export class ClientsService {
     const existing = await this.findOne(id);
 
     const { name, status, ...rest } = dto;
-    const nextStatus =
-      (dto.status as PrismaContentStatus | undefined) ?? existing.status;
-    const nextOrder = dto.displayOrder ?? existing.displayOrder;
-
-    if (nextStatus === PrismaContentStatus.published) {
-      await this.assertPublishedDisplayOrderAvailable(
-        this.prisma,
-        nextOrder,
-        id,
-      );
-    }
-
     let uploadedUrl: string | undefined;
     let oldUrlToDelete: string | undefined;
     if (files?.logo) {
@@ -187,9 +141,6 @@ export class ClientsService {
 
     try {
       const updated = await this.prisma.$transaction(async (tx) => {
-        if (nextStatus === PrismaContentStatus.published) {
-          await this.assertPublishedDisplayOrderAvailable(tx, nextOrder, id);
-        }
         return tx.client.update({
           where: { id },
           data: {
@@ -215,25 +166,13 @@ export class ClientsService {
   }
 
   async remove(id: string) {
-    const existing = await this.findOne(id);
+    await this.findOne(id);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.client.update({
         where: { id },
         data: {
           deletedAt: new Date(),
-        },
-      });
-
-      await tx.client.updateMany({
-        where: {
-          deletedAt: null,
-          displayOrder: {
-            gt: existing.displayOrder,
-          },
-        },
-        data: {
-          displayOrder: { decrement: 1 },
         },
       });
     });
@@ -243,7 +182,6 @@ export class ClientsService {
     const existing = await this.prisma.client.findUnique({
       where: { id },
     });
-
     if (!existing) {
       throw new NotFoundException(`Client not found for id "${id}"`);
     }
@@ -253,13 +191,6 @@ export class ClientsService {
     }
 
     return this.prisma.$transaction(async (tx) => {
-      if (existing.status === PrismaContentStatus.published) {
-        await this.assertPublishedDisplayOrderAvailable(
-          tx,
-          existing.displayOrder,
-          id,
-        );
-      }
       return tx.client.update({
         where: { id },
         data: {
