@@ -6,6 +6,7 @@ import { AppModule } from '../../app.module';
 import { GlobalHttpExceptionFilter } from '../../common/filters/http-exception.filter';
 import { ResponseTransformInterceptor } from '../../common/interceptors/response-transform.interceptor';
 import { CdnService } from '../../common/storage/cdn.service';
+import { TeamsService } from './teams.service';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@srisatya.org';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'Admin@123';
@@ -96,7 +97,9 @@ describe('Teams (Leadership) API', () => {
 
     // WHY: keep CdnService's real validation but stub the S3 network call,
     // so upload/replace paths are exercised without touching the real bucket.
-    const cdn = moduleRef.get(CdnService);
+    const cdn = (
+      moduleRef.get(TeamsService) as unknown as { cdnService: CdnService }
+    ).cdnService;
     (
       cdn as unknown as { client: { send: (c: object) => Promise<object> } }
     ).client.send = async (cmd: object) => {
