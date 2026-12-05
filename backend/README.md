@@ -34,11 +34,17 @@ docker-compose up -d
 
 ### 4. Prisma Client & Migrations
 
-Generate the Prisma client and create/apply the initial migration:
+Apply existing migrations (e.g. after pulling changes) and generate the Prisma client:
 
 ```bash
+pnpm run prisma:migrate:deploy
 pnpm run prisma:generate
-pnpm run prisma:migrate:dev -- --name init
+```
+
+When you edit `prisma/schema.prisma` and need to create and apply a new migration:
+
+```bash
+pnpm run prisma:migrate:dev -- --name <change>
 ```
 
 ### 5. Seeding
