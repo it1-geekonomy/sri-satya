@@ -8,4 +8,5 @@ export const ApiTagsConst = {
   HOME_STATS: 'home-stats',
   TEAMS: 'teams',
   PROJECTS: 'projects',
+  LEADS_CONTACT: 'leads-contact',
 } as const;
