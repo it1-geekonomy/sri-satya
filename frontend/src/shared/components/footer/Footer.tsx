@@ -16,7 +16,6 @@ import {
   type FooterLink,
 } from "@/shared/constants/footer";
 
-/* ─────────────────────────── Building blocks ─────────────────────────── */
 
 type FooterColumnProps = {
   title: string;
@@ -75,29 +74,65 @@ function SocialLinks({ className = "" }: { className?: string }) {
   );
 }
 
-/** Decorative uneven vertical lines, tiled across the full width. */
+const RULER_WAVE_DURATION_S = 1.2; // one full up/down cycle
+const RULER_WAVE_STAGGER_S = 0.1; // delay between neighbouring bars
+const RULER_MAX_SCALE = 1.35; // highest point: 135% of the bar's own height (capped to the ruler height)
+const RULER_MAX_WIDTH_PX = 3840; // widest screen the ruler is drawn for (extra is clipped)
+const RULER_BAR_COLOR = "#2C2C2C";
+
+const RULER_CSS = `
+@keyframes footer-ruler-wave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(var(--peak)); }
+}
+.footer-ruler-bar {
+  transform-origin: bottom;
+  will-change: transform;
+  animation: footer-ruler-wave ${RULER_WAVE_DURATION_S}s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-ruler-bar { animation: none; }
+}
+`;
+
+/** Decorative uneven vertical lines, tiled across the full width. Each bar rises from its resting height and settles back. */
 function Ruler() {
   const { height, tile, step, lineWidth, heights } = RULER;
+  const tileCount = Math.ceil(RULER_MAX_WIDTH_PX / tile);
 
   return (
-    <svg aria-hidden="true" className="block h-[72px] w-full">
-      <defs>
-        <pattern id="footer-ruler" width={tile} height={height} patternUnits="userSpaceOnUse" className="fill-[#2C2C2C]">
-          {heights.map((h, i) => (
-            <rect key={i} x={i * step} y={height - h} width={lineWidth} height={h} />
-          ))}
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#footer-ruler)" />
-    </svg>
+    <div aria-hidden="true" className="flex h-[72px] w-full items-end overflow-hidden">
+      <style>{RULER_CSS}</style>
+
+      {Array.from({ length: tileCount }, (_, t) => (
+        <div key={t} className="relative shrink-0" style={{ width: tile, height }}>
+          {heights.map((h, i) => {
+            const delay = -((t * heights.length + i) * RULER_WAVE_STAGGER_S);
+            const peak = Math.min(RULER_MAX_SCALE, height / h);
+
+            return (
+              <span
+                key={i}
+                className="footer-ruler-bar absolute bottom-0 block"
+                style={
+                  {
+                    left: i * step,
+                    width: lineWidth,
+                    height: h,
+                    backgroundColor: RULER_BAR_COLOR,
+                    animationDelay: `${delay.toFixed(2)}s`,
+                    "--peak": peak,
+                  } as React.CSSProperties
+                }
+              />
+            );
+          })}
+        </div>
+      ))}
+    </div>
   );
 }
 
-/**
- * Cached so the year is prerendered with the page (reading `new Date()`
- * directly in a component is not allowed with Cache Components) and is
- * refreshed at most once a day.
- */
 async function getCurrentYear(): Promise<number> {
   "use cache";
   cacheLife("days");
@@ -108,12 +143,7 @@ async function BottomBar() {
   const year = await getCurrentYear();
 
   return (
-    /*
-      <640px   : stacked & centered
-      640–767px: copyright left + credit right, legal links centered on row 2
-      ≥768px   : one row
-    */
-    /* Bottom bar — Helvetica Neue LT Std 55 Roman (Regular) */
+    
     <Typography
       as="div"
       variant="body"
@@ -143,17 +173,12 @@ async function BottomBar() {
   );
 }
 
-/* ────────────────────────────── Footer ────────────────────────────── */
 
 export default function Footer() {
   return (
     <footer className="bg-[#090204] font-[family-name:var(--ff-helvetica-neue)]">
       <div className="pt-[clamp(64px,7.55vw,145px)] pb-[clamp(56px,4.3vw,82px)] px-[clamp(20px,8.036vw_-_34.3px,120px)]">
-        {/*
-          < 768px   : 2 cols centered, "Get in Touch" centered on the row below
-          768–1023px: 3 cols (brand block centered on its own row above)
-          ≥ 1024px  : brand + 3 cols in one row
-        */}
+        
         <div className="grid grid-cols-[auto_auto] justify-center gap-x-[clamp(32px,7.589vw_-_45.7px,100px)] gap-y-12 md:grid-cols-3 md:justify-normal lg:grid-cols-[1fr_auto_auto_auto]">
           {/* Brand */}
           <div className="col-span-full text-center lg:col-span-1 lg:text-left">
@@ -198,7 +223,6 @@ export default function Footer() {
           </FooterColumn>
         </div>
       </div>
-
       <Ruler />
       <BottomBar />
     </footer>

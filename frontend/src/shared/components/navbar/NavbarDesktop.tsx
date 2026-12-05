@@ -14,33 +14,28 @@ import { ArrowIcon, ChevronIcon, FADE_HOVER, FOCUS_RING, LINK_BASE, NO_MOTION, N
 
 /* ───────────────────────── Services: desktop dropdown ───────────────────────── */
 
-/** Hover / focus / click dropdown (lg+). Closes on scroll, Escape, outside click, blur and route change. */
+/**
+ * Click-only dropdown (lg+). "Services" is not a link, it only opens the menu.
+ * Closes on scroll, Escape, outside click, blur and picking an item.
+ * Route changes reset it because DesktopNav re-keys this component on every pathname.
+ */
 function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLLIElement>(null);
-  const timer = useRef<number | undefined>(undefined);
   const panelId = useId();
 
-  const close = useCallback(() => {
-    window.clearTimeout(timer.current);
-    setOpen(false);
-  }, []);
-  const show = useCallback(() => {
-    window.clearTimeout(timer.current);
-    setOpen(true);
-  }, []);
-  const hideSoon = useCallback(() => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(false), 120);
-  }, []);
-
-  useEffect(close, [pathname, close]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     if (!open) return;
 
-    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Give focus back to the trigger so keyboard users don't lose their place.
+      const root = rootRef.current;
+      if (root?.contains(document.activeElement)) root.querySelector("button")?.focus();
+      close();
+    };
     const onPointerDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) close();
     };
@@ -55,40 +50,37 @@ function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string 
     };
   }, [open, close]);
 
-  const active = isActiveRoute(pathname, item.href) || SERVICE_ITEMS.some((c) => isActiveRoute(pathname, c.href));
+  // Highlighted while the person is on any service page.
+  const active = SERVICE_ITEMS.some((child) => isActiveRoute(pathname, child.href));
 
   return (
     <li
       ref={rootRef}
       className="relative flex h-[var(--navbar-h)] items-center"
-      onPointerEnter={(e) => e.pointerType === "mouse" && show()}
-      onPointerLeave={(e) => e.pointerType === "mouse" && hideSoon()}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
       }}
     >
-      <div className="flex items-center gap-1">
-        <NavLink {...item} active={active} className="whitespace-nowrap" />
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? "Close services menu" : "Open services menu"}
-          className={`relative flex size-3.5 items-center justify-center text-black before:absolute before:-inset-2 before:content-[''] focus-visible:outline-offset-2 ${FADE_HOVER} ${FOCUS_RING}`}
-        >
-          <ChevronIcon className={`size-3.5 transition-transform duration-300 ${NO_MOTION} ${open ? "rotate-180" : ""}`} />
-        </button>
-      </div>
+      <Typography
+        as="button"
+        type="button"
+        variant="body"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`flex cursor-pointer items-center gap-1 whitespace-nowrap uppercase text-black ${active ? "font-65-medium!" : "font-55-roman!"} ${FADE_HOVER} ${FOCUS_RING}`}
+      >
+        {item.label}
+        <ChevronIcon className={`size-3.5 transition-transform duration-300 ${NO_MOTION} ${open ? "rotate-180" : ""}`} />
+      </Typography>
 
-      {/* Panel sits flush under the header, so there is no hover gap to cross */}
+      {/* Panel sits flush under the header */}
       <div
         id={panelId}
         className={`absolute top-full left-1/2 z-50 w-max min-w-64 -translate-x-1/2 transition-[opacity,transform,visibility] duration-200 ease-out ${NO_MOTION} ${
           open ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"
         }`}
       >
-        
         <ul className="border-t-2 border-[#772427] bg-white py-2 shadow-[0_24px_40px_-16px_rgba(0,0,0,0.3)]">
           {SERVICE_ITEMS.map((child) => (
             <li key={child.href}>
@@ -121,7 +113,8 @@ export function DesktopNav({ pathname }: { pathname: string }) {
       <ul className="flex items-center gap-4 xl:gap-8">
         {NAV_LINKS.map((item) =>
           isServicesItem(item) ? (
-            <ServicesDropdown key={item.href} item={item} pathname={pathname} />
+            // Re-keyed on every route change, which closes the dropdown without an effect.
+            <ServicesDropdown key={`services-menu:${pathname}`} item={item} pathname={pathname} />
           ) : (
             <li key={item.href}>
               <NavLink {...item} active={isActiveRoute(pathname, item.href)} className="whitespace-nowrap" />

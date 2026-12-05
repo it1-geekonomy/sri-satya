@@ -1,0 +1,82 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
+import { ContentStatus } from '../../../common/enums/content-status.enum';
+
+const trimValue = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
+export class CreateBlogDto {
+  @ApiProperty({
+    example: 'Annual Community Health Camp 2026',
+    maxLength: 255,
+  })
+  @Transform(trimValue)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  title: string;
+
+  @ApiPropertyOptional({
+    example: 'annual-community-health-camp-2026',
+    description:
+      'Unique URL slug (auto-generated from title if omitted, max 255 chars)',
+    maxLength: 255,
+  })
+  @Transform(trimValue)
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  slug?: string;
+
+  @ApiProperty({
+    example: 'Healthcare',
+    maxLength: 100,
+  })
+  @Transform(trimValue)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  category: string;
+
+  @ApiProperty({
+    example: '2026-12-04',
+    description: 'Publication date (YYYY-MM-DD or ISO 8601 date)',
+  })
+  @IsDateString()
+  blogDate: string;
+
+  @ApiPropertyOptional({
+    example: 'Highlights from our free annual health checkup drive.',
+  })
+  @Transform(trimValue)
+  @IsOptional()
+  @IsString()
+  shortDescription?: string;
+
+  @ApiPropertyOptional({
+    example: '<p>Full article body...</p>',
+  })
+  @IsOptional()
+  @IsString()
+  content?: string;
+
+  @ApiPropertyOptional({
+    enum: ContentStatus,
+    default: ContentStatus.DRAFT,
+    description: 'Publication status (draft, published, archived)',
+  })
+  @IsOptional()
+  @IsEnum(ContentStatus, {
+    message: 'status must be one of: draft, published, archived',
+  })
+  status?: ContentStatus;
+}
