@@ -75,6 +75,8 @@ model Team {
   @@index([status, displayOrder], map: "idx_teams_status_order")
   @@index([deletedAt], map: "idx_teams_deleted_at")
   @@map("teams")
+}
+
 model Blog {
   id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title            String        @db.VarChar(255)
