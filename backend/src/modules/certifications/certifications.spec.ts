@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { AppModule } from '../../app.module';
 import { ResponseTransformInterceptor } from '../../common/interceptors/response-transform.interceptor';
+import { CertificationsService } from './certifications.service';
+import { CdnService } from '../../common/storage/cdn.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
 describe('Certifications API', () => {
@@ -15,21 +17,48 @@ describe('Certifications API', () => {
   let token: string;
   const tag = randomUUID();
   const ids: string[] = [];
+  const s3Commands: string[] = [];
   let userId: string;
+
+  const validFile = (name = 'certificate.png') => ({
+    content: new Uint8Array([1, 2, 3]),
+    type: 'image/png',
+    name,
+  });
+
+  function form(
+    fields: Record<string, string | number | null | undefined> = {},
+    file?: { content: BlobPart; type: string; name: string },
+  ): FormData {
+    const f = new FormData();
+    for (const [k, v] of Object.entries(fields)) {
+      if (v !== undefined) f.append(k, String(v));
+    }
+    if (file) {
+      f.append(
+        'file',
+        new Blob([file.content], { type: file.type }),
+        file.name,
+      );
+    }
+    return f;
+  }
 
   async function request(
     path: string,
     method = 'GET',
-    body?: object,
+    body?: FormData | object,
     admin = true,
   ) {
+    const isForm = body instanceof FormData;
     return fetch(base + path, {
       method,
       headers: {
-        'Content-Type': 'application/json',
+        ...(isForm ? {} : { 'Content-Type': 'application/json' }),
         ...(admin ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   }
 
@@ -37,6 +66,20 @@ describe('Certifications API', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
+
+    // Stub S3 network calls while keeping CdnService validation and key generation intact.
+    const cdn = (
+      moduleRef.get(CertificationsService) as unknown as {
+        cdnService: CdnService;
+      }
+    ).cdnService;
+    (
+      cdn as unknown as { client: { send: (c: object) => Promise<object> } }
+    ).client.send = async (cmd: object) => {
+      s3Commands.push(cmd.constructor.name);
+      return {};
+    };
+
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({
@@ -85,32 +128,43 @@ describe('Certifications API', () => {
     }
   });
 
-  it('validates fields, UUIDs and missing records', async () => {
-    for (const body of [
-      { title: ' ' },
-      { title: 'x'.repeat(101) },
-      { subTitle: 'x'.repeat(256) },
-      { logoUrl: 'invalid' },
-      { displayOrder: null },
-      { displayOrder: 2147483648 },
+  it('validates files, fields, UUIDs and missing records', async () => {
+    // Missing file
+    assert.equal((await request('', 'POST', form({}))).status, 400);
+
+    // Invalid mime type
+    assert.equal(
+      (
+        await request(
+          '',
+          'POST',
+          form({}, { content: 'text', type: 'text/plain', name: 'bad.txt' }),
+        )
+      ).status,
+      400,
+    );
+
+    // Disallowed DTO fields (including certificateImageUrl) and invalid status
+    for (const fields of [
+      { certificateImageUrl: 'https://example.com/cert.png' },
+      { title: 'Legacy title' },
       { status: 'unknown' },
       { id: tag },
     ]) {
       assert.equal(
-        (await request('', 'POST', { title: tag, ...body })).status,
+        (await request('', 'POST', form(fields, validFile()))).status,
         400,
       );
     }
-    for (const key of ['title', 'displayOrder', 'status']) {
-      assert.equal(
-        (await request('/' + tag, 'PATCH', { [key]: null })).status,
-        400,
-      );
-    }
+
+    assert.equal(
+      (await request('/' + tag, 'PATCH', { status: null })).status,
+      400,
+    );
     assert.equal((await request('/bad-id')).status, 400);
     assert.equal((await request('/' + tag)).status, 404);
     assert.equal(
-      (await request('/' + tag, 'PATCH', { title: tag })).status,
+      (await request('/' + tag, 'PATCH', form({ status: 'published' }))).status,
       404,
     );
   });
@@ -124,13 +178,18 @@ describe('Certifications API', () => {
   });
 
   it('moves a published record to trash once and restores it once', async () => {
-    const title = randomUUID();
-    const created = await request('', 'POST', { title, status: 'published' });
+    const created = await request(
+      '',
+      'POST',
+      form({ status: 'published' }, validFile('trash-test.png')),
+    );
     assert.equal(created.status, 201);
     const {
-      data: { id },
+      data: { id, certificateImageUrl },
     } = await created.json();
     ids.push(id);
+    assert.ok(certificateImageUrl.includes('/certifications/'));
+
     const path = '/' + id;
     const restore = path + '/restore';
     const listIds = async (url: string, admin = true) => {
@@ -138,6 +197,7 @@ describe('Certifications API', () => {
       assert.equal(response.status, 200);
       return (await response.json()).data.map((row: { id: string }) => row.id);
     };
+
     assert.equal((await request(restore, 'PATCH')).status, 400);
     const deletes = await Promise.all([
       request(path, 'DELETE'),
@@ -146,18 +206,19 @@ describe('Certifications API', () => {
     assert.deepEqual(deletes.map((r) => r.status).sort(), [200, 404]);
     assert.equal((await request(path)).status, 404);
     assert.equal(
-      (await request(path, 'PATCH', { title: 'Edited' })).status,
+      (await request(path, 'PATCH', form({ status: 'draft' }))).status,
       404,
     );
-    assert.deepEqual(await listIds('?search=' + title), []);
+    assert.equal((await listIds('')).includes(id), false);
     assert.equal((await listIds('/public', false)).includes(id), false);
     for (const prefix of [
-      '/deleted?',
-      '?onlyDeleted=true&',
-      '?includeDeleted=true&',
+      '/deleted',
+      '?onlyDeleted=true',
+      '?includeDeleted=true',
     ]) {
-      assert.deepEqual(await listIds(prefix + 'search=' + title), [id]);
+      assert.equal((await listIds(prefix)).includes(id), true);
     }
+
     const restores = await Promise.all([
       request(restore, 'PATCH'),
       request(restore, 'PATCH'),
@@ -166,9 +227,10 @@ describe('Certifications API', () => {
     const restored = await (await request(path)).json();
     assert.equal(restored.data.deletedAt, null);
     assert.equal(restored.data.status, 'published');
-    assert.equal(restored.data.title, title);
+    assert.equal(restored.data.certificateImageUrl, certificateImageUrl);
     assert.equal((await listIds('/public', false)).includes(id), true);
-    assert.deepEqual(await listIds('/deleted?search=' + title), []);
+    assert.equal((await listIds('/deleted')).includes(id), false);
+
     for (const [uuid, expected] of [
       ['invalid', 400],
       [randomUUID(), 404],
@@ -181,7 +243,7 @@ describe('Certifications API', () => {
     }
   });
 
-  it('persists defaults, filters admin pages and exposes only published rows in display order', async () => {
+  it('persists defaults, replaces images on update, filters admin pages and exposes only published rows', async () => {
     const publicationIds: string[] = [];
     const publicIds = async (): Promise<string[]> => {
       const response = await request('/public', 'GET', undefined, false);
@@ -190,63 +252,51 @@ describe('Certifications API', () => {
         .map((row: { id: string }) => row.id)
         .filter((id: string) => publicationIds.includes(id));
     };
-    for (const displayOrder of [undefined, 2]) {
-      const response = await request('', 'POST', {
-        title: '  ' + tag + '  ',
-        subTitle: tag,
-        displayOrder,
-      });
+
+    for (const name of ['cert-1.png', 'cert-2.png']) {
+      const response = await request('', 'POST', form({}, validFile(name)));
       assert.equal(response.status, 201);
       const { data } = await response.json();
       ids.push(data.id);
       publicationIds.push(data.id);
-      assert.equal(data.title, tag);
-      assert.equal(data.displayOrder, displayOrder ?? 1);
       assert.equal(data.status, 'draft');
-      assert.equal(data.logoUrl, null);
-      assert.equal(data.description, null);
+      assert.ok(data.certificateImageUrl.includes(name));
       assert.ok(Date.parse(data.createdAt));
       assert.ok(Date.parse(data.updatedAt));
     }
+
     assert.deepEqual(await publicIds(), []);
+
     for (const id of publicationIds) {
       assert.equal(
-        (
-          await request('/' + id, 'PATCH', {
-            status: 'published',
-            logoUrl: 'https://example.com/logo.png',
-          })
-        ).status,
+        (await request('/' + id, 'PATCH', form({ status: 'published' })))
+          .status,
         200,
       );
     }
     assert.deepEqual(await publicIds(), publicationIds);
-    const page = await request(
-      '?status=published&search=' + tag.toUpperCase() + '&page=2&limit=1',
-    );
+
+    const page = await request('?status=published&page=1&limit=1');
     assert.equal(page.status, 200);
     const result = await page.json();
-    assert.deepEqual(result.meta, {
-      page: 2,
-      limit: 1,
-      total: 2,
-      totalPages: 2,
-    });
-    assert.equal(result.data[0].id, publicationIds[1]);
-    assert.equal(
-      (
-        await request('/' + publicationIds[0], 'PATCH', {
-          status: 'archived',
-          logoUrl: null,
-        })
-      ).status,
-      200,
+    assert.equal(result.meta.page, 1);
+    assert.equal(result.meta.limit, 1);
+    assert.ok(result.meta.total >= 2);
+
+    s3Commands.length = 0;
+    const updatedRes = await request(
+      '/' + publicationIds[0],
+      'PATCH',
+      form({ status: 'archived' }, validFile('cert-1-replaced.png')),
     );
+    assert.equal(updatedRes.status, 200);
+    assert.deepEqual(s3Commands, ['PutObjectCommand', 'DeleteObjectCommand']);
+
     const detail = await request('/' + publicationIds[0]);
     assert.equal(detail.status, 200);
     const { data } = await detail.json();
-    assert.equal(data.logoUrl, null);
-    assert.equal(data.subTitle, tag);
+    assert.equal(data.status, 'archived');
+    assert.ok(data.certificateImageUrl.includes('cert-1-replaced.png'));
     assert.deepEqual(await publicIds(), [publicationIds[1]]);
   });
 });
