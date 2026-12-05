@@ -12,6 +12,7 @@ import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ClientsModule } from './modules/clients/clients.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { PrismaModule } from './prisma/prisma.module';
     HomeBannersModule,
     HomeStatsModule,
     ProjectsModule,
+    ClientsModule,
   ],
   controllers: [AppController],
   providers: [
