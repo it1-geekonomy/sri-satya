@@ -155,6 +155,8 @@ model LegalDocument {
   @@index([type, status], map: "idx_legal_documents_type_status")
   @@index([deletedAt], map: "idx_legal_documents_deleted_at")
   @@map("legal_documents")
+}
+
 model LeadsContact {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   fullName  String    @map("full_name") @db.VarChar(255)
@@ -168,8 +170,9 @@ model LeadsContact {
   @@index([createdAt], map: "idx_leads_contact_created_at")
   @@index([deletedAt], map: "idx_leads_contact_deleted_at")
   @@map("leads_contact")
-  
- model Certification {
+}
+
+model Certification {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title        String        @db.VarChar(100)
   subTitle     String?       @map("sub_title") @db.VarChar(255)
