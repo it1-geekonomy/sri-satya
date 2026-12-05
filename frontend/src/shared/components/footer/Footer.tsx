@@ -16,7 +16,6 @@ import {
   type FooterLink,
 } from "@/shared/constants/footer";
 
-/* ─────────────────────────── Building blocks ─────────────────────────── */
 
 type FooterColumnProps = {
   title: string;
@@ -54,50 +53,88 @@ function LinkList({ label, links }: { label: string; links: readonly FooterLink[
   );
 }
 
-/** TODO: remove this override to use the real URLs from SOCIALS once they're ready. */
-const SOCIAL_PLACEHOLDER_HREF = "/";
-
 function SocialLinks({ className = "" }: { className?: string }) {
   return (
     <ul className={`flex items-center justify-center gap-3 lg:justify-start ${className}`}>
-      {SOCIALS.map(({ label, icon }) => (
-        <li key={label}>
-          <a
-            href={SOCIAL_PLACEHOLDER_HREF}
-            aria-label={label}
-            className="flex size-[clamp(40px,2.45vw,48px)] items-center justify-center rounded-full bg-[#6B1720] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]"
-          >
-            <Image src={icon} alt="" width={24} height={24} className="size-1/2" />
-          </a>
-        </li>
-      ))}
+      {SOCIALS.map(({ label, href, icon }) => {
+        const isExternal = href.startsWith("http");
+
+        return (
+          <li key={label}>
+            <a
+              href={href}
+              aria-label={label}
+              {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+              className="flex size-[clamp(40px,2.45vw,48px)] items-center justify-center rounded-full bg-[#6B1720] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]"
+            >
+              <Image src={icon} alt="" width={24} height={24} className="size-1/2" />
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-/** Decorative uneven vertical lines, tiled across the full width. */
+const RULER_WAVE_DURATION_S = 1.2; // one full up/down cycle
+const RULER_WAVE_STAGGER_S = 0.1; // delay between neighbouring bars
+const RULER_MAX_SCALE = 1.35; // highest point: 135% of the bar's own height (capped to the ruler height)
+const RULER_MAX_WIDTH_PX = 3840; // widest screen the ruler is drawn for (extra is clipped)
+const RULER_BAR_COLOR = "#2C2C2C";
+
+const RULER_CSS = `
+@keyframes footer-ruler-wave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(var(--peak)); }
+}
+.footer-ruler-bar {
+  transform-origin: bottom;
+  will-change: transform;
+  animation: footer-ruler-wave ${RULER_WAVE_DURATION_S}s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-ruler-bar { animation: none; }
+}
+`;
+
+/** Decorative uneven vertical lines, tiled across the full width. Each bar rises from its resting height and settles back. */
 function Ruler() {
   const { height, tile, step, lineWidth, heights } = RULER;
+  const tileCount = Math.ceil(RULER_MAX_WIDTH_PX / tile);
 
   return (
-    <svg aria-hidden="true" className="block h-[72px] w-full">
-      <defs>
-        <pattern id="footer-ruler" width={tile} height={height} patternUnits="userSpaceOnUse" className="fill-[#2C2C2C]">
-          {heights.map((h, i) => (
-            <rect key={i} x={i * step} y={height - h} width={lineWidth} height={h} />
-          ))}
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#footer-ruler)" />
-    </svg>
+    <div aria-hidden="true" className="flex h-[72px] w-full items-end overflow-hidden">
+      <style>{RULER_CSS}</style>
+
+      {Array.from({ length: tileCount }, (_, t) => (
+        <div key={t} className="relative shrink-0" style={{ width: tile, height }}>
+          {heights.map((h, i) => {
+            const delay = -((t * heights.length + i) * RULER_WAVE_STAGGER_S);
+            const peak = Math.min(RULER_MAX_SCALE, height / h);
+
+            return (
+              <span
+                key={i}
+                className="footer-ruler-bar absolute bottom-0 block"
+                style={
+                  {
+                    left: i * step,
+                    width: lineWidth,
+                    height: h,
+                    backgroundColor: RULER_BAR_COLOR,
+                    animationDelay: `${delay.toFixed(2)}s`,
+                    "--peak": peak,
+                  } as React.CSSProperties
+                }
+              />
+            );
+          })}
+        </div>
+      ))}
+    </div>
   );
 }
 
-/**
- * Cached so the year is prerendered with the page (reading `new Date()`
- * directly in a component is not allowed with Cache Components) and is
- * refreshed at most once a day.
- */
 async function getCurrentYear(): Promise<number> {
   "use cache";
   cacheLife("days");
@@ -108,12 +145,7 @@ async function BottomBar() {
   const year = await getCurrentYear();
 
   return (
-    /*
-      <640px   : stacked & centered
-      640–767px: copyright left + credit right, legal links centered on row 2
-      ≥768px   : one row
-    */
-    /* Bottom bar — Helvetica Neue LT Std 55 Roman (Regular) */
+    
     <Typography
       as="div"
       variant="body"
@@ -143,19 +175,13 @@ async function BottomBar() {
   );
 }
 
-/* ────────────────────────────── Footer ────────────────────────────── */
 
 export default function Footer() {
   return (
     <footer className="bg-[#090204] font-[family-name:var(--ff-helvetica-neue)]">
       <div className="pt-[clamp(64px,7.55vw,145px)] pb-[clamp(56px,4.3vw,82px)] px-[clamp(20px,8.036vw_-_34.3px,120px)]">
-        {/*
-          < 768px   : 2 cols centered, "Get in Touch" centered on the row below
-          768–1023px: 3 cols (brand block centered on its own row above)
-          ≥ 1024px  : brand + 3 cols in one row
-        */}
-        <div className="grid grid-cols-[auto_auto] justify-center gap-x-[clamp(32px,7.589vw_-_45.7px,100px)] gap-y-12 md:grid-cols-3 md:justify-normal lg:grid-cols-[1fr_auto_auto_auto]">
-          {/* Brand */}
+        
+<div className="grid grid-cols-[auto_auto] justify-center gap-x-[clamp(32px,7.589vw_-_45.7px,100px)] gap-y-12 md:grid-cols-3 md:justify-normal lg:grid-cols-[1fr_auto_auto_auto] lg:max-xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)_minmax(0,1.25fr)_minmax(0,1.25fr)] lg:max-xl:gap-x-8">          {/* Brand */}
           <div className="col-span-full text-center lg:col-span-1 lg:text-left">
             <Link href="/" aria-label={`${COMPANY_NAME} – Home`} className="inline-block">
               <Image
@@ -186,8 +212,7 @@ export default function Footer() {
             className="col-span-2 justify-self-center md:col-span-1 md:justify-self-stretch"
           >
             {/* Address — Helvetica Neue LT Std 45 Light */}
-            <Typography as="address" variant="body-2" className="flex max-w-[420px] flex-col gap-2 not-italic lg:max-w-[clamp(260px,17.857vw_+_77.1px,420px)] font-45-light! text-[#BFBFBF]">
-              <p>{CONTACT.address}</p>
+<Typography as="address" variant="body-2" className="flex max-w-[420px] flex-col gap-2 not-italic lg:max-w-[clamp(260px,17.857vw_+_77.1px,420px)] lg:max-xl:max-w-none font-45-light! text-[#BFBFBF]">              <p>{CONTACT.address}</p>
               <a href={CONTACT.phone.href} className="transition-colors duration-200 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]">
                 {CONTACT.phone.label}
               </a>
@@ -198,7 +223,6 @@ export default function Footer() {
           </FooterColumn>
         </div>
       </div>
-
       <Ruler />
       <BottomBar />
     </footer>
