@@ -214,22 +214,44 @@ export type TypographyProps<T extends ElementType = "p"> = OwnProps<T> &
   Omit<ComponentPropsWithoutRef<T>, keyof OwnProps<T>>;
 
 /**
- * True for font family / weight / style classes (font-primary, font-light,
- * font-45-light, md:font-bold…). Font size classes are text-*, not font-*.
+ * Kinds of classes a page may override on a variant. If className contains a
+ * class of one of these kinds, the variant's classes of the same kind are
+ * dropped, so the Figma value written on the page always wins — two classes
+ * of the same kind on one element would otherwise conflict unpredictably.
+ *
+ *   font     font-55-roman, font-light, font-primary …   (Figma Font + Style)
+ *   leading  leading-[1.5] …                             (Figma Line height)
+ *   tracking tracking-[0.04em] …                         (Figma Letter spacing)
+ *   case     uppercase, lowercase, capitalize, normal-case (Figma Case)
+ *   wrap     text-balance, text-pretty, text-wrap, text-nowrap
+ *
+ * Size is not here: it comes from the variant (fluid) — see `style.fontSize`.
+ * Responsive classes (md:leading-…) don't remove the variant's base class.
  */
-const isFontClass = (cls: string) => /^font-/.test(cls.slice(cls.lastIndexOf(":") + 1));
+const OVERRIDE_KINDS: Record<string, (cls: string) => boolean> = {
+  font: (c) => /^font-/.test(c),
+  leading: (c) => /^leading-/.test(c),
+  tracking: (c) => /^tracking-/.test(c),
+  case: (c) => /^(uppercase|lowercase|capitalize|normal-case)$/.test(c),
+  wrap: (c) => /^text-(balance|pretty|wrap|nowrap)$/.test(c),
+};
 
-/**
- * Variant classes, minus its font classes when the caller passes their own
- * font (e.g. className="font-55-roman"), so the Figma font always wins —
- * two font classes on one element would otherwise conflict unpredictably.
- */
+const kindOf = (cls: string) =>
+  Object.keys(OVERRIDE_KINDS).find((kind) => OVERRIDE_KINDS[kind](cls));
+
+/** Variant classes, minus any kind the caller overrides in className. */
 function variantClasses(variantClassName: string, className?: string): string {
-  const hasFontOverride = className?.split(/\s+/).some(isFontClass) ?? false;
-  if (!hasFontOverride) return variantClassName;
+  const overridden = new Set(
+    (className ?? "")
+      .split(/\s+/)
+      .filter((cls) => cls && !cls.includes(":"))
+      .map(kindOf)
+      .filter(Boolean),
+  );
+  if (overridden.size === 0) return variantClassName;
   return variantClassName
     .split(/\s+/)
-    .filter((cls) => !isFontClass(cls))
+    .filter((cls) => !overridden.has(kindOf(cls)))
     .join(" ");
 }
 
