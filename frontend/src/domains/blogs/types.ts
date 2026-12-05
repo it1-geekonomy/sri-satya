@@ -1,0 +1,14 @@
+/**
+ * Blog as shown on the Blogs listing.
+ * Field names match the backend `Blog` model (GET /api/blogs/public),
+ * so switching from static data to the API later needs no component changes.
+ */
+export type BlogSummary = {
+  slug: string;
+  title: string;
+  category: string;
+  /** ISO date, e.g. "2026-07-16" (backend `blogDate`). */
+  blogDate: string;
+  shortDescription: string;
+  cardImageUrl: string;
+};

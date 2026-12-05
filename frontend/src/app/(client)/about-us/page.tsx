@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageBanner } from "@/shared/components/page-banner/PageBanner";
+import { ABOUT_BANNER } from "@/domains/about/data";
 import { WhoWeAre } from "@/domains/about/components/WhoWeAre";
 import { PurposeValues } from "@/domains/about/components/PurposeValues";
 import { LeadershipTeam } from "@/domains/about/components/LeadershipTeam";
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 export default function AboutUsPage() {
   return (
     <>
-      {/* About us banner — built separately */}
+      <PageBanner image={ABOUT_BANNER.image} title={ABOUT_BANNER.title} />
       <WhoWeAre />
       <PurposeValues />
       <LeadershipTeam />
