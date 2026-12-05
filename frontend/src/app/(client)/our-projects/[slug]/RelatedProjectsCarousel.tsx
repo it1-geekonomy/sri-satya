@@ -1,0 +1,90 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import CarouselPagination from "@/shared/components/carousel-pagination/CarouselPagination";
+
+const CARDS_PER_PAGE = 2;
+
+export default function RelatedProjectsCarousel({ children }: { children: ReactNode[] }) {
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const carouselId = useId();
+  const [{ page, pageCount }, setPagination] = useState({ page: 0, pageCount: children.length });
+  const groups = Array.from({ length: Math.ceil(children.length / CARDS_PER_PAGE) }, (_, index) =>
+    children.slice(index * CARDS_PER_PAGE, (index + 1) * CARDS_PER_PAGE),
+  );
+
+  const updatePagination = useCallback(() => {
+    const carousel = carouselRef.current;
+    if (!carousel?.clientWidth) return;
+
+    // CSS lays out one card per width on mobile and one pair per width on desktop.
+    const count = Math.max(1, Math.round(carousel.scrollWidth / carousel.clientWidth));
+    const current = Math.max(0, Math.min(count - 1, Math.round(carousel.scrollLeft / carousel.clientWidth)));
+    setPagination((previous) =>
+      previous.page === current && previous.pageCount === count
+        ? previous
+        : { page: current, pageCount: count },
+    );
+  }, []);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    const observer = new ResizeObserver(updatePagination);
+    observer.observe(carousel);
+    updatePagination();
+    return () => observer.disconnect();
+  }, [updatePagination, children.length]);
+
+  const changePage = (nextPage: number) => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    carousel.scrollTo({
+      left: nextPage * carousel.clientWidth,
+      behavior,
+    });
+    document.getElementById("similar-projects")?.scrollIntoView({
+      behavior,
+      block: "start",
+    });
+  };
+
+  if (children.length === 0) return null;
+
+  return (
+    <div className="mt-8 flex min-w-0 flex-col gap-6 text-[#171717] lg:mt-12">
+      <div
+        ref={carouselRef}
+        id={carouselId}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Similar projects"
+        tabIndex={0}
+        onScroll={updatePagination}
+        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        {groups.map((cards, index) => (
+          <ul key={index} className="contents lg:grid lg:w-full lg:min-w-0 lg:shrink-0 lg:snap-start lg:snap-always lg:grid-cols-2 lg:gap-7">
+            {cards.map((card, cardIndex) => (
+              <li key={cardIndex} className="w-full min-w-0 shrink-0 snap-start snap-always lg:w-auto lg:snap-align-none">
+                {card}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+
+      <CarouselPagination
+        label="Similar projects pagination"
+        itemLabel="similar projects"
+        controlsId={carouselId}
+        current={page}
+        total={pageCount}
+        onChange={changePage}
+      />
+    </div>
+  );
+}
