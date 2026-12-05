@@ -24,7 +24,6 @@ const sampleProject = {
   cardImageUrl: 'https://cdn.example.com/projects/cards/card.webp',
   bannerImageUrl: null,
   galleryImages: [],
-  displayOrder: 1,
   status: ContentStatus.DRAFT,
   createdAt: new Date('2026-12-04T10:00:00.000Z'),
   updatedAt: new Date('2026-12-04T10:00:00.000Z'),

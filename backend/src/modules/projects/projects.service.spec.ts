@@ -33,7 +33,6 @@ const makeProjectRow = (overrides: Record<string, unknown> = {}) => ({
   cardImageUrl: 'https://cdn.example.com/projects/cards/card.webp',
   bannerImageUrl: 'https://cdn.example.com/projects/banners/banner.webp',
   galleryImages: ['https://cdn.example.com/projects/gallery/1.webp'],
-  displayOrder: 1,
   status: PrismaContentStatus.draft,
   createdAt: new Date('2026-12-04T10:00:00.000Z'),
   updatedAt: new Date('2026-12-04T10:00:00.000Z'),
@@ -51,10 +50,8 @@ describe('ProjectsService', () => {
       findFirst: ReturnType<typeof mock.fn>;
       update: ReturnType<typeof mock.fn>;
       count: ReturnType<typeof mock.fn>;
-      aggregate: ReturnType<typeof mock.fn>;
     };
     $transaction: ReturnType<typeof mock.fn>;
-    $executeRaw: ReturnType<typeof mock.fn>;
   };
   let cdnMock: {
     upload: ReturnType<typeof mock.fn>;
@@ -71,7 +68,6 @@ describe('ProjectsService', () => {
         findFirst: mock.fn(),
         update: mock.fn(),
         count: mock.fn(),
-        aggregate: mock.fn(),
       },
       $transaction: mock.fn(async (arg: unknown) => {
         if (typeof arg === 'function') {
@@ -79,7 +75,6 @@ describe('ProjectsService', () => {
         }
         return Promise.all(arg as Promise<unknown>[]);
       }),
-      $executeRaw: mock.fn(async () => 1),
     };
 
     cdnMock = {
@@ -140,42 +135,7 @@ describe('ProjectsService', () => {
       );
     });
 
-    it('throws ConflictException when creating published project with existing published displayOrder and cleans up upload', async () => {
-      cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/c.webp',
-        0,
-      );
-      prismaMock.project.findUnique.mock.mockImplementationOnce(
-        async () => null,
-        0,
-      );
-      prismaMock.project.findFirst.mock.mockImplementationOnce(
-        async () => ({ id: 'other-id' }),
-        0,
-      );
-
-      await assert.rejects(
-        () =>
-          service.create(
-            {
-              title: 'Highway Corridor',
-              category: 'Highways',
-              status: ContentStatus.PUBLISHED,
-              displayOrder: 1,
-            },
-            { cardImage: [makeFile('card.webp')] },
-          ),
-        ConflictException,
-      );
-      assert.equal(prismaMock.$executeRaw.mock.callCount(), 1);
-      assert.equal(cdnMock.delete.mock.callCount(), 1);
-      assert.equal(
-        cdnMock.delete.mock.calls[0].arguments[0],
-        'https://cdn.example.com/projects/cards/c.webp',
-      );
-    });
-
-    it('uploads card, banner, and gallery images, auto-suffixes duplicate slug, and assigns next published displayOrder', async () => {
+    it('uploads card, banner, and gallery images, and auto-suffixes duplicate slug', async () => {
       prismaMock.project.findUnique.mock.mockImplementationOnce(
         async () => ({
           id: 'existing-id',
@@ -186,11 +146,6 @@ describe('ProjectsService', () => {
         async () => null,
         1,
       );
-      prismaMock.project.aggregate.mock.mockImplementationOnce(
-        async () => ({ _max: { displayOrder: 2 } }),
-        0,
-      );
-
       cdnMock.upload.mock.mockImplementationOnce(
         async () => 'https://cdn.example.com/projects/cards/c.webp',
         0,
@@ -207,7 +162,6 @@ describe('ProjectsService', () => {
       const savedRow = makeProjectRow({
         slug: 'highway-corridor-2',
         status: PrismaContentStatus.published,
-        displayOrder: 3,
         cardImageUrl: 'https://cdn.example.com/projects/cards/c.webp',
         bannerImageUrl: 'https://cdn.example.com/projects/banners/b.webp',
         galleryImages: ['https://cdn.example.com/projects/gallery/g1.webp'],
@@ -248,12 +202,12 @@ describe('ProjectsService', () => {
       assert.equal(createArg.data.title, 'Highway Corridor');
       assert.equal(createArg.data.slug, 'highway-corridor-2');
       assert.equal(createArg.data.category, 'Highways');
-      assert.equal(createArg.data.displayOrder, 3);
+      assert.equal('displayOrder' in createArg.data, false);
       assert.equal(createArg.data.status, PrismaContentStatus.published);
       assert.equal(result.projectCostCrore, 245.5);
     });
 
-    it('allows draft projects to use any displayOrder without conflict check', async () => {
+    it('creates draft projects without a display order field', async () => {
       prismaMock.project.findUnique.mock.mockImplementationOnce(
         async () => null,
         0,
@@ -263,26 +217,21 @@ describe('ProjectsService', () => {
         0,
       );
       prismaMock.project.create.mock.mockImplementationOnce(async () =>
-        makeProjectRow({ displayOrder: 1, status: PrismaContentStatus.draft }),
+        makeProjectRow({ status: PrismaContentStatus.draft }),
       );
 
       const res = await service.create(
-        { title: 'Draft Project', category: 'Highways', displayOrder: 1 },
+        { title: 'Draft Project', category: 'Highways' },
         { cardImage: [makeFile('card.webp')] },
       );
 
       assert.equal(prismaMock.project.findFirst.mock.callCount(), 0);
-      assert.equal(prismaMock.project.aggregate.mock.callCount(), 0);
-      assert.equal(res.displayOrder, 1);
+      assert.equal('displayOrder' in res, false);
     });
 
     it('cleans up newly uploaded CDN files if prisma.project.create fails', async () => {
       prismaMock.project.findUnique.mock.mockImplementationOnce(
         async () => null,
-        0,
-      );
-      prismaMock.project.aggregate.mock.mockImplementationOnce(
-        async () => ({ _max: { displayOrder: null } }),
         0,
       );
       cdnMock.upload.mock.mockImplementationOnce(
@@ -340,7 +289,7 @@ describe('ProjectsService', () => {
             { location: { contains: 'Corridor', mode: 'insensitive' } },
           ],
         },
-        orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
+        orderBy: [{ createdAt: 'desc' }],
         skip: 10,
         take: 10,
       });
@@ -447,60 +396,6 @@ describe('ProjectsService', () => {
       await assert.rejects(
         () => service.update('missing-id', { title: 'Updated' }),
         NotFoundException,
-      );
-    });
-
-    it('throws ConflictException on update when published project displayOrder collides and cleans up new upload', async () => {
-      const existing = makeProjectRow({
-        status: PrismaContentStatus.published,
-        displayOrder: 2,
-      });
-      prismaMock.project.findFirst.mock.mockImplementationOnce(
-        async () => existing,
-        0,
-      );
-      cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/new-card.webp',
-        0,
-      );
-      prismaMock.project.findFirst.mock.mockImplementationOnce(
-        async () => ({ id: 'other-project-id' }),
-        1,
-      );
-
-      await assert.rejects(
-        () =>
-          service.update(
-            existing.id,
-            { displayOrder: 1 },
-            { cardImage: [makeFile('new-card.webp')] },
-          ),
-        ConflictException,
-      );
-      assert.equal(prismaMock.$executeRaw.mock.callCount(), 1);
-      assert.deepEqual(
-        cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
-        ['https://cdn.example.com/projects/cards/new-card.webp'],
-      );
-    });
-
-    it('throws ConflictException when publishing a draft whose displayOrder is already used by a published project', async () => {
-      const existing = makeProjectRow({
-        status: PrismaContentStatus.draft,
-        displayOrder: 1,
-      });
-      prismaMock.project.findFirst.mock.mockImplementationOnce(
-        async () => existing,
-        0,
-      );
-      prismaMock.project.findFirst.mock.mockImplementationOnce(
-        async () => ({ id: 'other-published-id' }),
-        1,
-      );
-
-      await assert.rejects(
-        () => service.update(existing.id, { status: ContentStatus.PUBLISHED }),
-        ConflictException,
       );
     });
 
@@ -636,7 +531,7 @@ describe('ProjectsService', () => {
       );
     });
 
-    it('restores a soft-deleted draft project without displayOrder check', async () => {
+    it('restores a soft-deleted draft project', async () => {
       const deletedRow = makeProjectRow({
         status: PrismaContentStatus.draft,
         deletedAt: new Date(),
@@ -660,26 +555,6 @@ describe('ProjectsService', () => {
         data: { deletedAt: null },
       });
       assert.equal(res.deletedAt, null);
-    });
-
-    it('throws ConflictException on restore when another published project already uses its displayOrder', async () => {
-      const deletedRow = makeProjectRow({
-        status: PrismaContentStatus.published,
-        displayOrder: 1,
-        deletedAt: new Date(),
-      });
-      prismaMock.project.findUnique.mock.mockImplementationOnce(
-        async () => deletedRow,
-      );
-      prismaMock.project.findFirst.mock.mockImplementationOnce(async () => ({
-        id: 'active-project-id',
-      }));
-
-      await assert.rejects(
-        () => service.restore(deletedRow.id),
-        ConflictException,
-      );
-      assert.equal(prismaMock.project.update.mock.callCount(), 0);
     });
 
     it('throws NotFoundException on restore when project does not exist', async () => {
