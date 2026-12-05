@@ -14,7 +14,7 @@ import { UpdateCertificationDto } from './dto/update-certification.dto';
 const CDN_FOLDER = 'certifications';
 
 const orderBy: Prisma.CertificationOrderByWithRelationInput[] = [
-  { createdAt: 'asc' },
+  { displayOrder: 'asc' },
   { id: 'asc' },
 ];
 
@@ -43,6 +43,7 @@ export class CertificationsService {
       return await this.prisma.certification.create({
         data: {
           certificateImageUrl,
+          displayOrder: dto.displayOrder ?? 1,
           status: (dto.status ?? 'draft') as ContentStatus,
         },
       });
@@ -97,6 +98,9 @@ export class CertificationsService {
     const existing = await this.findOne(id);
 
     const data: Prisma.CertificationUpdateInput = {};
+    if (dto.displayOrder !== undefined) {
+      data.displayOrder = dto.displayOrder;
+    }
     if (dto.status !== undefined) {
       data.status = dto.status as ContentStatus;
     }
