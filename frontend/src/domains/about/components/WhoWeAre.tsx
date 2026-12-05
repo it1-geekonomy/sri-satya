@@ -9,7 +9,7 @@ export function WhoWeAre() {
   const { eyebrow, title, paragraphs, collage } = WHO_WE_ARE;
 
   return (
-    <section aria-labelledby="who-we-are-title" className="bg-white">
+    <section aria-labelledby="who-we-are-title" className="bg-[#ffffff]">
       <Container className="grid items-center gap-12 py-14 lg:py-20 2xl:py-29 lg:grid-cols-2 lg:gap-16">
         <div className="flex flex-col gap-7 lg:gap-10 2xl:gap-12">
           <SectionEyebrow>{eyebrow}</SectionEyebrow>

@@ -9,7 +9,7 @@ export function Certifications() {
   const { eyebrow, title, text, items } = CERTIFICATIONS;
 
   return (
-    <section aria-labelledby="certifications-title" className="bg-white">
+    <section aria-labelledby="certifications-title" className="bg-[#ffffff]">
       <Container className="grid gap-10 pt-14 lg:pt-24 2xl:pt-36 pb-16 lg:pb-28 2xl:pb-39 xl:grid-cols-3 xl:items-center xl:gap-16 2xl:gap-24">
         <div>
           <SectionEyebrow textCase="uppercase">{eyebrow}</SectionEyebrow>
@@ -35,8 +35,8 @@ export function Certifications() {
               <Image
                 src={item.src}
                 alt={item.alt}
-                width={509}
-                height={294}
+                width={item.width}
+                height={item.height}
                 sizes="(min-width: 1280px) 27vw, (min-width: 640px) 50vw, 100vw"
                 className="h-auto w-full rounded-2xl"
               />
