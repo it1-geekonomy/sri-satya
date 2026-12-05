@@ -1,0 +1,31 @@
+import type { Project } from "@/shared/constants/ourprojecttypes";
+import { Typography } from "@/lib/Typography";
+import ProjectGalleryPages from "./ProjectGalleryPages";
+
+export default function ProjectGallery({ project }: { project: Project }) {
+  return (
+    <section
+      aria-label={`${project.title} gallery`}
+      className="flex w-full justify-center"
+    >
+      <div className="flex w-full max-w-[2200px] flex-col gap-3 bg-white px-6 pb-10 sm:pb-15 text-[#171717] sm:gap-10 md:px-12 lg:px-16 xl:px-28 ">
+        <header id="project-media" className="flex scroll-mt-27.25 flex-col gap-1">
+          <div className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2.5 sm:size-3.75 bg-[#6B1720]" />
+            <Typography variant="label-2" className="leading-none font-normal">
+              Media
+            </Typography>
+          </div>
+          <Typography variant="heading-1" as="h2" className="uppercase">
+            Project Gallery
+          </Typography>
+        </header>
+        <ProjectGalleryPages
+          key={project.slug}
+          images={project.gallery}
+          title={project.title}
+        />
+      </div>
+    </section>
+  );
+}
