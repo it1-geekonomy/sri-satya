@@ -80,6 +80,12 @@ const VARIANT_DEFS = {
     tag: "h1",
     className: "font-primary font-normal leading-[1.05] tracking-[-0.03em] text-balance text-pretty",
   },
+  "display-2": {
+    size: 80,
+    tag: "h1",
+    // Figma: page banner title — Helvetica Neue LT Std 45 Light 80 / 150% / 1%
+    className: "font-primary font-light leading-[1.5] tracking-[0.01em] text-balance text-pretty",
+  },
   "heading-1": {
     size: 70,
     tag: "h1",
