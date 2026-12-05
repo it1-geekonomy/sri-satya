@@ -37,7 +37,7 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       { src: "/ourserviceshome/service1.png", alt: "Steel-framed industrial building under construction" },
       { src: "/ourserviceshome/service11.png", alt: "Engineers reviewing plans on an industrial site" },
     ],
-    cta: { label: "Discover More", href: "" },
+    cta: { label: "Discover More", href: "/services/industrial-construction" },
   },
   {
     id: "residential-multi-storey-construction",
@@ -50,7 +50,7 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       { src: "/ourserviceshome/service2.png", alt: "Multi-storey residential building under construction" },
       { src: "/ourserviceshome/service11.png", alt: "Civil works on a residential site" },
     ],
-    cta: { label: "Discover More", href: "" },
+    cta: { label: "Discover More", href: "/services/residential-construction" },
   },
   {
     id: "site-development-infrastructure",
@@ -63,7 +63,7 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       { src: "/ourserviceshome/service3.png", alt: "Road construction on a development site" },
       { src: "/ourserviceshome/service11.png", alt: "Stormwater drainage works" },
     ],
-    cta: { label: "Discover More", href: "" },
+    cta: { label: "Discover More", href: "/services/infrastructure-development" },
   },
   {
     id: "building-services-utilities",
@@ -76,6 +76,6 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       { src: "/ourserviceshome/service4.png", alt: "Electrical and utility installation work" },
       { src: "/ourserviceshome/service11.png", alt: "HVAC and water supply services in a building" },
     ],
-    cta: { label: "Discover More", href: "" },
+    cta: { label: "Discover More", href: "/services/building-services-utilities" },
   },
 ];
