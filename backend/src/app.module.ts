@@ -8,6 +8,7 @@ import { StorageModule } from './common/storage/storage.module';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
 import { BlogsModule } from './modules/blogs/blogs.module';
+import { CertificationsModule } from './modules/certifications/certifications.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
 import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { TeamsModule } from './modules/teams/teams.module';
@@ -27,6 +28,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     UsersModule,
     BlogsModule,
+    CertificationsModule,
     HomeBannersModule,
     HomeStatsModule,
     TeamsModule,

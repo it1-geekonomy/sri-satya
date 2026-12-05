@@ -6,6 +6,11 @@
 
 const img = (file: string) => `/images/about us/${file}`;
 
+export const ABOUT_BANNER = {
+  title: "ABOUT US",
+  image: "/images/banners/about-us.png",
+} as const;
+
 export const WHO_WE_ARE = {
   eyebrow: "WHO WE ARE",
   title: "Building With Purpose. Delivering With Excellence.",

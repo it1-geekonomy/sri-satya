@@ -16,31 +16,36 @@ import { ArrowIcon, ChevronIcon, FADE_HOVER, FOCUS_RING, LINK_BASE, NO_MOTION, N
 
 /** Hover / focus / click dropdown (lg+). Closes on scroll, Escape, outside click, blur and route change. */
 function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
-  const [open, setOpen] = useState(false);
+  const [menuState, setMenuState] = useState<"closed" | "hover" | "open">("closed");
+  const open = menuState !== "closed";
   const rootRef = useRef<HTMLLIElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const panelId = useId();
 
   const close = useCallback(() => {
     window.clearTimeout(timer.current);
-    setOpen(false);
+    setMenuState("closed");
   }, []);
   const show = useCallback(() => {
     window.clearTimeout(timer.current);
-    setOpen(true);
+    setMenuState((state) => state === "closed" ? "hover" : state);
   }, []);
   const hideSoon = useCallback(() => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(false), 120);
-  }, []);
+    timer.current = window.setTimeout(close, 120);
+  }, [close]);
 
-  useEffect(close, [pathname, close]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   useEffect(() => {
     if (!open) return;
 
-    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const root = rootRef.current;
+      if (root?.contains(document.activeElement)) root.querySelector("button")?.focus();
+      close();
+    };
     const onPointerDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) close();
     };
@@ -67,19 +72,18 @@ function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string 
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
       }}
     >
-      <div className="flex items-center gap-1">
-        <NavLink {...item} active={active} className="whitespace-nowrap" />
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? "Close services menu" : "Open services menu"}
-          className={`relative flex size-3.5 items-center justify-center text-black before:absolute before:-inset-2 before:content-[''] focus-visible:outline-offset-2 ${FADE_HOVER} ${FOCUS_RING}`}
-        >
-          <ChevronIcon className={`size-3.5 transition-transform duration-300 ${NO_MOTION} ${open ? "rotate-180" : ""}`} />
-        </button>
-      </div>
+      <Typography
+        as="button"
+        type="button"
+        variant="body"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setMenuState((state) => state === "open" ? "closed" : "open")}
+        className={`flex cursor-pointer items-center gap-1 whitespace-nowrap uppercase text-black ${active ? "font-65-medium!" : "font-55-roman!"} ${FADE_HOVER} ${FOCUS_RING}`}
+      >
+        {item.label}
+        <ChevronIcon className={`size-3.5 transition-transform duration-300 ${NO_MOTION} ${open ? "rotate-180" : ""}`} />
+      </Typography>
 
       {/* Panel sits flush under the header, so there is no hover gap to cross */}
       <div
@@ -121,7 +125,7 @@ export function DesktopNav({ pathname }: { pathname: string }) {
       <ul className="flex items-center gap-4 xl:gap-8">
         {NAV_LINKS.map((item) =>
           isServicesItem(item) ? (
-            <ServicesDropdown key={item.href} item={item} pathname={pathname} />
+            <ServicesDropdown key={`services-menu:${pathname}`} item={item} pathname={pathname} />
           ) : (
             <li key={item.href}>
               <NavLink {...item} active={isActiveRoute(pathname, item.href)} className="whitespace-nowrap" />
