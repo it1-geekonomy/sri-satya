@@ -11,6 +11,13 @@ enum UserRole {
   ADMIN
 }
 
+enum LegalDocumentType {
+  terms_and_conditions
+  privacy_policy
+
+  @@map("legal_document_type")
+}
+
 enum ContentStatus {
   draft
   published
@@ -122,6 +129,32 @@ model Project {
   @@map("projects")
 }
 
+model Client {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String        @db.VarChar(255)
+  logoUrl      String        @map("logo_url") @db.Text
+  status       ContentStatus @default(draft)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([deletedAt], map: "idx_clients_deleted_at")
+  @@map("clients")
+}
+
+model LegalDocument {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      LegalDocumentType
+  title     String            @db.VarChar(255)
+  content   String            @db.Text
+  status    ContentStatus     @default(draft)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime?         @map("deleted_at") @db.Timestamptz
+
+  @@index([type, status], map: "idx_legal_documents_type_status")
+  @@index([deletedAt], map: "idx_legal_documents_deleted_at")
+  @@map("legal_documents")
 model LeadsContact {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   fullName  String    @map("full_name") @db.VarChar(255)
