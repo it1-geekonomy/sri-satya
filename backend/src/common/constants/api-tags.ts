@@ -3,6 +3,7 @@ export const ApiTagsConst = {
   AUTH: 'auth',
   USERS: 'users',
   BLOGS: 'blogs',
+  CERTIFICATIONS: 'certifications',
   HOME_BANNERS: 'home-banners',
   HOME_STATS: 'home-stats',
   TEAMS: 'teams',
