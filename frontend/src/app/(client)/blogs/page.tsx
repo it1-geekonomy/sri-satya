@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import CTAsection from "@/shared/components/CTAsection";
+import { PageBanner } from "@/shared/components/page-banner/PageBanner";
 import { BlogsGrid } from "@/domains/blogs/components/BlogsGrid";
-import { BLOGS, BLOGS_PAGE_SIZE } from "@/domains/blogs/data";
+import { BLOGS, BLOGS_BANNER, BLOGS_PAGE_SIZE } from "@/domains/blogs/data";
 
 export const metadata: Metadata = {
   title: "Blogs",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function BlogsPage() {
   return (
     <>
-      {/* Blogs banner — built separately */}
+      <PageBanner image={BLOGS_BANNER.image} title={BLOGS_BANNER.title} />
       <BlogsGrid blogs={BLOGS} pageSize={BLOGS_PAGE_SIZE} />
       <CTAsection />
     </>

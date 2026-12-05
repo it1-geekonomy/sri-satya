@@ -7,6 +7,11 @@ import type { ProjectSummary } from "./types";
  */
 const card = (slug: string) => `/images/projects/${slug}/card.png`;
 
+export const PROJECTS_BANNER = {
+  title: "Our Projects",
+  image: "/images/banners/our-projects.png",
+} as const;
+
 export const PROJECTS_SECTION = {
   eyebrow: "work",
 } as const;

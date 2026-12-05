@@ -7,6 +7,11 @@ import type { BlogSummary } from "./types";
  */
 const card = (slug: string) => `/images/blogs/${slug}/card.png`;
 
+export const BLOGS_BANNER = {
+  title: "Blogs",
+  image: "/images/banners/blogs.png",
+} as const;
+
 /** How many cards show at first, and how many more each "Load more" click adds. */
 export const BLOGS_PAGE_SIZE = 9;
 
