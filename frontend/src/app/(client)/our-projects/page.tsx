@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function OurProjectsPage() {
   return (
     <>
-      <PageBanner image={PROJECTS_BANNER.image} title={PROJECTS_BANNER.title} />
+      <PageBanner image={PROJECTS_BANNER.image} mobileImage={PROJECTS_BANNER.mobileImage} title={PROJECTS_BANNER.title} />
       <ProjectsGrid eyebrow={PROJECTS_SECTION.eyebrow} projects={PROJECTS} />
       <CTAsection />
     </>

@@ -52,9 +52,9 @@ export const LEADERSHIP = {
   eyebrow: "Our Leadership Team",
   title: "MEET OUR LEADERSHIP TEAM",
   members: [
-    { name: "David Elone", role: "Managing Director", image: img("Rectangle 25 (2).png") },
-    { name: "Nisha", role: "Head of Finance", image: img("Rectangle 25 (3).png") },
-    { name: "Rohan Malhotra", role: "Project Director", image: img("Rectangle 25 (4).png") },
+    { name: "David Elone", role: "Managing Director", image: "/images/leaders/david-elone.png" },
+    { name: "Nisha", role: "Head of Finance", image: "/images/leaders/nisha.png" },
+    { name: "Rohan Malhotra", role: "Project Director", image: "/images/leaders/rohan-malhotra.png" },
   ],
 } as const;
 
@@ -78,10 +78,14 @@ export const CERTIFICATIONS = {
   items: [
     {
       src: img("image 7.png"),
+      width: 509,
+      height: 294,
       alt: "ISO 9001:2015 Quality Management System — certified for a robust quality management system and consistent project delivery.",
     },
     {
       src: img("image 9.png"),
+      width: 509,
+      height: 294,
       alt: "ISO 45001:2018 Occupational Health & Safety Management System — certified for maintaining high standards of occupational health and safety at project sites.",
     },
   ],

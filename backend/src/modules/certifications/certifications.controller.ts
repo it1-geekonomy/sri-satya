@@ -9,10 +9,15 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBadRequestResponse,
+  ApiBody,
+  ApiConsumes,
   ApiNotFoundResponse,
   ApiCreatedResponse,
   ApiOkResponse,
@@ -24,6 +29,11 @@ import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/user-role.enum';
+import { type CdnFile } from '../../common/storage/cdn.service';
+import {
+  CreateCertificationMultipartDto,
+  UpdateCertificationMultipartDto,
+} from './dto/certification-multipart.dto';
 import { CreateCertificationDto } from './dto/create-certification.dto';
 import { QueryCertificationsDto } from './dto/query-certifications.dto';
 import { UpdateCertificationDto } from './dto/update-certification.dto';
@@ -37,13 +47,22 @@ export class CertificationsController {
 
   @Post()
   @ApiBearerAuth()
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create certification (admin)' })
+  @ApiBody({ type: CreateCertificationMultipartDto })
   @ApiCreatedResponse({ description: 'Certification created successfully' })
+  @ApiBadRequestResponse({
+    description: 'Missing or invalid certificate image file, or invalid fields',
+  })
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
-  async create(@Body() dto: CreateCertificationDto) {
-    const data = await this.certificationsService.create(dto);
+  async create(
+    @Body() dto: CreateCertificationDto,
+    @UploadedFile() file?: CdnFile,
+  ) {
+    const data = await this.certificationsService.create(dto, file);
     return {
       statusCode: HttpStatus.CREATED,
       data,
@@ -136,16 +155,24 @@ export class CertificationsController {
 
   @Patch(':id')
   @ApiBearerAuth()
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update certification (admin)' })
+  @ApiBody({ type: UpdateCertificationMultipartDto })
   @ApiOkResponse({ description: 'Certification updated successfully' })
+  @ApiBadRequestResponse({
+    description: 'Invalid UUID, invalid fields, or invalid image file',
+  })
+  @ApiNotFoundResponse({ description: 'Certification not found' })
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCertificationDto,
+    @UploadedFile() file?: CdnFile,
   ) {
-    const data = await this.certificationsService.update(id, dto);
+    const data = await this.certificationsService.update(id, dto, file);
     return {
       statusCode: HttpStatus.OK,
       data,
