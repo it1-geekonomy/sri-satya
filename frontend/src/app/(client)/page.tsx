@@ -6,6 +6,7 @@ import OurServices from "@/domains/home/components/ourServices";
 import OurProcess from "@/domains/home/components/ourProcess";
 import OurProjects from "@/domains/home/components/ourProjects";
 import { Certifications } from "@/domains/about/components/Certifications";
+import OurBlogs from "@/domains/home/components/ourBlogs";
 export default function HomePage() {
   return (
      <>
@@ -16,6 +17,7 @@ export default function HomePage() {
     <OurProcess />
     <OurProjects />
     <Certifications />
+    <OurBlogs />
     <CTAsection />
     </>
   );
