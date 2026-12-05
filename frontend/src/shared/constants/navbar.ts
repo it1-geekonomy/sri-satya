@@ -8,7 +8,7 @@ export const NAV_LINKS: readonly NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us" },
   { label: "Our Projects", href: "/our-projects" },
-  { label: "Services", href: "/services" },
+  { label: "Services", href: "" },
   { label: "Blogs", href: "/blogs" },
   { label: "Contact Us", href: "/contact-us" },
 ];

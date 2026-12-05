@@ -69,7 +69,7 @@ export default function CtaSection() {
         <Typography
           as="p"
           variant="body-3"
-          className="mt-[clamp(12px,1.1vw,20px)] max-w-[36em] font-55-roman! tracking-[0.04em] text-white"
+          className="mt-[clamp(12px,1.1vw,20px)] max-w-[30em] font-55-roman font-light tracking-[0.04em] text-white"
         >
           {description}
         </Typography>

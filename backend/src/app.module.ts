@@ -7,10 +7,14 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { StorageModule } from './common/storage/storage.module';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
+import { BlogsModule } from './modules/blogs/blogs.module';
+import { CertificationsModule } from './modules/certifications/certifications.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
 import { HomeStatsModule } from './modules/home-stats/home-stats.module';
+import { TeamsModule } from './modules/teams/teams.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { UsersModule } from './modules/users/users.module';
+import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.module';
@@ -26,11 +30,15 @@ import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.
     StorageModule,
     AuthModule,
     UsersModule,
+    BlogsModule,
+    CertificationsModule,
     HomeBannersModule,
     HomeStatsModule,
+    TeamsModule,
     ProjectsModule,
     ClientsModule,
     LegalDocumentsModule,
+    LeadsContactModule,
   ],
   controllers: [AppController],
   providers: [

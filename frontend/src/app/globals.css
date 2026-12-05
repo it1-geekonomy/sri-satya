@@ -31,6 +31,20 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* Animations — use as class "animate-marquee" (Our Clients logo strip). */
+@theme {
+  --animate-marquee: marquee 35s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
 /* ─── Font utilities: family + weight in one class ────────────────────────────
    `font-primary` / `font-secondary` come from @theme above. These add the
    Figma-style "Family / Weight" pairs (Helvetica Neue LT Std ships 100–900), e.g. class="font-primary-bold".      */
