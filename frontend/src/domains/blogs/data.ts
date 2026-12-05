@@ -1,0 +1,74 @@
+import type { BlogSummary } from "./types";
+
+/**
+ * Static content for the Blogs listing (Figma "Final UI" → Blogs).
+ * Temporary — will be replaced by GET /api/blogs/public.
+ * Card photos live in /public/images/blogs/<slug>/card.png (inner-page images go in the same folder).
+ */
+const card = (slug: string) => `/images/blogs/${slug}/card.png`;
+
+/** How many cards show at first, and how many more each "Load more" click adds. */
+export const BLOGS_PAGE_SIZE = 9;
+
+const CONFIDENCE: BlogSummary = {
+  slug: "building-with-confidence",
+  title: "Building with Confidence: The Importance of Quality Construction",
+  category: "Industrial Construction",
+  blogDate: "2026-11-01",
+  shortDescription:
+    "Strong project coordination, attention to quality, and disciplined execution are essential to delivering successful industrial construction projects",
+  cardImageUrl: card("building-with-confidence"),
+};
+
+const BLUEPRINT: BlogSummary = {
+  slug: "from-blueprint-to-reality",
+  title: "From Blueprint to Reality: Understanding the Construction Process",
+  category: "Infrastructure Development",
+  blogDate: "2026-09-15",
+  shortDescription:
+    "Explore the key stages of construction, from initial planning and structural design to execution and project completion.",
+  cardImageUrl: card("from-blueprint-to-reality"),
+};
+
+const DREAMS: BlogSummary = {
+  slug: "building-dreams",
+  title: "Building Dreams: Creating Homes That Last a Lifetime",
+  category: "Residential Construction",
+  blogDate: "2026-07-16",
+  shortDescription:
+    "A home is more than just a structure; it is a place where comfort, memories, and lifestyles come together. Residential construction is about transforming ideas into thoughtfully designed living spaces that balance functionality, aesthetics, and durability.",
+  cardImageUrl: card("building-dreams"),
+};
+
+const INDUSTRY: BlogSummary = {
+  slug: "building-the-future-of-industry",
+  title: "Building the Future of Industry: The Importance of Quality Industrial Construction",
+  category: "Industrial Construction",
+  blogDate: "2026-07-16",
+  shortDescription:
+    "Industrial construction is more than building factories and warehouses. It is about creating strong, efficient, and future-ready spaces that support business growth and operational excellence.",
+  cardImageUrl: card("building-the-future-of-industry"),
+};
+
+const TOMORROW: BlogSummary = {
+  slug: "building-tomorrow",
+  title: "Building Tomorrow: The Role of Infrastructure in Sustainable Growth",
+  category: "Infrastructure Development",
+  blogDate: "2026-07-16",
+  shortDescription:
+    "Infrastructure development is the foundation of progress. From roads and bridges to commercial spaces and essential facilities, well-planned infrastructure connects communities, supports industries, and creates opportunities for future generations.",
+  cardImageUrl: card("building-tomorrow"),
+};
+
+/** Same order as Figma. Figma repeats some posts, so repeats get a "-2" / "-3" slug (each card needs a unique key). */
+export const BLOGS: BlogSummary[] = [
+  CONFIDENCE,
+  BLUEPRINT,
+  DREAMS,
+  { ...DREAMS, slug: "building-dreams-2" },
+  INDUSTRY,
+  TOMORROW,
+  { ...TOMORROW, slug: "building-tomorrow-2" },
+  { ...DREAMS, slug: "building-dreams-3" },
+  { ...INDUSTRY, slug: "building-the-future-of-industry-2" },
+];

@@ -1,11 +1,20 @@
-import { Typography } from "@/lib/Typography";
+import type { Metadata } from "next";
+import CTAsection from "@/shared/components/CTAsection";
+import { BlogsGrid } from "@/domains/blogs/components/BlogsGrid";
+import { BLOGS, BLOGS_PAGE_SIZE } from "@/domains/blogs/data";
+
+export const metadata: Metadata = {
+  title: "Blogs",
+  description:
+    "Insights from Sri Satya Constructions on industrial, infrastructure and residential construction.",
+};
 
 export default function BlogsPage() {
   return (
-    <main className="flex min-h-[calc(100vh-93px)] w-full items-center justify-center px-5">
-      <Typography variant="heading-1" className="text-center font-bold text-[#6B1720]">
-        Blogs
-      </Typography>
-    </main>
+    <>
+      {/* Blogs banner — built separately */}
+      <BlogsGrid blogs={BLOGS} pageSize={BLOGS_PAGE_SIZE} />
+      <CTAsection />
+    </>
   );
 }
