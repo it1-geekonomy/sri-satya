@@ -3,8 +3,6 @@ import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
 import { CLIENTS } from "../data";
 
-const LOGO_ROW_HEIGHT = 103; // Figma logo row height — used only to turn each logo's height into a %
-
 /** Figma: About us → "Our clients" (Frame 214). Logos scroll continuously; pauses on hover. */
 export function OurClients() {
   const { title, logos } = CLIENTS;
@@ -41,8 +39,7 @@ export function OurClients() {
                   alt={isDuplicate ? "" : logo.name}
                   width={logo.width}
                   height={logo.height}
-                  className="w-auto"
-                  style={{ height: `${(logo.height / LOGO_ROW_HEIGHT) * 100}%` }}
+                  className={cn("w-auto", logo.className)}
                 />
               </li>
             );

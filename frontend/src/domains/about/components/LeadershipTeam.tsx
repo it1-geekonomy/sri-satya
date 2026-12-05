@@ -25,7 +25,7 @@ export function LeadershipTeam() {
         <ul className="mt-8 lg:mt-12 2xl:mt-17 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 2xl:px-54">
           {members.map((member) => (
             <li key={member.name}>
-              <figure className="relative aspect-[397/450] overflow-hidden">
+              <figure className="relative aspect-7/8 overflow-hidden">
                 <Image
                   src={member.image}
                   alt={`${member.name}, ${member.role}`}
