@@ -15,7 +15,7 @@ export function ProjectsGrid({ eyebrow, projects }: ProjectsGridProps) {
       <Container className="pt-12 pb-16 lg:pt-16 2xl:pt-18 2xl:pb-18">
         <SectionEyebrow textCase="uppercase">{eyebrow}</SectionEyebrow>
 
-        <ul className="mt-8 grid gap-x-7 gap-y-8 lg:mt-12 lg:grid-cols-2 lg:gap-y-12 2xl:mt-16 2xl:gap-y-15">
+        <ul className="mt-8 grid gap-x-7 gap-y-8 lg:mt-12 md:grid-cols-2 lg:gap-y-12 2xl:mt-16 2xl:gap-y-15">
           {projects.map((project) => (
             <li key={project.slug}>
               <ProjectCard project={project} />
