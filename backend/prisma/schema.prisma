@@ -119,7 +119,6 @@ model Project {
   cardImageUrl     String        @map("card_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
-  displayOrder     Int           @default(1) @map("display_order")
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz

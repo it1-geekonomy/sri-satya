@@ -3,7 +3,6 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
-  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -143,18 +142,6 @@ export class CreateProjectDto {
   @IsArray()
   @IsString({ each: true })
   galleryImages?: string[];
-
-  @ApiPropertyOptional({
-    example: 1,
-    minimum: 0,
-    description: 'Unique display order (auto-assigned if omitted)',
-  })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  displayOrder?: number;
 
   @ApiPropertyOptional({ enum: ContentStatus, default: ContentStatus.DRAFT })
   @Transform(emptyToUndefined)

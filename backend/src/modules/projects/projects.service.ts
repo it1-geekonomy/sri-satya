@@ -54,15 +54,7 @@ export class ProjectsService {
 
     try {
       const created = await this.prisma.$transaction(async (tx) => {
-        if (status === PrismaContentStatus.published) {
-          await this.lockPublishedOrder(tx);
-        }
         const slug = await this.resolveSlug(tx, dto.title, dto.slug);
-        const displayOrder = await this.resolveDisplayOrder(
-          tx,
-          dto.displayOrder,
-          status,
-        );
 
         return tx.project.create({
           data: {
@@ -79,7 +71,6 @@ export class ProjectsService {
             bannerImageUrl:
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
-            displayOrder,
             status,
           },
         });
@@ -158,17 +149,6 @@ export class ProjectsService {
                 id,
               )
             : undefined;
-        const nextStatus =
-          (dto.status as PrismaContentStatus | undefined) ?? existing.status;
-        const nextOrder = dto.displayOrder ?? existing.displayOrder;
-        if (
-          nextStatus === PrismaContentStatus.published &&
-          (dto.status !== undefined || dto.displayOrder !== undefined)
-        ) {
-          await this.lockPublishedOrder(tx);
-          await this.ensurePublishedDisplayOrderAvailable(tx, nextOrder, id);
-        }
-
         return tx.project.update({
           where: { id },
           data: {
@@ -181,7 +161,6 @@ export class ProjectsService {
             projectCostCrore: dto.projectCostCrore,
             shortDescription: nullableTrim(dto.shortDescription),
             content: dto.content,
-            displayOrder: dto.displayOrder,
             status: dto.status as PrismaContentStatus | undefined,
             ...mediaData,
           },
@@ -213,14 +192,6 @@ export class ProjectsService {
       if (!existing.deletedAt) {
         throw new BadRequestException('Project is not deleted');
       }
-      if (existing.status === PrismaContentStatus.published) {
-        await this.lockPublishedOrder(tx);
-        await this.ensurePublishedDisplayOrderAvailable(
-          tx,
-          existing.displayOrder,
-          id,
-        );
-      }
       return tx.project.update({
         where: { id },
         data: { deletedAt: null },
@@ -238,50 +209,6 @@ export class ProjectsService {
       throw new NotFoundException('Project not found');
     }
     return project;
-  }
-
-  private async lockPublishedOrder(tx: Prisma.TransactionClient) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('projects:published'))`;
-  }
-
-  private async ensurePublishedDisplayOrderAvailable(
-    tx: Prisma.TransactionClient,
-    displayOrder: number,
-    ignoreId?: string,
-  ) {
-    const conflict = await tx.project.findFirst({
-      where: {
-        displayOrder,
-        status: PrismaContentStatus.published,
-        deletedAt: null,
-        ...(ignoreId ? { id: { not: ignoreId } } : {}),
-      },
-      select: { id: true },
-    });
-    if (conflict) {
-      throw new ConflictException(
-        `Display order ${displayOrder} is already in use by another published project`,
-      );
-    }
-  }
-
-  private async resolveDisplayOrder(
-    tx: Prisma.TransactionClient,
-    requestedOrder: number | undefined,
-    status: PrismaContentStatus,
-  ): Promise<number> {
-    if (status !== PrismaContentStatus.published) {
-      return requestedOrder ?? 1;
-    }
-    if (requestedOrder !== undefined) {
-      await this.ensurePublishedDisplayOrderAvailable(tx, requestedOrder);
-      return requestedOrder;
-    }
-    const agg = await tx.project.aggregate({
-      where: { status: PrismaContentStatus.published, deletedAt: null },
-      _max: { displayOrder: true },
-    });
-    return (agg._max.displayOrder ?? 0) + 1;
   }
 
   private async uploadMediaFiles(files: ProjectUploadFiles) {
@@ -367,7 +294,6 @@ export class ProjectsService {
     baseWhere: Prisma.ProjectWhereInput,
     query: QueryProjectsDto,
     orderBy: Prisma.ProjectOrderByWithRelationInput[] = [
-      { displayOrder: 'asc' },
       { createdAt: 'desc' },
     ],
   ) {
