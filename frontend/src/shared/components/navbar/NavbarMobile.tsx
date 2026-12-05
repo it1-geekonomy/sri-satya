@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
+import { Typography } from "@/lib/Typography";
 import {
   DESKTOP_MEDIA_QUERY,
   MOBILE_MENU_ID,
@@ -17,16 +18,21 @@ import { ChevronIcon, CtaButton, FOCUS_RING, NO_MOTION, NavLink } from "./Navbar
 
 /** Closes on route change, Escape and desktop resize; locks body scroll while open. */
 export function useMobileMenu(pathname: string) {
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  if (openPath !== null && !open) setOpenPath(null);
 
-  const close = useCallback(() => setOpen(false), []);
-  const toggle = useCallback(() => setOpen((prev) => !prev), []);
-
-  useEffect(close, [pathname, close]);
+  const close = useCallback(() => setOpenPath(null), []);
+  const toggle = useCallback(() => setOpenPath((prev) => prev === pathname ? null : pathname), [pathname]);
 
   useEffect(() => {
+    if (!open) return;
     const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
-    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      document.getElementById(`${MOBILE_MENU_ID}-toggle`)?.focus();
+      close();
+    };
     const onChange = () => mediaQuery.matches && close();
 
     window.addEventListener("keydown", onKeyDown);
@@ -35,7 +41,7 @@ export function useMobileMenu(pathname: string) {
       window.removeEventListener("keydown", onKeyDown);
       mediaQuery.removeEventListener("change", onChange);
     };
-  }, [close]);
+  }, [open, close]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -58,6 +64,7 @@ const BAR = `absolute left-0 h-0.5 w-full bg-black transition-all duration-300 $
 export function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <button
+      id={`${MOBILE_MENU_ID}-toggle`}
       type="button"
       onClick={onToggle}
       aria-expanded={open}
@@ -79,39 +86,31 @@ export function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => 
 type MobileServicesItemProps = {
   item: NavItem;
   pathname: string;
-  menuOpen: boolean;
   onNavigate: () => void;
   className: string;
 };
 
-function MobileServicesItem({ item, pathname, menuOpen, onNavigate, className }: MobileServicesItemProps) {
+function MobileServicesItem({ item, pathname, onNavigate, className }: MobileServicesItemProps) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
-
-  // Collapse again whenever the whole menu closes.
-  useEffect(() => {
-    if (!menuOpen) setExpanded(false);
-  }, [menuOpen]);
 
   const active = isActiveRoute(pathname, item.href) || SERVICE_ITEMS.some((c) => isActiveRoute(pathname, c.href));
 
   return (
     <li className={className}>
-      <div className="flex items-center">
-        <NavLink {...item} active={active} onClick={onNavigate} className="flex flex-1 items-center gap-3 py-4">
-          {active && <ActiveDot />}
-        </NavLink>
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-expanded={expanded}
-          aria-controls={listId}
-          aria-label={expanded ? "Collapse services" : "Expand services"}
-          className={`-mr-3 flex size-12 shrink-0 items-center justify-center text-black ${FOCUS_RING}`}
-        >
-          <ChevronIcon className={`size-5 transition-transform duration-300 ${NO_MOTION} ${expanded ? "rotate-180" : ""}`} />
-        </button>
-      </div>
+      <Typography
+        as="button"
+        type="button"
+        variant="body"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-expanded={expanded}
+        aria-controls={listId}
+        className={`flex w-full items-center gap-3 py-4 uppercase text-black ${active ? "font-65-medium!" : "font-55-roman!"} ${FOCUS_RING}`}
+      >
+        {item.label}
+        {active && <ActiveDot />}
+        <ChevronIcon className={`ml-auto size-5 transition-transform duration-300 ${NO_MOTION} ${expanded ? "rotate-180" : ""}`} />
+      </Typography>
 
       <div
         id={listId}
@@ -170,10 +169,9 @@ export function MobileMenu({ open, pathname, onNavigate }: MobileMenuProps) {
               if (isServicesItem(item)) {
                 return (
                   <MobileServicesItem
-                    key={item.href}
+                    key={open ? "services-open" : "services-closed"}
                     item={item}
                     pathname={pathname}
-                    menuOpen={open}
                     onNavigate={onNavigate}
                     className={itemClass}
                   />
