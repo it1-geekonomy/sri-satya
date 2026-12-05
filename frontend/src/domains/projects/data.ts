@@ -10,6 +10,7 @@ const card = (slug: string) => `/images/projects/${slug}/card.png`;
 export const PROJECTS_BANNER = {
   title: "Our Projects",
   image: "/images/banners/our-projects.png",
+  mobileImage: "/images/banners/our-projects-mobile.png",
 } as const;
 
 export const PROJECTS_SECTION = {

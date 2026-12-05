@@ -11,6 +11,13 @@ enum UserRole {
   ADMIN
 }
 
+enum LegalDocumentType {
+  terms_and_conditions
+  privacy_policy
+
+  @@map("legal_document_type")
+}
+
 enum ContentStatus {
   draft
   published
@@ -122,20 +129,59 @@ model Project {
   @@map("projects")
 }
 
-model Certification {
+model Client {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title        String        @db.VarChar(100)
-  subTitle     String?       @map("sub_title") @db.VarChar(255)
-  description  String?       @db.Text
-  logoUrl      String?       @map("logo_url") @db.Text
-  displayOrder Int           @default(1) @map("display_order")
+  name         String        @db.VarChar(255)
+  logoUrl      String        @map("logo_url") @db.Text
   status       ContentStatus @default(draft)
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-
   deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
 
+  @@index([deletedAt], map: "idx_clients_deleted_at")
+  @@map("clients")
+}
+
+model LegalDocument {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      LegalDocumentType
+  title     String            @db.VarChar(255)
+  content   String            @db.Text
+  status    ContentStatus     @default(draft)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime?         @map("deleted_at") @db.Timestamptz
+
+  @@index([type, status], map: "idx_legal_documents_type_status")
+  @@index([deletedAt], map: "idx_legal_documents_deleted_at")
+  @@map("legal_documents")
+}
+
+model LeadsContact {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName  String    @map("full_name") @db.VarChar(255)
+  email     String    @db.VarChar(255)
+  phone     String?   @db.VarChar(20)
+  message   String    @db.Text
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  @@index([createdAt], map: "idx_leads_contact_created_at")
+  @@index([deletedAt], map: "idx_leads_contact_deleted_at")
+  @@map("leads_contact")
+}
+
+model Certification {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  certificateImageUrl String        @map("certificate_image_url") @db.Text
+  status              ContentStatus @default(draft)
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz
+
   @@index([deletedAt], map: "idx_certifications_deleted_at")
-  @@index([status, displayOrder, id], map: "idx_certifications_status_order")
+  @@index([status, createdAt, id], map: "idx_certifications_status_created_at")
   @@map("certifications")
 }
