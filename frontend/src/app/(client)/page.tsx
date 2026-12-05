@@ -4,6 +4,7 @@ import Aboutsection from "@/domains/home/components/aboutsection";
 import { OurClients } from "@/domains/about/components/OurClients";
 import OurServices from "@/domains/home/components/ourServices";
 import OurProcess from "@/domains/home/components/ourProcess";
+import OurProjects from "@/domains/home/components/ourProjects";
 import { Certifications } from "@/domains/about/components/Certifications";
 export default function HomePage() {
   return (
@@ -13,6 +14,7 @@ export default function HomePage() {
     <OurClients />
     <OurServices />
     <OurProcess />
+    <OurProjects />
     <Certifications />
     <CTAsection />
     </>
