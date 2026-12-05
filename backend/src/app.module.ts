@@ -13,6 +13,7 @@ import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { UsersModule } from './modules/users/users.module';
+import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { PrismaModule } from './prisma/prisma.module';
     HomeStatsModule,
     TeamsModule,
     ProjectsModule,
+    LeadsContactModule,
   ],
   controllers: [AppController],
   providers: [
