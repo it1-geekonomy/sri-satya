@@ -175,6 +175,7 @@ model LeadsContact {
 model Certification {
   id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   certificateImageUrl String        @map("certificate_image_url") @db.Text
+  displayOrder        Int           @default(1) @map("display_order")
   status              ContentStatus @default(draft)
   createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
@@ -182,6 +183,6 @@ model Certification {
   deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz
 
   @@index([deletedAt], map: "idx_certifications_deleted_at")
-  @@index([status, createdAt, id], map: "idx_certifications_status_created_at")
+  @@index([status, displayOrder, id], map: "idx_certifications_status_order")
   @@map("certifications")
 }
