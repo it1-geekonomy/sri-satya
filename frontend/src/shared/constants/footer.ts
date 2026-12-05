@@ -28,11 +28,10 @@ export const QUICK_LINKS: readonly FooterLink[] = [
 ];
 
 export const SERVICE_LINKS: readonly FooterLink[] = [
-  { label: "Industrial Construction", href: "/services/industrial-construction" },
-  { label: "Infrastructure Development", href: "/services/infrastructure-development" },
-  { label: "Commercial Construction", href: "/services/commercial-construction" },
-  { label: "Structural Works", href: "/services/structural-works" },
-  { label: "Project Management", href: "/services/project-management" },
+  { label: "Industrial & Factory Construction", href: "/services/industrial-construction" },
+  { label: "Residential & Multi-Storey Construction", href: "/services/residential-construction" },
+  { label: "Site Development & Infrastructure", href: "/services/infrastructure-development" },
+  { label: "Building Services & Utilities", href: "/services/building-services-utilities" },
 ];
 
 export const CONTACT = {
