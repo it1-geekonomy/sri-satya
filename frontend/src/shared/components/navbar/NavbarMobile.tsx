@@ -18,12 +18,13 @@ import { ChevronIcon, CtaButton, FOCUS_RING, NO_MOTION, NavLink } from "./Navbar
 
 /** Closes on route change, Escape and desktop resize; locks body scroll while open. */
 export function useMobileMenu(pathname: string) {
+  // The menu is "open for" one pathname, so changing route closes it without an effect.
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   if (openPath !== null && !open) setOpenPath(null);
 
   const close = useCallback(() => setOpenPath(null), []);
-  const toggle = useCallback(() => setOpenPath((prev) => prev === pathname ? null : pathname), [pathname]);
+  const toggle = useCallback(() => setOpenPath((prev) => (prev === pathname ? null : pathname)), [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -86,15 +87,22 @@ export function MenuToggle({ open, onToggle }: { open: boolean; onToggle: () => 
 type MobileServicesItemProps = {
   item: NavItem;
   pathname: string;
+  menuOpen: boolean;
   onNavigate: () => void;
   className: string;
 };
 
-function MobileServicesItem({ item, pathname, onNavigate, className }: MobileServicesItemProps) {
+/** "Services" is not a link here, the whole row only opens / closes the list. */
+function MobileServicesItem({ item, pathname, menuOpen, onNavigate, className }: MobileServicesItemProps) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
 
-  const active = isActiveRoute(pathname, item.href) || SERVICE_ITEMS.some((c) => isActiveRoute(pathname, c.href));
+  // Collapse again whenever the whole menu closes. Done during render (not with a key)
+  // so the item is not re-created and keeps its fade-in animation.
+  if (!menuOpen && expanded) setExpanded(false);
+
+  // Dot / bold label show while the person is on any service page.
+  const active = SERVICE_ITEMS.some((child) => isActiveRoute(pathname, child.href));
 
   return (
     <li className={className}>
@@ -169,9 +177,10 @@ export function MobileMenu({ open, pathname, onNavigate }: MobileMenuProps) {
               if (isServicesItem(item)) {
                 return (
                   <MobileServicesItem
-                    key={open ? "services-open" : "services-closed"}
+                    key={item.href}
                     item={item}
                     pathname={pathname}
+                    menuOpen={open}
                     onNavigate={onNavigate}
                     className={itemClass}
                   />

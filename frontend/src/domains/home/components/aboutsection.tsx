@@ -16,7 +16,6 @@ import {
   type HomeAboutStat,
 } from "@/domains/home/constants/aboutus";
 
-/* ───────────────────────────── Icons ───────────────────────────── */
 
 type IconProps = { className?: string };
 
@@ -39,9 +38,6 @@ function Icon({ path, className }: IconProps & { path: string }) {
 
 const ArrowIcon = (props: IconProps) => <Icon path="M4 12h16M14 6l6 6-6 6" {...props} />;
 const PlusIcon = (props: IconProps) => <Icon path="M12 5v14M5 12h14" {...props} />;
-
-/* ───────────────────────────── Count-up hook ───────────────────────────── */
-
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /** Counts from 0 to `target` once the element is scrolled into view. Jumps straight to `target` if the user prefers reduced motion. */
@@ -85,7 +81,20 @@ function useCountUp<T extends HTMLElement>(target: number, duration: number) {
   return { ref, count };
 }
 
-/* ───────────────────────────── Pieces ───────────────────────────── */
+/** Subscribes to the user's reduced-motion preference. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return reduced;
+}
 
 function Stat({ value, minDigits, suffix, label }: HomeAboutStat) {
   const { ref, count } = useCountUp<HTMLDivElement>(value, HOME_ABOUT_COUNT_DURATION_MS);
@@ -150,25 +159,67 @@ function Photo({ src, alt, className }: PhotoProps) {
   );
 }
 
+
+const RULER_WAVE_DURATION_S = 1.2; // one full up/down cycle
+const RULER_WAVE_STAGGER_S = 0.1; // delay between neighbouring bars
+const RULER_MIN_SCALE = 1; // resting point: the bar's own height (never goes below it)
+const RULER_MAX_SCALE = 1.35; // highest point: 135% of the bar's own height (capped to svg height)
+
 function Ruler({ className = "" }: { className?: string }) {
   const patternId = useId().replace(/:/g, "");
+  const reduced = usePrefersReducedMotion();
   const { height, tile, step, lineWidth, heights } = HOME_ABOUT_RULER;
+
+  // Smooth in/out easing for each of the two segments (up, down)
+  const splines = "0.45 0 0.55 1; 0.45 0 0.55 1";
 
   return (
     <svg aria-hidden="true" width="100%" height={height} className={`block ${className}`}>
       <defs>
         <pattern id={patternId} width={tile} height={height} patternUnits="userSpaceOnUse">
-          {heights.map((lineHeight, i) => (
-            <rect
-              key={i}
-              x={i * step}
-              y={height - lineHeight}
-              width={lineWidth}
-              height={lineHeight}
-              fill={HOME_ABOUT_RULER_COLOR.fill}
-              fillOpacity={HOME_ABOUT_RULER_COLOR.opacity}
-            />
-          ))}
+          {heights.map((lineHeight, i) => {
+            const low = lineHeight * RULER_MIN_SCALE;
+            const high = Math.min(height, lineHeight * RULER_MAX_SCALE);
+            const begin = `-${(i * RULER_WAVE_STAGGER_S).toFixed(2)}s`;
+
+            return (
+              <rect
+                key={i}
+                x={i * step}
+                y={height - lineHeight}
+                width={lineWidth}
+                height={lineHeight}
+                fill={HOME_ABOUT_RULER_COLOR.fill}
+                fillOpacity={HOME_ABOUT_RULER_COLOR.opacity}
+              >
+                {!reduced && (
+                  <>
+                    <animate
+                      attributeName="height"
+                      values={`${low};${high};${low}`}
+                      keyTimes="0;0.5;1"
+                      calcMode="spline"
+                      keySplines={splines}
+                      dur={`${RULER_WAVE_DURATION_S}s`}
+                      begin={begin}
+                      repeatCount="indefinite"
+                    />
+                    {/* y moves with height so the bars stay anchored to the bottom */}
+                    <animate
+                      attributeName="y"
+                      values={`${height - low};${height - high};${height - low}`}
+                      keyTimes="0;0.5;1"
+                      calcMode="spline"
+                      keySplines={splines}
+                      dur={`${RULER_WAVE_DURATION_S}s`}
+                      begin={begin}
+                      repeatCount="indefinite"
+                    />
+                  </>
+                )}
+              </rect>
+            );
+          })}
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${patternId})`} />
@@ -176,7 +227,6 @@ function Ruler({ className = "" }: { className?: string }) {
   );
 }
 
-/* ───────────────────────────── Section ───────────────────────────── */
 
 export default function HomeAbout() {
   return (
@@ -185,11 +235,6 @@ export default function HomeAbout() {
       className="relative overflow-hidden bg-[var(--about-bg)] text-white [--about-bg:#6B1720]"
     >
       <div className={`${HOME_ABOUT_PAD_X} pt-[clamp(40px,5.2vw,100px)]`}>
-        {/*
-          < 1024px : label → text → two photos side by side
-          ≥ 1024px : three columns. Left = label + photo, middle = text (spans both rows),
-                     right = tall photo. Every spacing is a clamp, so it scales with the screen.
-        */}
         <div className="grid grid-cols-2 gap-x-[clamp(16px,4.2vw,80px)] gap-y-[clamp(24px,3vw,48px)] lg:grid-cols-[1fr_1.78fr_1fr]">
           {/* Label */}
           <div className="col-span-2 flex items-center gap-[clamp(8px,0.6vw,12px)] lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:self-start">
@@ -211,7 +256,7 @@ export default function HomeAbout() {
                 variant="body-3"
                 className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin"
               >
-                {HOME_ABOUT_CONTENT.description}
+                {HOME_ABOUT_CONTENT.description} 
               </Typography>
 
               <Typography
@@ -253,7 +298,7 @@ export default function HomeAbout() {
         </div>
       </div>
 
-      {/* Ruler lines (white, 18%) */}
+      {/* Ruler lines (white, 18%), animated as an up/down wave */}
       <Ruler className="mt-[clamp(32px,6vw,115px)]" />
     </section>
   );
