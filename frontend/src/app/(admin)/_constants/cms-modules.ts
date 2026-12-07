@@ -227,13 +227,6 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         placeholder: "245.5",
       },
       {
-        name: "displayOrder",
-        label: "Display Order",
-        type: "number",
-        min: 1,
-        placeholder: "1",
-      },
-      {
         name: "status",
         label: "Status",
         type: "select",
