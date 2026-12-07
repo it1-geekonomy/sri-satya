@@ -1,0 +1,264 @@
+"use client";
+
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Typography } from "@/lib/Typography";
+import { cn } from "@/lib/cn";
+import {
+  clearAdminSession,
+  fetchCurrentAdmin,
+  getStoredToken,
+  loginAdmin,
+  saveAdminSession,
+} from "../../../_lib/auth";
+
+type FieldErrors = {
+  email?: string;
+  password?: string;
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateFields(email: string, password: string): FieldErrors {
+  const errors: FieldErrors = {};
+
+  if (!email.trim()) {
+    errors.email = "Email address is required.";
+  } else if (!EMAIL_PATTERN.test(email.trim())) {
+    errors.email = "Please enter a valid email address.";
+  }
+
+  if (!password) {
+    errors.password = "Password is required.";
+  } else if (password.length < 6) {
+    errors.password = "Password must be at least 6 characters.";
+  }
+
+  return errors;
+}
+
+export function AdminLoginForm() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token) return;
+
+    let cancelled = false;
+    fetchCurrentAdmin(token)
+      .then(() => {
+        if (!cancelled) router.replace("/admin");
+      })
+      .catch(() => {
+        if (!cancelled) clearAdminSession();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setEmail(event.target.value);
+    if (fieldErrors.email) {
+      setFieldErrors((prev) => ({ ...prev, email: undefined }));
+    }
+    if (submitError) setSubmitError(null);
+  };
+
+  const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setPassword(event.target.value);
+    if (fieldErrors.password) {
+      setFieldErrors((prev) => ({ ...prev, password: undefined }));
+    }
+    if (submitError) setSubmitError(null);
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const errors = validateFields(email, password);
+    if (errors.email || errors.password) {
+      setFieldErrors(errors);
+      setSubmitError(null);
+      return;
+    }
+
+    setFieldErrors({});
+    setSubmitError(null);
+    setSubmitting(true);
+
+    try {
+      const session = await loginAdmin(email, password);
+      saveAdminSession(session);
+      router.replace("/admin");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Unable to sign in. Please try again.";
+      setSubmitError(message);
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen w-full flex-col justify-between bg-[#f4f4f2] px-5 py-8 text-[#202020] sm:px-8">
+      {/* Top bar */}
+      <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between">
+        <Link href="/" className="inline-flex items-center">
+          <Image
+            src="/navLOGO.png"
+            alt="Sri Satya Constructions"
+            width={160}
+            height={45}
+            priority
+            className="h-10 w-auto sm:h-11"
+          />
+        </Link>
+
+        <Link
+          href="/"
+          className="font-55-roman text-xs tracking-[0.08em] text-[#626260] uppercase transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
+        >
+          Back to website
+        </Link>
+      </div>
+
+      {/* Centered login card */}
+      <div className="mx-auto my-10 w-full max-w-[460px]">
+        <div className="border border-[#e2e2de] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-10">
+          <div className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="size-3.5 shrink-0 bg-[#6b1720]" />
+            <Typography
+              as="p"
+              variant="label-2"
+              className="font-55-roman! text-xs tracking-[0.22em] text-black uppercase"
+            >
+              Admin CMS
+            </Typography>
+          </div>
+
+          <Typography
+            as="h1"
+            variant="heading-4"
+            className="mt-5 font-55-roman! leading-[1.2] tracking-[-0.02em] text-[#202020]"
+          >
+            Sign in
+          </Typography>
+
+          <Typography
+            as="p"
+            variant="body-3"
+            className="mt-2 font-45-light! leading-[1.45] text-[#626260]"
+          >
+            Enter your administrator credentials to manage website content.
+          </Typography>
+
+          {submitError && (
+            <div
+              role="alert"
+              className="mt-6 border-l-2 border-[#6b1720] bg-[#fef8f5] px-4 py-3 font-45-light text-sm text-[#6b1720]"
+            >
+              {submitError}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-6">
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="block font-55-roman text-sm tracking-[0.02em] text-[#202020]"
+              >
+                Email address
+              </label>
+              <input
+                id="admin-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="admin@srisatya.org"
+                value={email}
+                onChange={handleEmailChange}
+                disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
+                className={cn(
+                  "mt-2 w-full border-b border-[#c9c9c5] bg-transparent pb-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none disabled:opacity-60",
+                  fieldErrors.email && "border-[#6b1720]",
+                )}
+              />
+              {fieldErrors.email && (
+                <p id="admin-email-error" className="mt-1.5 font-45-light text-xs text-[#6b1720]">
+                  {fieldErrors.email}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="block font-55-roman text-sm tracking-[0.02em] text-[#202020]"
+              >
+                Password
+              </label>
+              <div className="relative mt-2 flex items-center">
+                <input
+                  id="admin-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={handlePasswordChange}
+                  disabled={submitting}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "admin-password-error" : undefined}
+                  className={cn(
+                    "w-full border-b border-[#c9c9c5] bg-transparent pr-16 pb-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none disabled:opacity-60",
+                    fieldErrors.password && "border-[#6b1720]",
+                  )}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-0 bottom-2.5 cursor-pointer font-55-roman text-xs tracking-[0.06em] text-[#626260] uppercase transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+              {fieldErrors.password && (
+                <p
+                  id="admin-password-error"
+                  className="mt-1.5 font-45-light text-xs text-[#6b1720]"
+                >
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#6b1720] px-6 font-55-roman text-sm tracking-[0.06em] text-white uppercase transition-colors duration-200 hover:bg-[#531118] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720] disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {submitting ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Footer note */}
+      <p className="text-center font-45-light text-xs text-[#626260]">
+        Sri Satya Constructions — Internal Content Management System
+      </p>
+    </div>
+  );
+}
