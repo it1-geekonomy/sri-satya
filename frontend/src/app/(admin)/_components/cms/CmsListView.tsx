@@ -22,6 +22,80 @@ const DEFAULT_META: CmsPaginationMeta = {
   totalPages: 1,
 };
 
+function EyeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4"
+    >
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
+function RestoreIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4"
+    >
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
 export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
   const config = CMS_MODULES[moduleKey];
 
@@ -325,28 +399,34 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                   })}
 
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-2">
+                    <div className="inline-flex items-center gap-1.5">
                       {tab === "active" ? (
                         <>
                           <Link
                             href={`${config.basePath}/${item.id}`}
-                            className="border border-[#d6d6d2] px-2.5 py-1 font-55-roman text-xs text-[#202020] uppercase transition-colors hover:border-[#202020]"
+                            aria-label={`View ${config.singularTitle}`}
+                            title="View"
+                            className="inline-flex size-8 items-center justify-center border border-[#d6d6d2] text-[#202020] transition-colors hover:border-[#202020] hover:bg-[#fafaf9]"
                           >
-                            View
+                            <EyeIcon />
                           </Link>
                           <Link
                             href={`${config.basePath}/${item.id}/edit`}
-                            className="border border-[#d6d6d2] px-2.5 py-1 font-55-roman text-xs text-[#202020] uppercase transition-colors hover:border-[#6b1720] hover:text-[#6b1720]"
+                            aria-label={`Edit ${config.singularTitle}`}
+                            title="Edit"
+                            className="inline-flex size-8 items-center justify-center border border-[#d6d6d2] text-[#202020] transition-colors hover:border-[#6b1720] hover:text-[#6b1720]"
                           >
-                            Edit
+                            <PencilIcon />
                           </Link>
                           <button
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleDelete(item.id)}
-                            className="cursor-pointer border border-[#d6d6d2] px-2.5 py-1 font-55-roman text-xs text-[#6b1720] uppercase transition-colors hover:border-[#6b1720] hover:bg-[#6b1720] hover:text-white disabled:opacity-50"
+                            aria-label={`Delete ${config.singularTitle}`}
+                            title="Delete"
+                            className="inline-flex size-8 cursor-pointer items-center justify-center border border-[#d6d6d2] text-[#6b1720] transition-colors hover:border-[#6b1720] hover:bg-[#6b1720] hover:text-white disabled:opacity-50"
                           >
-                            Delete
+                            <TrashIcon />
                           </button>
                         </>
                       ) : (
@@ -354,9 +434,11 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() => handleRestore(item.id)}
-                          className="cursor-pointer border border-[#6b1720] px-2.5 py-1 font-55-roman text-xs text-[#6b1720] uppercase transition-colors hover:bg-[#6b1720] hover:text-white disabled:opacity-50"
+                          aria-label={`Restore ${config.singularTitle}`}
+                          title="Restore"
+                          className="inline-flex size-8 cursor-pointer items-center justify-center border border-[#6b1720] text-[#6b1720] transition-colors hover:bg-[#6b1720] hover:text-white disabled:opacity-50"
                         >
-                          Restore
+                          <RestoreIcon />
                         </button>
                       )}
                     </div>

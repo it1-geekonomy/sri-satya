@@ -16,6 +16,14 @@ type CmsFormProps = {
   initialRecord?: CmsRecord;
 };
 
+function toSlug(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function buildInitialTextValues(
   fields: readonly CmsFieldConfig[],
   initialRecord?: CmsRecord,
@@ -291,6 +299,10 @@ function MultiFileDropzone({
 
 export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
   const router = useRouter();
+  const hasSlugField = config.fields.some((f) => f.name === "slug");
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(
+    () => mode === "edit" && Boolean(initialRecord?.slug),
+  );
   const [textValues, setTextValues] = useState<Record<string, string>>(() =>
     buildInitialTextValues(config.fields, initialRecord),
   );
@@ -510,7 +522,17 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   placeholder={field.placeholder}
                   value={textValues[field.name] ?? ""}
                   onChange={(e) => {
-                    setTextValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+                    const nextVal = e.target.value;
+                    setTextValues((prev) => {
+                      const next = { ...prev, [field.name]: nextVal };
+                      if (field.name === "title" && hasSlugField && !slugManuallyEdited) {
+                        next.slug = toSlug(nextVal);
+                      }
+                      return next;
+                    });
+                    if (field.name === "slug") {
+                      setSlugManuallyEdited(nextVal.trim().length > 0);
+                    }
                     if (errorMsg) {
                       setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
                     }
@@ -526,7 +548,17 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   disabled={submitting}
                   value={textValues[field.name] ?? ""}
                   onChange={(e) => {
-                    setTextValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+                    const nextVal = e.target.value;
+                    setTextValues((prev) => {
+                      const next = { ...prev, [field.name]: nextVal };
+                      if (field.name === "title" && hasSlugField && !slugManuallyEdited) {
+                        next.slug = toSlug(nextVal);
+                      }
+                      return next;
+                    });
+                    if (field.name === "slug") {
+                      setSlugManuallyEdited(nextVal.trim().length > 0);
+                    }
                     if (errorMsg) {
                       setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
                     }
@@ -549,7 +581,17 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   placeholder={field.placeholder}
                   value={textValues[field.name] ?? ""}
                   onChange={(e) => {
-                    setTextValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+                    const nextVal = e.target.value;
+                    setTextValues((prev) => {
+                      const next = { ...prev, [field.name]: nextVal };
+                      if (field.name === "title" && hasSlugField && !slugManuallyEdited) {
+                        next.slug = toSlug(nextVal);
+                      }
+                      return next;
+                    });
+                    if (field.name === "slug") {
+                      setSlugManuallyEdited(nextVal.trim().length > 0);
+                    }
                     if (errorMsg) {
                       setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
                     }
