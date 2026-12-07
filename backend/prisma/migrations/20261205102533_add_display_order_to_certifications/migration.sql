@@ -1,8 +1,10 @@
 -- DropIndex
-DROP INDEX "idx_certifications_status_created_at";
+DROP INDEX IF EXISTS "idx_certifications_status_created_at";
 
 -- AlterTable
-ALTER TABLE "certifications" ADD COLUMN     "display_order" INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE "certifications"
+ADD COLUMN IF NOT EXISTS "display_order" INTEGER NOT NULL DEFAULT 1;
 
 -- CreateIndex
-CREATE INDEX "idx_certifications_status_order" ON "certifications"("status", "display_order", "id");
+CREATE INDEX IF NOT EXISTS "idx_certifications_status_order"
+ON "certifications"("status", "display_order", "id");
