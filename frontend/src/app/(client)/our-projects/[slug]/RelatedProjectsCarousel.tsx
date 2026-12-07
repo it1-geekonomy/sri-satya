@@ -64,7 +64,7 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
         aria-label="Similar projects"
         tabIndex={0}
         onScroll={updatePagination}
-        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4"
+        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
       >
         {groups.map((cards, index) => (
           <ul key={index} className="contents lg:grid lg:w-full lg:min-w-0 lg:shrink-0 lg:snap-start lg:snap-always lg:grid-cols-2 lg:gap-7">
