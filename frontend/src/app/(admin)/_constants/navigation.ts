@@ -7,6 +7,7 @@ export type AdminNavIcon =
   | "clients"
   | "certifications"
   | "teams"
+  | "legal"
   | "leads"
   | "users";
 
@@ -41,6 +42,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
       { label: "Clients", href: "/admin/clients", icon: "clients" },
       { label: "Certifications", href: "/admin/certifications", icon: "certifications" },
       { label: "Teams", href: "/admin/teams", icon: "teams" },
+      { label: "Privacy & Terms", href: "/admin/legal-documents", icon: "legal" },
     ],
   },
   {

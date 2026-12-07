@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsCreate, cmsUpdate, type CmsRecord } from "../../_lib/cms-api";
 import type { CmsFieldConfig, CmsModuleConfig } from "../../_constants/cms-modules";
+import { RichTextEditor } from "./RichTextEditor";
 import { formatDateInputValue } from "./CmsStatusBadge";
 
 type CmsFormProps = {
@@ -328,7 +329,11 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
       if (field.type === "multifile") continue;
 
       const value = textValues[field.name] ?? "";
-      if (isRequired && !value.trim()) {
+      const effectiveText =
+        field.type === "richtext"
+          ? value.replace(/<[^>]*>/g, "").trim()
+          : value.trim();
+      if (isRequired && !effectiveText) {
         errors[field.name] = `${field.label} is required.`;
         continue;
       }
@@ -514,7 +519,21 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                 {isRequired && " *"}
               </label>
 
-              {field.type === "textarea" ? (
+              {field.type === "richtext" ? (
+                <RichTextEditor
+                  id={`field-${field.name}`}
+                  disabled={submitting}
+                  placeholder={field.placeholder}
+                  hasError={Boolean(errorMsg)}
+                  value={textValues[field.name] ?? ""}
+                  onChange={(html) => {
+                    setTextValues((prev) => ({ ...prev, [field.name]: html }));
+                    if (errorMsg) {
+                      setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
+                    }
+                  }}
+                />
+              ) : field.type === "textarea" ? (
                 <textarea
                   id={`field-${field.name}`}
                   rows={4}
