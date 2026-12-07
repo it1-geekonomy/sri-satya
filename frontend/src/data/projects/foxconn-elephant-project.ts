@@ -44,6 +44,8 @@ const foxconnElephantProject: Omit<Project, "slug"> = {
     image4,
     image5,
     image6,
+    foxconnBanner,
+    foxconnFeature,
   ],
   relatedSlugs: ["sample-project", "sample-industrial-facility", "sample-commercial-campus"],
 };
