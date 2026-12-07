@@ -34,8 +34,8 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService, ProjectUploadFiles } from './projects.service';
 
 const PROJECT_UPLOAD_FIELDS = [
-  { name: 'cardImage', maxCount: 1 },
   { name: 'bannerImage', maxCount: 1 },
+  { name: 'contentImage', maxCount: 1 },
   { name: 'galleryImages', maxCount: 20 },
 ];
 
@@ -48,9 +48,10 @@ const PROJECT_FORM_PROPERTIES = {
   serviceScope: { type: 'string', example: 'EPC / Civil Infrastructure' },
   projectCostCrore: { type: 'number', example: 245.5 },
   shortDescription: { type: 'string' },
-  content: { type: 'string' },
-  cardImage: { type: 'string', format: 'binary' },
+  contentBeforeImage: { type: 'string' },
+  contentAfterImage: { type: 'string' },
   bannerImage: { type: 'string', format: 'binary' },
+  contentImage: { type: 'string', format: 'binary' },
   galleryImages: {
     type: 'array',
     items: { type: 'string', format: 'binary' },
@@ -95,7 +96,7 @@ export class ProjectsController {
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['title', 'category', 'cardImage'],
+      required: ['title', 'category'],
       properties: PROJECT_FORM_PROPERTIES,
     },
   })

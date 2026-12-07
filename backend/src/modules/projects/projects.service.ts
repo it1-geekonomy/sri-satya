@@ -18,8 +18,8 @@ import { QueryProjectsDto } from './dto/query-projects.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
 export type ProjectUploadFiles = {
-  cardImage?: CdnFile[];
   bannerImage?: CdnFile[];
+  contentImage?: CdnFile[];
   galleryImages?: CdnFile[];
 };
 
@@ -45,10 +45,6 @@ export class ProjectsService {
   ) {}
 
   async create(dto: CreateProjectDto, files: ProjectUploadFiles = {}) {
-    if (!files.cardImage?.[0] && !dto.cardImageUrl?.trim()) {
-      throw new BadRequestException('cardImage file is required');
-    }
-
     const status = (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus;
     const media = await this.uploadMediaFiles(files);
 
@@ -66,8 +62,10 @@ export class ProjectsService {
             serviceScope: dto.serviceScope?.trim(),
             projectCostCrore: dto.projectCostCrore ?? null,
             shortDescription: dto.shortDescription?.trim(),
-            content: dto.content,
-            cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
+            contentBeforeImage: dto.contentBeforeImage ?? null,
+            contentAfterImage: dto.contentAfterImage ?? null,
+            contentImageUrl:
+              media.contentUrl ?? dto.contentImageUrl?.trim() ?? null,
             bannerImageUrl:
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
@@ -160,7 +158,8 @@ export class ProjectsService {
             serviceScope: nullableTrim(dto.serviceScope),
             projectCostCrore: dto.projectCostCrore,
             shortDescription: nullableTrim(dto.shortDescription),
-            content: dto.content,
+            contentBeforeImage: dto.contentBeforeImage,
+            contentAfterImage: dto.contentAfterImage,
             status: dto.status as PrismaContentStatus | undefined,
             ...mediaData,
           },
@@ -212,16 +211,16 @@ export class ProjectsService {
   }
 
   private async uploadMediaFiles(files: ProjectUploadFiles) {
-    const cardFile = files.cardImage?.[0];
     const bannerFile = files.bannerImage?.[0];
+    const contentFile = files.contentImage?.[0];
     const galleryFiles = files.galleryImages ?? [];
 
-    const [cardUrl, bannerUrl, galleryUrls] = await Promise.all([
-      cardFile
-        ? this.cdn.upload(cardFile, 'projects/cards', 'image')
-        : Promise.resolve(undefined),
+    const [bannerUrl, contentUrl, galleryUrls] = await Promise.all([
       bannerFile
         ? this.cdn.upload(bannerFile, 'projects/banners', 'image')
+        : Promise.resolve(undefined),
+      contentFile
+        ? this.cdn.upload(contentFile, 'projects/content', 'image')
         : Promise.resolve(undefined),
       Promise.all(
         galleryFiles.map((file) =>
@@ -231,12 +230,12 @@ export class ProjectsService {
     ]);
 
     const uploadedUrls = [
-      ...(cardUrl ? [cardUrl] : []),
       ...(bannerUrl ? [bannerUrl] : []),
+      ...(contentUrl ? [contentUrl] : []),
       ...galleryUrls,
     ];
 
-    return { cardUrl, bannerUrl, galleryUrls, uploadedUrls };
+    return { bannerUrl, contentUrl, galleryUrls, uploadedUrls };
   }
 
   private async prepareMediaUpdate(
@@ -248,17 +247,8 @@ export class ProjectsService {
     const oldUrlsToDelete: string[] = [];
     const mediaData: Pick<
       Prisma.ProjectUpdateInput,
-      'cardImageUrl' | 'bannerImageUrl' | 'galleryImages'
+      'bannerImageUrl' | 'contentImageUrl' | 'galleryImages'
     > = {};
-
-    if (media.cardUrl) {
-      mediaData.cardImageUrl = media.cardUrl;
-      if (existing.cardImageUrl !== media.cardUrl) {
-        oldUrlsToDelete.push(existing.cardImageUrl);
-      }
-    } else if (dto.cardImageUrl !== undefined) {
-      mediaData.cardImageUrl = dto.cardImageUrl.trim();
-    }
 
     if (media.bannerUrl) {
       mediaData.bannerImageUrl = media.bannerUrl;
@@ -270,6 +260,18 @@ export class ProjectsService {
       }
     } else if (dto.bannerImageUrl !== undefined) {
       mediaData.bannerImageUrl = nullableTrim(dto.bannerImageUrl);
+    }
+
+    if (media.contentUrl) {
+      mediaData.contentImageUrl = media.contentUrl;
+      if (
+        existing.contentImageUrl &&
+        existing.contentImageUrl !== media.contentUrl
+      ) {
+        oldUrlsToDelete.push(existing.contentImageUrl);
+      }
+    } else if (dto.contentImageUrl !== undefined) {
+      mediaData.contentImageUrl = nullableTrim(dto.contentImageUrl);
     }
 
     if (dto.galleryImages !== undefined || media.galleryUrls.length > 0) {
@@ -293,9 +295,7 @@ export class ProjectsService {
   private async listProjects(
     baseWhere: Prisma.ProjectWhereInput,
     query: QueryProjectsDto,
-    orderBy: Prisma.ProjectOrderByWithRelationInput[] = [
-      { createdAt: 'desc' },
-    ],
+    orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ createdAt: 'desc' }],
   ) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;

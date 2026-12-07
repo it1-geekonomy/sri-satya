@@ -48,8 +48,8 @@ export class BlogsController {
   @ApiBody({ type: CreateBlogMultipartDto })
   @UseInterceptors(
     FileFieldsInterceptor([
-      { name: 'cardImage', maxCount: 1 },
       { name: 'bannerImage', maxCount: 1 },
+      { name: 'contentImage', maxCount: 1 },
     ]),
   )
   @ApiOperation({ summary: 'Create blog post (admin)' })
@@ -132,8 +132,8 @@ export class BlogsController {
   @ApiBody({ type: UpdateBlogMultipartDto })
   @UseInterceptors(
     FileFieldsInterceptor([
-      { name: 'cardImage', maxCount: 1 },
       { name: 'bannerImage', maxCount: 1 },
+      { name: 'contentImage', maxCount: 1 },
     ]),
   )
   @ApiOperation({ summary: 'Update blog (admin)' })
