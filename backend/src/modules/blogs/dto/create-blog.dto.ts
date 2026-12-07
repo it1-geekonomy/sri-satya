@@ -63,11 +63,18 @@ export class CreateBlogDto {
   shortDescription?: string;
 
   @ApiPropertyOptional({
-    example: '<p>Full article body...</p>',
+    example: '<p>Article body before the content image...</p>',
   })
   @IsOptional()
   @IsString()
-  content?: string;
+  contentBeforeImage?: string;
+
+  @ApiPropertyOptional({
+    example: '<p>Article body after the content image...</p>',
+  })
+  @IsOptional()
+  @IsString()
+  contentAfterImage?: string;
 
   @ApiPropertyOptional({
     enum: ContentStatus,
