@@ -29,9 +29,10 @@ const makeProjectRow = (overrides: Record<string, unknown> = {}) => ({
   serviceScope: 'EPC',
   projectCostCrore: new Prisma.Decimal('245.50'),
   shortDescription: 'Short desc',
-  content: 'Full content',
-  cardImageUrl: 'https://cdn.example.com/projects/cards/card.webp',
+  contentBeforeImage: 'Before image content',
+  contentAfterImage: 'After image content',
   bannerImageUrl: 'https://cdn.example.com/projects/banners/banner.webp',
+  contentImageUrl: 'https://cdn.example.com/projects/content/content.webp',
   galleryImages: ['https://cdn.example.com/projects/gallery/1.webp'],
   status: PrismaContentStatus.draft,
   createdAt: new Date('2026-12-04T10:00:00.000Z'),
@@ -95,21 +96,9 @@ describe('ProjectsService', () => {
   });
 
   describe('create', () => {
-    it('throws BadRequestException when cardImage file and cardImageUrl are both missing', async () => {
-      await assert.rejects(
-        () =>
-          service.create({
-            title: 'Highway Corridor',
-            category: 'Highways',
-          }),
-        BadRequestException,
-      );
-      assert.equal(prismaMock.project.create.mock.callCount(), 0);
-    });
-
     it('throws ConflictException when explicit slug already exists and cleans up upload', async () => {
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/c.webp',
+        async () => 'https://cdn.example.com/projects/content/ct.webp',
         0,
       );
       prismaMock.project.findUnique.mock.mockImplementationOnce(async () => ({
@@ -124,18 +113,18 @@ describe('ProjectsService', () => {
               slug: 'highway-corridor',
               category: 'Highways',
             },
-            { cardImage: [makeFile('card.webp')] },
+            { contentImage: [makeFile('content.webp')] },
           ),
         ConflictException,
       );
       assert.equal(cdnMock.delete.mock.callCount(), 1);
       assert.equal(
         cdnMock.delete.mock.calls[0].arguments[0],
-        'https://cdn.example.com/projects/cards/c.webp',
+        'https://cdn.example.com/projects/content/ct.webp',
       );
     });
 
-    it('uploads card, banner, and gallery images, and auto-suffixes duplicate slug', async () => {
+    it('uploads banner, content, and gallery images, and auto-suffixes duplicate slug', async () => {
       prismaMock.project.findUnique.mock.mockImplementationOnce(
         async () => ({
           id: 'existing-id',
@@ -147,11 +136,11 @@ describe('ProjectsService', () => {
         1,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/c.webp',
+        async () => 'https://cdn.example.com/projects/banners/b.webp',
         0,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/banners/b.webp',
+        async () => 'https://cdn.example.com/projects/content/ct.webp',
         1,
       );
       cdnMock.upload.mock.mockImplementationOnce(
@@ -162,8 +151,10 @@ describe('ProjectsService', () => {
       const savedRow = makeProjectRow({
         slug: 'highway-corridor-2',
         status: PrismaContentStatus.published,
-        cardImageUrl: 'https://cdn.example.com/projects/cards/c.webp',
+        contentBeforeImage: 'Before text',
+        contentAfterImage: 'After text',
         bannerImageUrl: 'https://cdn.example.com/projects/banners/b.webp',
+        contentImageUrl: 'https://cdn.example.com/projects/content/ct.webp',
         galleryImages: ['https://cdn.example.com/projects/gallery/g1.webp'],
       });
       prismaMock.project.create.mock.mockImplementationOnce(
@@ -175,20 +166,25 @@ describe('ProjectsService', () => {
           title: ' Highway Corridor ',
           category: ' Highways ',
           projectCostCrore: 245.5,
+          contentBeforeImage: 'Before text',
+          contentAfterImage: 'After text',
           status: ContentStatus.PUBLISHED,
         },
         {
-          cardImage: [makeFile('card.webp')],
           bannerImage: [makeFile('banner.webp')],
+          contentImage: [makeFile('content.webp')],
           galleryImages: [makeFile('g1.webp')],
         },
       );
 
       assert.equal(cdnMock.upload.mock.callCount(), 3);
-      assert.equal(cdnMock.upload.mock.calls[0].arguments[1], 'projects/cards');
+      assert.equal(
+        cdnMock.upload.mock.calls[0].arguments[1],
+        'projects/banners',
+      );
       assert.equal(
         cdnMock.upload.mock.calls[1].arguments[1],
-        'projects/banners',
+        'projects/content',
       );
       assert.equal(
         cdnMock.upload.mock.calls[2].arguments[1],
@@ -202,6 +198,12 @@ describe('ProjectsService', () => {
       assert.equal(createArg.data.title, 'Highway Corridor');
       assert.equal(createArg.data.slug, 'highway-corridor-2');
       assert.equal(createArg.data.category, 'Highways');
+      assert.equal(createArg.data.contentBeforeImage, 'Before text');
+      assert.equal(createArg.data.contentAfterImage, 'After text');
+      assert.equal(
+        createArg.data.contentImageUrl,
+        'https://cdn.example.com/projects/content/ct.webp',
+      );
       assert.equal('displayOrder' in createArg.data, false);
       assert.equal(createArg.data.status, PrismaContentStatus.published);
       assert.equal(result.projectCostCrore, 245.5);
@@ -213,7 +215,7 @@ describe('ProjectsService', () => {
         0,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/c.webp',
+        async () => 'https://cdn.example.com/projects/content/ct.webp',
         0,
       );
       prismaMock.project.create.mock.mockImplementationOnce(async () =>
@@ -222,7 +224,7 @@ describe('ProjectsService', () => {
 
       const res = await service.create(
         { title: 'Draft Project', category: 'Highways' },
-        { cardImage: [makeFile('card.webp')] },
+        { contentImage: [makeFile('content.webp')] },
       );
 
       assert.equal(prismaMock.project.findFirst.mock.callCount(), 0);
@@ -235,7 +237,7 @@ describe('ProjectsService', () => {
         0,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/c.webp',
+        async () => 'https://cdn.example.com/projects/content/ct.webp',
         0,
       );
       prismaMock.project.create.mock.mockImplementationOnce(async () => {
@@ -247,7 +249,7 @@ describe('ProjectsService', () => {
         () =>
           service.create(
             { title: 'Highway Corridor', category: 'Highways' },
-            { cardImage: [makeFile('card.webp')] },
+            { contentImage: [makeFile('content.webp')] },
           ),
         /DB write failed/,
       );
@@ -255,7 +257,7 @@ describe('ProjectsService', () => {
       assert.equal(cdnMock.delete.mock.callCount(), 1);
       assert.equal(
         cdnMock.delete.mock.calls[0].arguments[0],
-        'https://cdn.example.com/projects/cards/c.webp',
+        'https://cdn.example.com/projects/content/ct.webp',
       );
     });
   });
@@ -410,11 +412,11 @@ describe('ProjectsService', () => {
         async () => existing,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/new-card.webp',
+        async () => 'https://cdn.example.com/projects/banners/new-banner.webp',
         0,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/banners/new-banner.webp',
+        async () => 'https://cdn.example.com/projects/content/new-content.webp',
         1,
       );
       cdnMock.upload.mock.mockImplementationOnce(
@@ -425,9 +427,10 @@ describe('ProjectsService', () => {
 
       const updatedRow = makeProjectRow({
         title: 'Updated Corridor',
-        cardImageUrl: 'https://cdn.example.com/projects/cards/new-card.webp',
         bannerImageUrl:
           'https://cdn.example.com/projects/banners/new-banner.webp',
+        contentImageUrl:
+          'https://cdn.example.com/projects/content/new-content.webp',
         galleryImages: [
           'https://cdn.example.com/projects/gallery/keep.webp',
           'https://cdn.example.com/projects/gallery/added.webp',
@@ -446,8 +449,8 @@ describe('ProjectsService', () => {
           galleryImages: ['https://cdn.example.com/projects/gallery/keep.webp'],
         },
         {
-          cardImage: [makeFile('new-card.webp')],
           bannerImage: [makeFile('new-banner.webp')],
+          contentImage: [makeFile('new-content.webp')],
           galleryImages: [makeFile('added.webp')],
         },
       );
@@ -457,8 +460,8 @@ describe('ProjectsService', () => {
       assert.deepEqual(
         cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
         [
-          'https://cdn.example.com/projects/cards/card.webp',
           'https://cdn.example.com/projects/banners/banner.webp',
+          'https://cdn.example.com/projects/content/content.webp',
           'https://cdn.example.com/projects/gallery/remove.webp',
         ],
       );
@@ -474,7 +477,7 @@ describe('ProjectsService', () => {
         async () => existing,
       );
       cdnMock.upload.mock.mockImplementationOnce(
-        async () => 'https://cdn.example.com/projects/cards/new-card.webp',
+        async () => 'https://cdn.example.com/projects/content/new-content.webp',
         0,
       );
       prismaMock.project.update.mock.mockImplementationOnce(async () => {
@@ -487,14 +490,14 @@ describe('ProjectsService', () => {
           service.update(
             existing.id,
             { title: 'Updated Corridor' },
-            { cardImage: [makeFile('new-card.webp')] },
+            { contentImage: [makeFile('new-content.webp')] },
           ),
         /DB update failed/,
       );
 
       assert.deepEqual(
         cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
-        ['https://cdn.example.com/projects/cards/new-card.webp'],
+        ['https://cdn.example.com/projects/content/new-content.webp'],
       );
     });
   });

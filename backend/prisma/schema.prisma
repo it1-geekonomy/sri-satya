@@ -90,9 +90,10 @@ model Blog {
   slug             String        @unique @db.VarChar(255)
   category         String        @db.VarChar(100)
   blogDate         DateTime      @map("blog_date") @db.Date
-  shortDescription String?       @map("short_description") @db.Text
-  content          String?       @db.Text
-  cardImageUrl     String        @map("card_image_url") @db.Text
+  shortDescription   String?       @map("short_description") @db.Text
+  contentBeforeImage String?       @map("content_before_image") @db.Text
+  contentAfterImage  String?       @map("content_after_image") @db.Text
+  contentImageUrl    String?       @map("content_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -114,9 +115,10 @@ model Project {
   location         String?       @db.VarChar(255)
   serviceScope     String?       @map("service_scope") @db.VarChar(255)
   projectCostCrore Decimal?      @map("project_cost_crore") @db.Decimal(10, 2)
-  shortDescription String?       @map("short_description") @db.Text
-  content          String?       @db.Text
-  cardImageUrl     String        @map("card_image_url") @db.Text
+  shortDescription   String?       @map("short_description") @db.Text
+  contentBeforeImage String?       @map("content_before_image") @db.Text
+  contentAfterImage  String?       @map("content_after_image") @db.Text
+  contentImageUrl    String?       @map("content_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
   status           ContentStatus @default(draft)
