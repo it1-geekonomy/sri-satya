@@ -20,6 +20,7 @@ import { LeadsContactModule } from './modules/leads-contact/leads-contact.module
 import { PrismaModule } from './prisma/prisma.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.module';
+import { ServicesModule } from './modules/services/services.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.
     ClientsModule,
     LegalDocumentsModule,
     LeadsContactModule,
+    ServicesModule,
   ],
   controllers: [AppController],
   providers: [
@@ -54,5 +56,3 @@ import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.
   ],
 })
 export class AppModule {}
-
-

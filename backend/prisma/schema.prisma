@@ -188,6 +188,23 @@ model Certification {
   @@map("certifications")
 }
 
+model Service {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  shortDescription String?       @map("short_description") @db.Text
+  serviceImageUrl  String?       @map("service_image_url") @db.Text
+  content          String?       @db.Text
+  scopeItems       Json          @default("[]") @map("scope_items") @db.JsonB
+  displayOrder     Int           @default(1) @map("display_order")
+  status           ContentStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_services_status_order")
+  @@index([deletedAt], map: "idx_services_deleted_at")
+  @@map("services")
 model ProjectCategory {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name      String    @unique @db.VarChar(100)
