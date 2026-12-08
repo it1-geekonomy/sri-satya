@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Typography } from "@/lib/Typography";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsDelete, cmsGetById, type CmsRecord } from "../../_lib/cms-api";
 import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
 import { CmsStatusBadge, formatCmsDate } from "./CmsStatusBadge";
+import { useCmsDialog } from "./CmsDialogProvider";
+import { CmsPageHeader } from "./CmsPageHeader";
 
 const IMAGE_KEYS = [
   "bannerImageUrl",
@@ -64,6 +65,7 @@ export function CmsDetailView({
 }) {
   const config = CMS_MODULES[moduleKey];
   const router = useRouter();
+  const { confirm, toast } = useCmsDialog();
 
   const [record, setRecord] = useState<CmsRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,11 +99,22 @@ export function CmsDetailView({
   const handleDelete = async () => {
     const token = getStoredToken();
     if (!token) return;
-    if (!window.confirm(`Delete this ${config.singularTitle.toLowerCase()}?`)) return;
+
+    const ok = await confirm({
+      title: `Delete ${config.singularTitle}`,
+      message: `Move this ${config.singularTitle.toLowerCase()} to trash? You can restore it from the list Trash tab.`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
 
     setDeleting(true);
     try {
       await cmsDelete(config.endpoint, id, token);
+      toast({
+        message: `${config.singularTitle} moved to trash.`,
+        variant: "success",
+      });
       router.replace(config.basePath);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete record.");
@@ -111,27 +124,35 @@ export function CmsDetailView({
 
   if (loading) {
     return (
-      <p className="py-10 font-45-light text-sm text-[#626260]">
-        Loading {config.singularTitle.toLowerCase()}...
-      </p>
+      <div className="flex flex-col gap-6">
+        <CmsPageHeader
+          moduleKey={moduleKey}
+          segment="detail"
+          recordId={id}
+          record={record ?? undefined}
+        />
+        <p className="font-45-light text-sm text-[#626260]">
+          Loading {config.singularTitle.toLowerCase()}...
+        </p>
+      </div>
     );
   }
 
   if (error || !record) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-6">
+        <CmsPageHeader
+          moduleKey={moduleKey}
+          segment="detail"
+          recordId={id}
+          record={record ?? undefined}
+        />
         <div
           role="alert"
           className="border-l-2 border-[#6b1720] bg-[#fef8f5] px-4 py-3 font-45-light text-sm text-[#6b1720]"
         >
           {error ?? "Record not found."}
         </div>
-        <Link
-          href={config.basePath}
-          className="inline-flex h-10 items-center border border-[#d6d6d2] px-4 font-55-roman text-xs text-[#202020] uppercase"
-        >
-          Back to {config.title}
-        </Link>
       </div>
     );
   }
@@ -151,42 +172,30 @@ export function CmsDetailView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#e5e5e2] pb-5 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 bg-[#6b1720]" />
-            <span className="font-55-roman text-xs tracking-[0.18em] text-[#626260] uppercase">
-              {config.title}
-            </span>
-          </div>
-          <Typography variant="heading-4" as="h1" className="mt-1 font-55-roman! text-[#202020]">
-            {config.singularTitle} Details
-          </Typography>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href={config.basePath}
-            className="inline-flex h-10 items-center border border-[#d6d6d2] px-4 font-55-roman text-xs tracking-[0.06em] text-[#202020] uppercase transition-colors hover:border-[#202020]"
-          >
-            Back
-          </Link>
-          <Link
-            href={`${config.basePath}/${id}/edit`}
-            className="inline-flex h-10 items-center bg-[#202020] px-4 font-55-roman text-xs tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#3a3a38]"
-          >
-            Edit
-          </Link>
-          <button
-            type="button"
-            disabled={deleting}
-            onClick={handleDelete}
-            className="inline-flex h-10 cursor-pointer items-center border border-[#6b1720] px-4 font-55-roman text-xs tracking-[0.06em] text-[#6b1720] uppercase transition-colors hover:bg-[#6b1720] hover:text-white disabled:opacity-50"
-          >
-            {deleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
+      <CmsPageHeader
+        moduleKey={moduleKey}
+        segment="detail"
+        recordId={id}
+        record={record}
+        actions={
+          <>
+            <Link
+              href={`${config.basePath}/${id}/edit`}
+              className="inline-flex h-9 min-w-[5.5rem] items-center justify-center bg-[#202020] px-3 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#3a3a38] sm:h-10 sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+            >
+              Edit
+            </Link>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleDelete}
+              className="inline-flex h-9 min-w-[5.5rem] cursor-pointer items-center justify-center border border-[#6b1720] px-3 font-55-roman text-[11px] tracking-[0.05em] text-[#6b1720] uppercase transition-colors hover:bg-[#6b1720] hover:text-white disabled:opacity-50 sm:h-10 sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+            >
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+          </>
+        }
+      />
 
       {/* Media previews */}
       {(images.length > 0 || gallery.length > 0) && (

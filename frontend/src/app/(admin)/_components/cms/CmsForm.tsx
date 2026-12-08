@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsCreate, cmsList, cmsUpdate, type CmsRecord } from "../../_lib/cms-api";
 import type { CmsFieldConfig, CmsFieldOption, CmsModuleConfig } from "../../_constants/cms-modules";
 import { RichTextEditor } from "./RichTextEditor";
 import { formatDateInputValue } from "./CmsStatusBadge";
+import { useCmsDialog } from "./CmsDialogProvider";
+import { CmsSelect } from "./CmsSelect";
+import { CmsPageHeader } from "./CmsPageHeader";
 
 type CmsFormProps = {
   config: CmsModuleConfig;
@@ -357,6 +359,7 @@ function MultiFileDropzone({
 }
 
 export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
+  const { toast } = useCmsDialog();
   const router = useRouter();
   const hasSlugField = config.fields.some((f) => f.name === "slug");
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(
@@ -541,6 +544,10 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
           token,
           config.isMultipart,
         );
+        toast({
+          message: `${config.singularTitle} created successfully.`,
+          variant: "success",
+        });
         router.replace(`${config.basePath}/${created.id}`);
       } else if (initialRecord) {
         await cmsUpdate(
@@ -550,6 +557,10 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
           token,
           config.isMultipart,
         );
+        toast({
+          message: `${config.singularTitle} updated successfully.`,
+          variant: "success",
+        });
         router.replace(`${config.basePath}/${initialRecord.id}`);
       }
     } catch (err) {
@@ -567,28 +578,20 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#e5e5e2] pb-5 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 bg-[#6b1720]" />
-            <span className="font-55-roman text-xs tracking-[0.18em] text-[#626260] uppercase">
-              {config.title}
-            </span>
-          </div>
-          <Typography variant="heading-4" as="h1" className="mt-1 font-55-roman! text-[#202020]">
-            {mode === "create"
-              ? `Create ${config.singularTitle}`
-              : `Update ${config.singularTitle}`}
-          </Typography>
-        </div>
-
-        <Link
-          href={cancelHref}
-          className="inline-flex h-10 w-fit items-center border border-[#d6d6d2] px-4 font-55-roman text-xs tracking-[0.06em] text-[#202020] uppercase transition-colors hover:border-[#202020]"
-        >
-          Cancel
-        </Link>
-      </div>
+      <CmsPageHeader
+        moduleKey={config.key}
+        segment={mode === "create" ? "create" : "edit"}
+        recordId={mode === "edit" ? initialRecord?.id : undefined}
+        record={mode === "edit" ? initialRecord : undefined}
+        actions={
+          <Link
+            href={cancelHref}
+            className="inline-flex h-9 w-full max-w-[9rem] items-center justify-center border border-[#d6d6d2] px-3 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase transition-colors hover:border-[#202020] sm:h-10 sm:w-fit sm:max-w-none sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+          >
+            Cancel
+          </Link>
+        }
+      />
 
       {submitError && (
         <div
@@ -732,107 +735,28 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   )}
                 />
               ) : field.type === "select" ? (
-                (() => {
-                  const baseOptions = field.optionsEndpoint
-                    ? (dynamicOptions[field.name] ?? [])
-                    : (field.options ?? []);
-                  const currentVal = textValues[field.name] ?? "";
-                  const hasCurrent =
-                    Boolean(currentVal) &&
-                    !baseOptions.some((opt) => opt.value === currentVal);
-
-                  return (
-                    <div className="mt-2 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <select
-                          id={`field-${field.name}`}
-                          disabled={submitting}
-                          value={currentVal}
-                          onChange={(e) => {
-                            const nextVal = e.target.value;
-                            setTextValues((prev) => ({ ...prev, [field.name]: nextVal }));
-                            if (errorMsg) {
-                              setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
-                            }
-                          }}
-                          className={cn(
-                            "h-11 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none",
-                            errorMsg && "border-[#6b1720]",
-                          )}
-                        >
-                          {field.optionsEndpoint && (
-                            <option value="">
-                              {field.placeholder ?? `Select ${field.label}`}
-                            </option>
-                          )}
-                          {hasCurrent && (
-                            <option value={currentVal}>{currentVal}</option>
-                          )}
-                          {baseOptions.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                        {field.optionsEndpoint && (
-                          <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={() => {
-                              setQuickAddField((prev) =>
-                                prev === field.name ? null : field.name,
-                              );
-                              setQuickAddError(null);
-                              setQuickAddName("");
-                            }}
-                            className="h-11 shrink-0 cursor-pointer border border-[#d6d6d2] bg-[#fafaf9] px-3 font-55-roman text-xs tracking-[0.04em] text-[#202020] uppercase transition-colors hover:border-[#202020]"
-                          >
-                            + Add {field.label}
-                          </button>
-                        )}
-                      </div>
-
-                      {field.optionsEndpoint && quickAddField === field.name && (
-                        <div className="border border-[#e5e5e2] bg-[#fafaf9] p-3">
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="text"
-                              value={quickAddName}
-                              disabled={quickAddBusy}
-                              onChange={(e) => setQuickAddName(e.target.value)}
-                              placeholder={`New ${field.label.toLowerCase()} name...`}
-                              className="h-9 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
-                            />
-                            <button
-                              type="button"
-                              disabled={quickAddBusy || !quickAddName.trim()}
-                              onClick={() => void handleQuickAddCategory(field)}
-                              className="h-9 cursor-pointer bg-[#6b1720] px-3 font-55-roman text-xs text-white uppercase disabled:opacity-50"
-                            >
-                              {quickAddBusy ? "Adding..." : "Save"}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={quickAddBusy}
-                              onClick={() => {
-                                setQuickAddField(null);
-                                setQuickAddError(null);
-                              }}
-                              className="h-9 cursor-pointer border border-[#d6d6d2] bg-white px-3 font-55-roman text-xs text-[#202020] uppercase"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                          {quickAddError && (
-                            <p className="mt-1.5 font-45-light text-xs text-[#6b1720]">
-                              {quickAddError}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()
+                <CmsSelect
+                  id={`field-${field.name}`}
+                  disabled={submitting}
+                  value={textValues[field.name] ?? ""}
+                  options={field.options ?? []}
+                  className="mt-2"
+                  onChange={(nextVal) => {
+                    setTextValues((prev) => {
+                      const next = { ...prev, [field.name]: nextVal };
+                      if (field.name === "title" && hasSlugField && !slugManuallyEdited) {
+                        next.slug = toSlug(nextVal);
+                      }
+                      return next;
+                    });
+                    if (field.name === "slug") {
+                      setSlugManuallyEdited(nextVal.trim().length > 0);
+                    }
+                    if (errorMsg) {
+                      setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
+                    }
+                  }}
+                />
               ) : (
                 <input
                   id={`field-${field.name}`}
@@ -877,11 +801,11 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
           );
         })}
 
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex flex-col items-center gap-2 pt-2 sm:flex-row sm:items-center sm:justify-start sm:gap-3">
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex h-11 cursor-pointer items-center justify-center bg-[#6b1720] px-6 font-55-roman text-xs tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#531118] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-9 w-full max-w-[14rem] cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#531118] disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:max-w-none sm:px-6 sm:text-xs sm:tracking-[0.06em]"
           >
             {submitting
               ? "Saving..."
@@ -892,7 +816,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
 
           <Link
             href={cancelHref}
-            className="inline-flex h-11 items-center border border-[#d6d6d2] px-5 font-55-roman text-xs tracking-[0.06em] text-[#202020] uppercase transition-colors hover:border-[#202020]"
+            className="inline-flex h-9 w-full max-w-[14rem] items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase transition-colors hover:border-[#202020] sm:h-10 sm:w-auto sm:max-w-none sm:px-5 sm:text-xs sm:tracking-[0.06em]"
           >
             Cancel
           </Link>

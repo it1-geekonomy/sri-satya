@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
+import { LOGO } from "@/shared/constants/navbar";
 import {
   clearAdminSession,
   fetchCurrentAdmin,
@@ -20,6 +21,9 @@ type FieldErrors = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const INPUT_CLASS =
+  "mt-2 w-full border-b border-[#c9c9c5] bg-transparent pb-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none disabled:opacity-60 autofill:shadow-[inset_0_0_0px_1000px_#ffffff] autofill:[-webkit-text-fill-color:#202020]";
 
 function validateFields(email: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
@@ -37,6 +41,37 @@ function validateFields(email: string, password: string): FieldErrors {
   }
 
   return errors;
+}
+
+function PasswordVisibilityIcon({ visible }: { visible: boolean }) {
+  const shared = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "size-5",
+    "aria-hidden": true as const,
+  };
+
+  if (visible) {
+    return (
+      <svg {...shared}>
+        <path d="M10.733 5.076A10.744 10.744 0 0 1 12 5c6.667 0 10 7 10 7a16.4 16.4 0 0 1-3.574 4.318" />
+        <path d="M6.343 6.343C3.843 8.253 2 12 2 12a16.4 16.4 0 0 0 7.637 5.557" />
+        <path d="M14.121 14.121A3 3 0 0 1 9.88 9.88" />
+        <path d="m2 2 20 20" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...shared}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
 }
 
 export function AdminLoginForm() {
@@ -108,31 +143,34 @@ export function AdminLoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col justify-between bg-[#f4f4f2] px-5 py-8 text-[#202020] sm:px-8">
-      {/* Top bar */}
-      <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between">
-        <Link href="/" className="inline-flex items-center">
-          <Image
-            src="/navLOGO.png"
-            alt="Sri Satya Constructions"
-            width={160}
-            height={45}
-            priority
-            className="h-10 w-auto sm:h-11"
-          />
-        </Link>
+    <div className="flex min-h-screen min-h-dvh w-full flex-col bg-[#f4f4f2] text-[#202020]">
+      <header className="shrink-0 px-5 py-6 sm:px-8 sm:py-8">
+        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
+          >
+            <Image
+              src={LOGO.src}
+              alt={LOGO.alt}
+              width={LOGO.width}
+              height={LOGO.height}
+              priority
+              className="h-10 w-auto sm:h-12"
+            />
+          </Link>
 
-        <Link
-          href="/"
-          className="font-55-roman text-xs tracking-[0.08em] text-[#626260] uppercase transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
-        >
-          Back to website
-        </Link>
-      </div>
+          <Link
+            href="/"
+            className="shrink-0 font-55-roman text-[11px] tracking-[0.1em] text-[#626260] uppercase transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720] sm:text-xs"
+          >
+            Back to website
+          </Link>
+        </div>
+      </header>
 
-      {/* Centered login card */}
-      <div className="mx-auto my-10 w-full max-w-[460px]">
-        <div className="border border-[#e2e2de] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-10">
+      <main className="flex flex-1 flex-col items-center justify-center px-5 pb-8 sm:px-8">
+        <div className="w-full max-w-[460px] border border-[#e2e2de] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-10">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="size-3.5 shrink-0 bg-[#6b1720]" />
             <Typography
@@ -189,10 +227,7 @@ export function AdminLoginForm() {
                 disabled={submitting}
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
-                className={cn(
-                  "mt-2 w-full border-b border-[#c9c9c5] bg-transparent pb-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none disabled:opacity-60",
-                  fieldErrors.email && "border-[#6b1720]",
-                )}
+                className={cn(INPUT_CLASS, fieldErrors.email && "border-[#6b1720]")}
               />
               {fieldErrors.email && (
                 <p id="admin-email-error" className="mt-1.5 font-45-light text-xs text-[#6b1720]">
@@ -208,7 +243,7 @@ export function AdminLoginForm() {
               >
                 Password
               </label>
-              <div className="relative mt-2 flex items-center">
+              <div className="relative mt-2">
                 <input
                   id="admin-password"
                   name="password"
@@ -222,16 +257,20 @@ export function AdminLoginForm() {
                   aria-invalid={Boolean(fieldErrors.password)}
                   aria-describedby={fieldErrors.password ? "admin-password-error" : undefined}
                   className={cn(
-                    "w-full border-b border-[#c9c9c5] bg-transparent pr-16 pb-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none disabled:opacity-60",
+                    INPUT_CLASS,
+                    "mt-0 pr-11",
                     fieldErrors.password && "border-[#6b1720]",
                   )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-0 bottom-2.5 cursor-pointer font-55-roman text-xs tracking-[0.06em] text-[#626260] uppercase transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]"
+                  disabled={submitting}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer p-1.5 text-[#626260] transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  <PasswordVisibilityIcon visible={showPassword} />
                 </button>
               </div>
               {fieldErrors.password && (
@@ -253,12 +292,17 @@ export function AdminLoginForm() {
             </button>
           </form>
         </div>
-      </div>
+      </main>
 
-      {/* Footer note */}
-      <p className="text-center font-45-light text-xs text-[#626260]">
-        Sri Satya Constructions — Internal Content Management System
-      </p>
+      <footer className="shrink-0 border-t border-[#e2e2de] bg-[#f4f4f2] px-5 py-6 sm:px-8">
+        <p className="mx-auto max-w-[1200px] text-center font-45-light text-xs leading-relaxed text-[#8e8e8e]">
+          <span className="text-[#626260]">Sri Satya Constructions</span>
+          <span className="mx-2 text-[#c9c9c5]" aria-hidden="true">
+            |
+          </span>
+          Internal Content Management System
+        </p>
+      </footer>
     </div>
   );
 }

@@ -31,6 +31,44 @@ function extractApiError(payload: unknown, fallback: string): string {
   return fallback;
 }
 
+const RECORD_CACHE_MS = 30_000;
+
+type RecordCacheEntry = {
+  record: CmsRecord;
+  expiresAt: number;
+};
+
+const recordCache = new Map<string, RecordCacheEntry>();
+const inflightGetById = new Map<string, Promise<CmsRecord>>();
+
+function recordCacheKey(endpoint: string, id: string): string {
+  return `${endpoint}:${id}`;
+}
+
+function readRecordCache(endpoint: string, id: string): CmsRecord | null {
+  const key = recordCacheKey(endpoint, id);
+  const entry = recordCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    recordCache.delete(key);
+    return null;
+  }
+  return entry.record;
+}
+
+function writeRecordCache(endpoint: string, record: CmsRecord): void {
+  recordCache.set(recordCacheKey(endpoint, record.id), {
+    record,
+    expiresAt: Date.now() + RECORD_CACHE_MS,
+  });
+}
+
+function invalidateRecordCache(endpoint: string, id: string): void {
+  const key = recordCacheKey(endpoint, id);
+  recordCache.delete(key);
+  inflightGetById.delete(key);
+}
+
 export async function cmsList(
   endpoint: string,
   token: string,
@@ -82,20 +120,38 @@ export async function cmsGetById(
   id: string,
   token: string,
 ): Promise<CmsRecord> {
-  const response = await fetch(`${getApiBaseUrl()}${endpoint}/${id}`, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const cached = readRecordCache(endpoint, id);
+  if (cached) return cached;
 
-  const payload = (await response.json().catch(() => null)) as {
-    data?: CmsRecord;
-  } | null;
+  const key = recordCacheKey(endpoint, id);
+  const existing = inflightGetById.get(key);
+  if (existing) return existing;
 
-  if (!response.ok || !payload?.data) {
-    throw new Error(extractApiError(payload, "Record not found."));
+  const request = (async () => {
+    const response = await fetch(`${getApiBaseUrl()}${endpoint}/${id}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const payload = (await response.json().catch(() => null)) as {
+      data?: CmsRecord;
+    } | null;
+
+    if (!response.ok || !payload?.data) {
+      throw new Error(extractApiError(payload, "Record not found."));
+    }
+
+    writeRecordCache(endpoint, payload.data);
+    return payload.data;
+  })();
+
+  inflightGetById.set(key, request);
+
+  try {
+    return await request;
+  } finally {
+    inflightGetById.delete(key);
   }
-
-  return payload.data;
 }
 
 function buildFormData(values: Record<string, unknown>): FormData {
@@ -152,6 +208,7 @@ export async function cmsCreate(
     throw new Error(extractApiError(payload, "Failed to create record."));
   }
 
+  writeRecordCache(endpoint, payload.data);
   return payload.data;
 }
 
@@ -188,6 +245,7 @@ export async function cmsUpdate(
     throw new Error(extractApiError(payload, "Failed to update record."));
   }
 
+  writeRecordCache(endpoint, payload.data);
   return payload.data;
 }
 
@@ -205,6 +263,8 @@ export async function cmsDelete(
     const payload = await response.json().catch(() => null);
     throw new Error(extractApiError(payload, "Failed to delete record."));
   }
+
+  invalidateRecordCache(endpoint, id);
 }
 
 export async function cmsRestore(
