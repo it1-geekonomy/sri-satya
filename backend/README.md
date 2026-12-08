@@ -39,6 +39,8 @@ Apply existing migrations (e.g. after pulling changes) and generate the Prisma c
 ```bash
 pnpm run prisma:migrate:deploy
 pnpm run prisma:generate
+#Role back failed migration
+pnpm exec --prisma migrate resolve --rolled-back "--Migration name"
 ```
 
 When you edit `prisma/schema.prisma` and need to create and apply a new migration:

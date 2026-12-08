@@ -18,8 +18,8 @@ import { QueryProjectsDto } from './dto/query-projects.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
 export type ProjectUploadFiles = {
-  cardImage?: CdnFile[];
   bannerImage?: CdnFile[];
+  contentImage?: CdnFile[];
   galleryImages?: CdnFile[];
 };
 
@@ -45,24 +45,12 @@ export class ProjectsService {
   ) {}
 
   async create(dto: CreateProjectDto, files: ProjectUploadFiles = {}) {
-    if (!files.cardImage?.[0] && !dto.cardImageUrl?.trim()) {
-      throw new BadRequestException('cardImage file is required');
-    }
-
     const status = (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus;
     const media = await this.uploadMediaFiles(files);
 
     try {
       const created = await this.prisma.$transaction(async (tx) => {
-        if (status === PrismaContentStatus.published) {
-          await this.lockPublishedOrder(tx);
-        }
         const slug = await this.resolveSlug(tx, dto.title, dto.slug);
-        const displayOrder = await this.resolveDisplayOrder(
-          tx,
-          dto.displayOrder,
-          status,
-        );
 
         return tx.project.create({
           data: {
@@ -74,12 +62,13 @@ export class ProjectsService {
             serviceScope: dto.serviceScope?.trim(),
             projectCostCrore: dto.projectCostCrore ?? null,
             shortDescription: dto.shortDescription?.trim(),
-            content: dto.content,
-            cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
+            contentBeforeImage: dto.contentBeforeImage ?? null,
+            contentAfterImage: dto.contentAfterImage ?? null,
+            contentImageUrl:
+              media.contentUrl ?? dto.contentImageUrl?.trim() ?? null,
             bannerImageUrl:
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
-            displayOrder,
             status,
           },
         });
@@ -158,17 +147,6 @@ export class ProjectsService {
                 id,
               )
             : undefined;
-        const nextStatus =
-          (dto.status as PrismaContentStatus | undefined) ?? existing.status;
-        const nextOrder = dto.displayOrder ?? existing.displayOrder;
-        if (
-          nextStatus === PrismaContentStatus.published &&
-          (dto.status !== undefined || dto.displayOrder !== undefined)
-        ) {
-          await this.lockPublishedOrder(tx);
-          await this.ensurePublishedDisplayOrderAvailable(tx, nextOrder, id);
-        }
-
         return tx.project.update({
           where: { id },
           data: {
@@ -180,8 +158,8 @@ export class ProjectsService {
             serviceScope: nullableTrim(dto.serviceScope),
             projectCostCrore: dto.projectCostCrore,
             shortDescription: nullableTrim(dto.shortDescription),
-            content: dto.content,
-            displayOrder: dto.displayOrder,
+            contentBeforeImage: dto.contentBeforeImage,
+            contentAfterImage: dto.contentAfterImage,
             status: dto.status as PrismaContentStatus | undefined,
             ...mediaData,
           },
@@ -213,14 +191,6 @@ export class ProjectsService {
       if (!existing.deletedAt) {
         throw new BadRequestException('Project is not deleted');
       }
-      if (existing.status === PrismaContentStatus.published) {
-        await this.lockPublishedOrder(tx);
-        await this.ensurePublishedDisplayOrderAvailable(
-          tx,
-          existing.displayOrder,
-          id,
-        );
-      }
       return tx.project.update({
         where: { id },
         data: { deletedAt: null },
@@ -240,61 +210,17 @@ export class ProjectsService {
     return project;
   }
 
-  private async lockPublishedOrder(tx: Prisma.TransactionClient) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('projects:published'))`;
-  }
-
-  private async ensurePublishedDisplayOrderAvailable(
-    tx: Prisma.TransactionClient,
-    displayOrder: number,
-    ignoreId?: string,
-  ) {
-    const conflict = await tx.project.findFirst({
-      where: {
-        displayOrder,
-        status: PrismaContentStatus.published,
-        deletedAt: null,
-        ...(ignoreId ? { id: { not: ignoreId } } : {}),
-      },
-      select: { id: true },
-    });
-    if (conflict) {
-      throw new ConflictException(
-        `Display order ${displayOrder} is already in use by another published project`,
-      );
-    }
-  }
-
-  private async resolveDisplayOrder(
-    tx: Prisma.TransactionClient,
-    requestedOrder: number | undefined,
-    status: PrismaContentStatus,
-  ): Promise<number> {
-    if (status !== PrismaContentStatus.published) {
-      return requestedOrder ?? 1;
-    }
-    if (requestedOrder !== undefined) {
-      await this.ensurePublishedDisplayOrderAvailable(tx, requestedOrder);
-      return requestedOrder;
-    }
-    const agg = await tx.project.aggregate({
-      where: { status: PrismaContentStatus.published, deletedAt: null },
-      _max: { displayOrder: true },
-    });
-    return (agg._max.displayOrder ?? 0) + 1;
-  }
-
   private async uploadMediaFiles(files: ProjectUploadFiles) {
-    const cardFile = files.cardImage?.[0];
     const bannerFile = files.bannerImage?.[0];
+    const contentFile = files.contentImage?.[0];
     const galleryFiles = files.galleryImages ?? [];
 
-    const [cardUrl, bannerUrl, galleryUrls] = await Promise.all([
-      cardFile
-        ? this.cdn.upload(cardFile, 'projects/cards', 'image')
-        : Promise.resolve(undefined),
+    const [bannerUrl, contentUrl, galleryUrls] = await Promise.all([
       bannerFile
         ? this.cdn.upload(bannerFile, 'projects/banners', 'image')
+        : Promise.resolve(undefined),
+      contentFile
+        ? this.cdn.upload(contentFile, 'projects/content', 'image')
         : Promise.resolve(undefined),
       Promise.all(
         galleryFiles.map((file) =>
@@ -304,12 +230,12 @@ export class ProjectsService {
     ]);
 
     const uploadedUrls = [
-      ...(cardUrl ? [cardUrl] : []),
       ...(bannerUrl ? [bannerUrl] : []),
+      ...(contentUrl ? [contentUrl] : []),
       ...galleryUrls,
     ];
 
-    return { cardUrl, bannerUrl, galleryUrls, uploadedUrls };
+    return { bannerUrl, contentUrl, galleryUrls, uploadedUrls };
   }
 
   private async prepareMediaUpdate(
@@ -321,17 +247,8 @@ export class ProjectsService {
     const oldUrlsToDelete: string[] = [];
     const mediaData: Pick<
       Prisma.ProjectUpdateInput,
-      'cardImageUrl' | 'bannerImageUrl' | 'galleryImages'
+      'bannerImageUrl' | 'contentImageUrl' | 'galleryImages'
     > = {};
-
-    if (media.cardUrl) {
-      mediaData.cardImageUrl = media.cardUrl;
-      if (existing.cardImageUrl !== media.cardUrl) {
-        oldUrlsToDelete.push(existing.cardImageUrl);
-      }
-    } else if (dto.cardImageUrl !== undefined) {
-      mediaData.cardImageUrl = dto.cardImageUrl.trim();
-    }
 
     if (media.bannerUrl) {
       mediaData.bannerImageUrl = media.bannerUrl;
@@ -343,6 +260,18 @@ export class ProjectsService {
       }
     } else if (dto.bannerImageUrl !== undefined) {
       mediaData.bannerImageUrl = nullableTrim(dto.bannerImageUrl);
+    }
+
+    if (media.contentUrl) {
+      mediaData.contentImageUrl = media.contentUrl;
+      if (
+        existing.contentImageUrl &&
+        existing.contentImageUrl !== media.contentUrl
+      ) {
+        oldUrlsToDelete.push(existing.contentImageUrl);
+      }
+    } else if (dto.contentImageUrl !== undefined) {
+      mediaData.contentImageUrl = nullableTrim(dto.contentImageUrl);
     }
 
     if (dto.galleryImages !== undefined || media.galleryUrls.length > 0) {
@@ -366,10 +295,7 @@ export class ProjectsService {
   private async listProjects(
     baseWhere: Prisma.ProjectWhereInput,
     query: QueryProjectsDto,
-    orderBy: Prisma.ProjectOrderByWithRelationInput[] = [
-      { displayOrder: 'asc' },
-      { createdAt: 'desc' },
-    ],
+    orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ createdAt: 'desc' }],
   ) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
