@@ -11,6 +11,5 @@ export const ApiTagsConst = {
   CLIENTS: 'clients',
   LEGAL_DOCUMENTS: 'legal-documents',
   LEADS_CONTACT: 'leads-contact',
+  SERVICES: 'services',
 } as const;
-
-
