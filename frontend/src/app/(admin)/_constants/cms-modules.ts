@@ -6,12 +6,14 @@ export type CmsModuleKey =
   | "clients"
   | "certifications"
   | "teams"
+  | "legal-documents"
   | "leads-contact"
   | "users";
 
 export type CmsFieldType =
   | "text"
   | "textarea"
+  | "richtext"
   | "number"
   | "email"
   | "password"
@@ -170,7 +172,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsStatusFilter: true,
     supportsSearch: true,
     columns: [
-      { key: "cardImageUrl", label: "Image", kind: "image" },
+      { key: "bannerImageUrl", label: "Banner", kind: "image" },
       { key: "title", label: "Title", kind: "text" },
       { key: "category", label: "Category", kind: "text" },
       { key: "clientName", label: "Client", kind: "text" },
@@ -240,23 +242,28 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         placeholder: "Brief summary of the project...",
       },
       {
-        name: "content",
-        label: "Detailed Content",
-        type: "textarea",
-        placeholder: "Detailed project overview and engineering milestones...",
-      },
-      {
-        name: "cardImage",
-        label: "Card Image",
-        type: "file",
-        requiredOnCreate: true,
-        previewKey: "cardImageUrl",
-      },
-      {
         name: "bannerImage",
         label: "Banner Image",
         type: "file",
         previewKey: "bannerImageUrl",
+      },
+      {
+        name: "contentBeforeImage",
+        label: "Content Before Image",
+        type: "richtext",
+        placeholder: "Project overview before the content image...",
+      },
+      {
+        name: "contentImage",
+        label: "Content Image",
+        type: "file",
+        previewKey: "contentImageUrl",
+      },
+      {
+        name: "contentAfterImage",
+        label: "Content After Image",
+        type: "richtext",
+        placeholder: "Engineering milestones after the content image...",
       },
       {
         name: "galleryImages",
@@ -278,7 +285,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsStatusFilter: true,
     supportsSearch: true,
     columns: [
-      { key: "cardImageUrl", label: "Image", kind: "image" },
+      { key: "bannerImageUrl", label: "Banner", kind: "image" },
       { key: "title", label: "Title", kind: "text" },
       { key: "category", label: "Category", kind: "text" },
       { key: "blogDate", label: "Date", kind: "date" },
@@ -329,22 +336,28 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         placeholder: "Brief summary for blog cards...",
       },
       {
-        name: "content",
-        label: "Content",
-        type: "textarea",
-        placeholder: "Full article body...",
-      },
-      {
-        name: "cardImage",
-        label: "Card Image",
-        type: "file",
-        previewKey: "cardImageUrl",
-      },
-      {
         name: "bannerImage",
         label: "Banner Image",
         type: "file",
         previewKey: "bannerImageUrl",
+      },
+      {
+        name: "contentBeforeImage",
+        label: "Content Before Image",
+        type: "richtext",
+        placeholder: "Article body before the content image...",
+      },
+      {
+        name: "contentImage",
+        label: "Content Image",
+        type: "file",
+        previewKey: "contentImageUrl",
+      },
+      {
+        name: "contentAfterImage",
+        label: "Content After Image",
+        type: "richtext",
+        placeholder: "Article body after the content image...",
       },
     ],
   },
@@ -401,7 +414,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsStatusFilter: true,
     supportsSearch: false,
     columns: [
-      { key: "imageUrl", label: "Certificate", kind: "image" },
+      { key: "certificateImageUrl", label: "Certificate", kind: "image" },
       { key: "displayOrder", label: "Order", kind: "text" },
       { key: "status", label: "Status", kind: "status" },
       { key: "createdAt", label: "Created", kind: "date" },
@@ -412,7 +425,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Certificate Image",
         type: "file",
         requiredOnCreate: true,
-        previewKey: "imageUrl",
+        previewKey: "certificateImageUrl",
       },
       {
         name: "displayOrder",
@@ -441,7 +454,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsStatusFilter: true,
     supportsSearch: true,
     columns: [
-      { key: "photoUrl", label: "Photo", kind: "image" },
+      { key: "teamImageUrl", label: "Photo", kind: "image" },
       { key: "fullName", label: "Full Name", kind: "text" },
       { key: "designation", label: "Designation", kind: "text" },
       { key: "displayOrder", label: "Order", kind: "text" },
@@ -482,7 +495,62 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         name: "file",
         label: "Profile Photo",
         type: "file",
-        previewKey: "photoUrl",
+        requiredOnCreate: true,
+        previewKey: "teamImageUrl",
+      },
+    ],
+  },
+  "legal-documents": {
+    key: "legal-documents",
+    title: "Privacy & Terms",
+    singularTitle: "Policy Document",
+    endpoint: "/legal-documents",
+    basePath: "/admin/legal-documents",
+    isMultipart: false,
+    supportsTrash: true,
+    supportsStatusFilter: true,
+    supportsSearch: true,
+    columns: [
+      { key: "title", label: "Title", kind: "text" },
+      { key: "type", label: "Type", kind: "text" },
+      { key: "status", label: "Status", kind: "status" },
+      { key: "updatedAt", label: "Updated", kind: "date" },
+    ],
+    fields: [
+      {
+        name: "type",
+        label: "Document Type",
+        type: "select",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        defaultValue: "privacy_policy",
+        options: [
+          { label: "Privacy Policy", value: "privacy_policy" },
+          { label: "Terms of Use", value: "terms_and_conditions" },
+        ],
+      },
+      {
+        name: "title",
+        label: "Title",
+        type: "text",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        placeholder: "Privacy Policy",
+      },
+      {
+        name: "content",
+        label: "Content",
+        type: "richtext",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        placeholder: "Full legal document content...",
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        defaultValue: "draft",
+        options: STATUS_OPTIONS,
       },
     ],
   },
