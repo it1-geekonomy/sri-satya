@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AdminShell } from "./_components/AdminShell";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Admin",
   robots: { index: false, follow: false },
