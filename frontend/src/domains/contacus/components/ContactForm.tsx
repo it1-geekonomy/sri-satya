@@ -1,17 +1,78 @@
 "use client";
 
+import { useEffect, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
 import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
 import { CONTACT_CONTENT, CONTACT_FORM_FIELDS } from "@/domains/contacus/constants/contact";
 import FormField from "./FormField";
-import { useContactForm } from "../constants/useContactForm";
 
 const { form: content } = CONTACT_CONTENT;
 const fullRow = "sm:col-span-2 lg:col-span-1";
+const SUCCESS_DURATION = 4000; // milliseconds
+
+type Field = (typeof CONTACT_FORM_FIELDS)[number];
+type FieldId = Field["id"];
+type InputElement = HTMLInputElement | HTMLTextAreaElement;
+type Errors = Partial<Record<FieldId, string>>;
+
+function validate(field: Field, value: string): string | undefined {
+  const key = String(field.id).toLowerCase();
+  const text = value.trim();
+  const required = "required" in field && Boolean(field.required);
+
+  if (!text) return required ? "This field is required." : undefined;
+  if (key.includes("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+    return "Please enter a valid email address.";
+  }
+  if (key.includes("phone") && !/^\+?[\d\s-]{7,15}$/.test(text)) {
+    return "Please enter a valid phone number.";
+  }
+  return undefined;
+}
 
 export default function ContactForm() {
-  const { status, errors, handleBlur, handleChange, handleSubmit } = useContactForm();
-  const submitting = status === "submitting";
+  const [success, setSuccess] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+
+  // Hide the success message after a few seconds
+  useEffect(() => {
+    if (!success) return;
+
+    const timer = setTimeout(() => setSuccess(false), SUCCESS_DURATION);
+    return () => clearTimeout(timer);
+  }, [success]);
+
+  const handleBlur = (field: Field) => (event: FocusEvent<InputElement>) => {
+    const error = validate(field, event.target.value);
+    setErrors((prev) => ({ ...prev, [field.id]: error }));
+  };
+
+  const handleChange = (field: Field) => (event: ChangeEvent<InputElement>) => {
+    const { value } = event.target;
+    const id: FieldId = field.id;
+    setSuccess(false);
+    setErrors((prev) => (prev[id] ? { ...prev, [id]: validate(field, value) } : prev));
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const nextErrors: Errors = {};
+
+    CONTACT_FORM_FIELDS.forEach((field) => {
+      const id: FieldId = field.id;
+      const input = form.elements.namedItem(id) as InputElement | null;
+      const error = validate(field, input?.value ?? "");
+      if (error) nextErrors[id] = error;
+    });
+
+    setErrors(nextErrors);
+    const valid = Object.keys(nextErrors).length === 0;
+    setSuccess(valid);
+
+    // No API yet: nothing is sent or saved
+    if (valid) form.reset();
+  };
 
   return (
     <div
@@ -42,8 +103,8 @@ export default function ContactForm() {
             key={field.id}
             field={field}
             error={errors[field.id]}
-            onBlur={handleBlur(field.id)}
-            onChange={handleChange(field.id)}
+            onBlur={handleBlur(field)}
+            onChange={handleChange(field)}
           />
         ))}
 
@@ -61,27 +122,21 @@ export default function ContactForm() {
             as="button"
             variant="body-4"
             type="submit"
-            disabled={submitting}
-            className="inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black"
           >
-            {submitting ? content.submitting : content.submit}
+            {content.submit}
             <span aria-hidden="true">&rarr;</span>
           </Typography>
         </div>
 
-        {(status === "success" || status === "error") && (
+        {success && (
           <Typography
             as="p"
             variant="body-4"
             role="status"
-            aria-live="polite"
-            className={cn(
-              "font-45-light tracking-normal",
-              fullRow,
-              status === "success" ? "text-[#202020]" : "text-[#6B1720]",
-            )}
+            className={cn("font-45-light tracking-normal text-[#202020]", fullRow)}
           >
-            {content[status]}
+            {content.success}
           </Typography>
         )}
       </form>
