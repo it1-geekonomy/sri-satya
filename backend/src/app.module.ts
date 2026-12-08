@@ -7,6 +7,7 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { StorageModule } from './common/storage/storage.module';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { BlogsModule } from './modules/blogs/blogs.module';
 import { BlogCategoriesModule } from './modules/blog-categories/blog-categories.module';
 import { CertificationsModule } from './modules/certifications/certifications.module';
@@ -32,6 +33,7 @@ import { ServicesModule } from './modules/services/services.module';
     PrismaModule,
     StorageModule,
     AuthModule,
+    DashboardModule,
     UsersModule,
     BlogsModule,
     BlogCategoriesModule,
