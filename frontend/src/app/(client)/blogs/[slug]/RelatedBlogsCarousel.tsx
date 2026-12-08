@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import CarouselPagination from "@/shared/components/carousel-pagination/CarouselPagination";
 
+function getPageStep(carousel: HTMLDivElement) {
+  return carousel.clientWidth + (parseFloat(getComputedStyle(carousel).columnGap) || 0);
+}
+
 // Match the existing blog grid: one card on mobile, two on tablet, three on desktop.
 function getCardsPerPage() {
   return window.matchMedia("(min-width: 1280px)").matches
@@ -31,7 +35,7 @@ export default function RelatedBlogsCarousel({ children }: { children: ReactNode
     const carousel = carouselRef.current;
     if (!carousel?.clientWidth) return;
 
-    setPageIndex(Math.max(0, Math.min(pageCount - 1, Math.round(carousel.scrollLeft / carousel.clientWidth))));
+    setPageIndex(Math.max(0, Math.min(pageCount - 1, Math.round(carousel.scrollLeft / getPageStep(carousel)))));
   }, [pageCount]);
 
   useEffect(() => {
@@ -49,7 +53,7 @@ export default function RelatedBlogsCarousel({ children }: { children: ReactNode
     if (!carousel) return;
 
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    carousel.scrollTo({ left: nextPage * carousel.clientWidth, behavior });
+    carousel.scrollTo({ left: nextPage * getPageStep(carousel), behavior });
     document.getElementById("explore-insights")?.scrollIntoView({ behavior, block: "start" });
   };
 
@@ -65,7 +69,7 @@ export default function RelatedBlogsCarousel({ children }: { children: ReactNode
         aria-label="Explore insights"
         tabIndex={0}
         onScroll={updatePage}
-        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
+        className="flex w-full snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto lg:gap-8 2xl:gap-13"
       >
         {groups.map((cards, index) => (
           <ul

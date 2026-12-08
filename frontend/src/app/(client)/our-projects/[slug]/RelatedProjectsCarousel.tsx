@@ -5,6 +5,10 @@ import CarouselPagination from "@/shared/components/carousel-pagination/Carousel
 
 const CARDS_PER_PAGE = 2;
 
+function getPageStep(carousel: HTMLDivElement) {
+  return carousel.clientWidth + (parseFloat(getComputedStyle(carousel).columnGap) || 0);
+}
+
 export default function RelatedProjectsCarousel({ children }: { children: ReactNode[] }) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const carouselId = useId();
@@ -18,8 +22,9 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
     if (!carousel?.clientWidth) return;
 
     // CSS lays out one card per width on mobile and one pair per width on desktop.
-    const count = Math.max(1, Math.round(carousel.scrollWidth / carousel.clientWidth));
-    const current = Math.max(0, Math.min(count - 1, Math.round(carousel.scrollLeft / carousel.clientWidth)));
+    const step = getPageStep(carousel);
+    const count = Math.max(1, Math.round((carousel.scrollWidth - carousel.clientWidth) / step) + 1);
+    const current = Math.max(0, Math.min(count - 1, Math.round(carousel.scrollLeft / step)));
     setPagination((previous) =>
       previous.page === current && previous.pageCount === count
         ? previous
@@ -43,7 +48,7 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
 
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     carousel.scrollTo({
-      left: nextPage * carousel.clientWidth,
+      left: nextPage * getPageStep(carousel),
       behavior,
     });
     document.getElementById("similar-projects")?.scrollIntoView({
@@ -55,7 +60,7 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
   if (children.length === 0) return null;
 
   return (
-    <div className="mt-8 flex min-w-0 flex-col gap-6 text-[#171717] lg:mt-12">
+    <div className="mt-8 flex min-w-0 flex-col text-[#171717] lg:mt-12">
       <div
         ref={carouselRef}
         id={carouselId}
@@ -64,7 +69,7 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
         aria-label="Similar projects"
         tabIndex={0}
         onScroll={updatePagination}
-        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
+        className="flex w-full snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
       >
         {groups.map((cards, index) => (
           <ul key={index} className="contents lg:grid lg:w-full lg:min-w-0 lg:shrink-0 lg:snap-start lg:snap-always lg:grid-cols-2 lg:gap-7">
@@ -77,14 +82,16 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
         ))}
       </div>
 
-      <CarouselPagination
-        label="Similar projects pagination"
-        itemLabel="similar projects"
-        controlsId={carouselId}
-        current={page}
-        total={pageCount}
-        onChange={changePage}
-      />
+      <div className="mt-[clamp(24px,2.4vw,40px)]">
+        <CarouselPagination
+          label="Similar projects pagination"
+          itemLabel="similar projects"
+          controlsId={carouselId}
+          current={page}
+          total={pageCount}
+          onChange={changePage}
+        />
+      </div>
     </div>
   );
 }
