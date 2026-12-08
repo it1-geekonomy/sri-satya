@@ -13,6 +13,7 @@ import {
   type CmsRecord,
 } from "../../_lib/cms-api";
 import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
+import { CategoryManagerModal } from "./CategoryManagerModal";
 import { CmsStatusBadge, formatCmsDate } from "./CmsStatusBadge";
 
 const DEFAULT_META: CmsPaginationMeta = {
@@ -108,6 +109,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const loadRecords = useCallback(async () => {
     const token = getStoredToken();
@@ -211,13 +213,47 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
           </Typography>
         </div>
 
-        <Link
-          href={`${config.basePath}/create`}
-          className="inline-flex h-11 shrink-0 items-center justify-center bg-[#6b1720] px-5 font-55-roman text-xs tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#531118]"
-        >
-          + Create {config.singularTitle}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {config.categoryEndpoint && (
+            <button
+              type="button"
+              onClick={() => setCategoriesOpen(true)}
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center border border-[#d6d6d2] bg-white px-5 font-55-roman text-xs tracking-[0.06em] text-[#202020] uppercase transition-colors hover:border-[#202020]"
+            >
+              Categories
+            </button>
+          )}
+          {config.allowCreate !== false &&
+            (config.maxItems &&
+            tab === "active" &&
+            statusFilter === "all" &&
+            !search.trim() &&
+            meta.total >= config.maxItems ? (
+              <span
+                title={`Maximum of ${config.maxItems} ${config.title.toLowerCase()} allowed`}
+                className="inline-flex h-11 shrink-0 items-center justify-center border border-[#e5e5e2] bg-[#fafaf9] px-5 font-55-roman text-xs tracking-[0.06em] text-[#626260] uppercase"
+              >
+                Max {config.maxItems} Reached
+              </span>
+            ) : (
+              <Link
+                href={`${config.basePath}/create`}
+                className="inline-flex h-11 shrink-0 items-center justify-center bg-[#6b1720] px-5 font-55-roman text-xs tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#531118]"
+              >
+                + Create {config.singularTitle}
+              </Link>
+            ))}
+        </div>
       </div>
+
+      {config.categoryEndpoint && categoriesOpen && (
+        <CategoryManagerModal
+          open={categoriesOpen}
+          title={`${config.title} Categories`}
+          endpoint={config.categoryEndpoint}
+          onClose={() => setCategoriesOpen(false)}
+        />
+      )}
 
       {/* Tabs + Filters */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
