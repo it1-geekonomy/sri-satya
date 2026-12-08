@@ -46,6 +46,7 @@ export function clearAdminSession(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_STORAGE_KEY);
   window.localStorage.removeItem(USER_STORAGE_KEY);
+  clearAdminMeCache();
 }
 
 function extractErrorMessage(payload: unknown, fallback: string): string {
@@ -90,27 +91,65 @@ export async function loginAdmin(
   return payload.data;
 }
 
+const ME_CACHE_MS = 15_000;
+
+let meCache: { token: string; user: AdminUser; expiresAt: number } | null = null;
+let inflightMe: { token: string; promise: Promise<AdminUser> } | null = null;
+
 export async function fetchCurrentAdmin(token: string): Promise<AdminUser> {
-  const response = await fetch(`${getApiBaseUrl()}/auth/me`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  const payload = (await response.json().catch(() => null)) as {
-    data?: AdminUser;
-  } | null;
-
-  if (!response.ok || !payload?.data?.id) {
-    throw new Error(
-      extractErrorMessage(payload, "Session expired. Please sign in again."),
-    );
+  if (
+    meCache &&
+    meCache.token === token &&
+    Date.now() < meCache.expiresAt
+  ) {
+    return meCache.user;
   }
 
-  if (payload.data.role !== "ADMIN") {
-    throw new Error("You do not have access to the admin CMS.");
+  if (inflightMe?.token === token) {
+    return inflightMe.promise;
   }
 
-  return payload.data;
+  const promise = (async (): Promise<AdminUser> => {
+    const response = await fetch(`${getApiBaseUrl()}/auth/me`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const payload = (await response.json().catch(() => null)) as {
+      data?: AdminUser;
+    } | null;
+
+    if (!response.ok || !payload?.data?.id) {
+      throw new Error(
+        extractErrorMessage(payload, "Session expired. Please sign in again."),
+      );
+    }
+
+    if (payload.data.role !== "ADMIN") {
+      throw new Error("You do not have access to the admin CMS.");
+    }
+
+    meCache = {
+      token,
+      user: payload.data,
+      expiresAt: Date.now() + ME_CACHE_MS,
+    };
+    return payload.data;
+  })();
+
+  inflightMe = { token, promise };
+  try {
+    return await promise;
+  } finally {
+    if (inflightMe?.promise === promise) {
+      inflightMe = null;
+    }
+  }
+}
+
+export function clearAdminMeCache(): void {
+  meCache = null;
+  inflightMe = null;
 }
