@@ -4,6 +4,10 @@ import { useId, useRef, useState, type UIEvent } from "react";
 import Image from "next/image";
 import CarouselPagination from "@/shared/components/carousel-pagination/CarouselPagination";
 
+function getPageStep(carousel: HTMLDivElement) {
+  return carousel.clientWidth + (parseFloat(getComputedStyle(carousel).columnGap) || 0);
+}
+
 export default function ProjectGalleryMobile({
   images,
   title,
@@ -19,11 +23,11 @@ export default function ProjectGalleryMobile({
   if (images.length === 0) return null;
 
   const updateCurrentImage = (event: UIEvent<HTMLDivElement>) => {
-    const { scrollLeft, clientWidth } = event.currentTarget;
-    if (clientWidth === 0) return;
+    const carousel = event.currentTarget;
+    if (carousel.clientWidth === 0) return;
 
     setImageIndex(
-      Math.max(0, Math.min(images.length - 1, Math.round(scrollLeft / clientWidth))),
+      Math.max(0, Math.min(images.length - 1, Math.round(carousel.scrollLeft / getPageStep(carousel)))),
     );
   };
 
@@ -35,7 +39,7 @@ export default function ProjectGalleryMobile({
       ? "instant"
       : "smooth";
     carousel.scrollTo({
-      left: index * carousel.clientWidth,
+      left: index * getPageStep(carousel),
       behavior,
     });
     document.getElementById("project-media")?.scrollIntoView({
@@ -54,7 +58,7 @@ export default function ProjectGalleryMobile({
         aria-label={`${title} gallery images`}
         tabIndex={0}
         onScroll={updateCurrentImage}
-        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4"
+        className="flex w-full snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         {images.map((image, index) => (
           <div
