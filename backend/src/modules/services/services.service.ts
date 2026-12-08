@@ -107,19 +107,18 @@ export class ServicesService {
     return this.findAll({ ...query, onlyDeleted: true });
   }
 
-  findPublic(query: QueryServicesDto) {
-    const where: Prisma.ServiceWhereInput = {
-      ...this.buildFilterWhere(query),
-      deletedAt: null,
-      status: PrismaContentStatus.published,
-    };
-
-    return this.paginateServices(
-      where,
-      [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
-      query.page,
-      query.limit,
-    );
+  findPublicDropdown() {
+    return this.prisma.service.findMany({
+      where: {
+        deletedAt: null,
+        status: PrismaContentStatus.published,
+      },
+      orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+      select: {
+        slug: true,
+        title: true,
+      },
+    });
   }
 
   async findPublicBySlug(slug: string) {

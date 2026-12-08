@@ -233,26 +233,35 @@ describe('ServicesService', () => {
       });
     });
 
-    it('findPublic enforces deletedAt=null and status=published ordered by displayOrder asc', async () => {
-      await service.findPublic({
-        status: ContentStatus.DRAFT,
-        page: 1,
-        limit: 10,
-      });
+    it('findPublicDropdown returns published slugs and titles ordered by displayOrder asc', async () => {
+      const dropdownItems = [
+        {
+          slug: 'industrial-factory-construction',
+          title: 'Industrial & Factory Construction',
+        },
+        {
+          slug: 'residential-construction',
+          title: 'Residential & Multi-Storey Construction',
+        },
+      ];
+      prismaMock.service.findMany.mock.mockImplementation(
+        async () => dropdownItems,
+      );
 
-      const findManyArg = prismaMock.service.findMany.mock.calls[0]
-        .arguments[0] as {
-        where: Record<string, unknown>;
-        orderBy: unknown;
-      };
-      assert.deepEqual(findManyArg.where, {
-        deletedAt: null,
-        status: PrismaContentStatus.published,
+      const result = await service.findPublicDropdown();
+
+      assert.deepEqual(result, dropdownItems);
+      assert.deepEqual(prismaMock.service.findMany.mock.calls[0].arguments[0], {
+        where: {
+          deletedAt: null,
+          status: PrismaContentStatus.published,
+        },
+        orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+        select: {
+          slug: true,
+          title: true,
+        },
       });
-      assert.deepEqual(findManyArg.orderBy, [
-        { displayOrder: 'asc' },
-        { createdAt: 'asc' },
-      ]);
     });
   });
 

@@ -95,12 +95,15 @@ export class ServicesController {
   @Public()
   @Get('public')
   @ApiOperation({
-    summary: 'List published services ordered by displayOrder (public)',
+    summary:
+      'List published services for dropdown (slug and title only, public)',
   })
-  @ApiOkResponse({ description: 'Paginated list of published services' })
-  async findPublic(@Query() query: QueryServicesDto) {
-    const result = await this.servicesService.findPublic(query);
-    return { statusCode: HttpStatus.OK, ...result };
+  @ApiOkResponse({
+    description: 'Ordered list of published service slugs and titles',
+  })
+  async findPublicDropdown() {
+    const data = await this.servicesService.findPublicDropdown();
+    return { statusCode: HttpStatus.OK, data };
   }
 
   @Public()

@@ -205,6 +205,8 @@ model Service {
   @@index([status, displayOrder], map: "idx_services_status_order")
   @@index([deletedAt], map: "idx_services_deleted_at")
   @@map("services")
+}
+
 model ProjectCategory {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name      String    @unique @db.VarChar(100)

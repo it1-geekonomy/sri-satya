@@ -13,7 +13,6 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { ContentStatus } from '../../common/enums/content-status.enum';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateServiceDto } from './dto/create-service.dto';
-import { QueryServicesDto } from './dto/query-services.dto';
 import { ServicesController } from './services.controller';
 import { ServicesService } from './services.service';
 
@@ -21,7 +20,7 @@ describe('ServicesController', () => {
   let controller: ServicesController;
   const reflector = new Reflector();
   let serviceMock: {
-    findPublic: ReturnType<typeof mock.fn>;
+    findPublicDropdown: ReturnType<typeof mock.fn>;
     findPublicBySlug: ReturnType<typeof mock.fn>;
     create: ReturnType<typeof mock.fn>;
     findAll: ReturnType<typeof mock.fn>;
@@ -55,7 +54,7 @@ describe('ServicesController', () => {
 
   beforeEach(async () => {
     serviceMock = {
-      findPublic: mock.fn(),
+      findPublicDropdown: mock.fn(),
       findPublicBySlug: mock.fn(),
       create: mock.fn(),
       findAll: mock.fn(),
@@ -76,7 +75,7 @@ describe('ServicesController', () => {
 
   it('marks public routes with @Public() and admin routes with @Roles(ADMIN)', () => {
     assert.equal(
-      reflector.get<boolean>(IS_PUBLIC_KEY, controller.findPublic),
+      reflector.get<boolean>(IS_PUBLIC_KEY, controller.findPublicDropdown),
       true,
     );
     assert.equal(
@@ -99,21 +98,24 @@ describe('ServicesController', () => {
     }
   });
 
-  it('findPublic and findPublicBySlug delegate to service', async () => {
-    const paginated = {
-      data: [sampleService],
-      meta: { total: 1, page: 1, limit: 20, totalPages: 1 },
-    };
+  it('findPublicDropdown and findPublicBySlug delegate to service', async () => {
+    const dropdownItems = [
+      {
+        slug: sampleService.slug,
+        title: sampleService.title,
+      },
+    ];
     const withRelated = { ...sampleService, related: [] };
-    serviceMock.findPublic.mock.mockImplementation(async () => paginated);
+    serviceMock.findPublicDropdown.mock.mockImplementation(
+      async () => dropdownItems,
+    );
     serviceMock.findPublicBySlug.mock.mockImplementation(
       async () => withRelated,
     );
 
-    const query: QueryServicesDto = { search: 'industrial' };
-    assert.deepEqual(await controller.findPublic(query), {
+    assert.deepEqual(await controller.findPublicDropdown(), {
       statusCode: HttpStatus.OK,
-      ...paginated,
+      data: dropdownItems,
     });
     assert.deepEqual(
       await controller.findPublicBySlug('industrial-construction'),
