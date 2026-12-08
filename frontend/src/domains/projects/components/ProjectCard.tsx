@@ -61,7 +61,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </dl>
         </div>
 
-        <ArrowButton as="span" hoverWith="group" className="mt-auto self-start xl:mb-2">
+        <ArrowButton as="span" hoverWith="group" className="mt-auto self-end xl:mb-2">
           Read more
         </ArrowButton>
       </div>
