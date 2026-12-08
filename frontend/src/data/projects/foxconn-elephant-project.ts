@@ -2,6 +2,12 @@ import { img, p, type Project } from "@/shared/constants/ourprojecttypes";
 
 const foxconnBanner = "/images/ourprojects/foxconn_banner.png";
 const foxconnFeature = "/images/ourprojects/foxconn_img.png";
+const image1 = "/images/ourprojects/img1.png";
+const image2 = "/images/ourprojects/img2.png";
+const image3 = "/images/ourprojects/img3.png";
+const image4 = "/images/ourprojects/img4.png";
+const image5 = "/images/ourprojects/img5.png";
+const image6 = "/images/ourprojects/img6.png";
 
 const introduction =
   "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.";
@@ -32,12 +38,12 @@ const foxconnElephantProject: Omit<Project, "slug"> = {
   ],
   // Only these two project photos are available in this checkout.
   gallery: [
-    foxconnFeature,
-    foxconnBanner,
-    foxconnBanner,
-    foxconnFeature,
-    foxconnBanner,
-    foxconnBanner,
+    image1,
+    image2,
+    image3,
+    image4,
+    image5,
+    image6,
     foxconnBanner,
     foxconnFeature,
   ],

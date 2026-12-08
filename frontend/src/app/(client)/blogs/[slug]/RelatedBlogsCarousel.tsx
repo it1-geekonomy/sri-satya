@@ -65,7 +65,7 @@ export default function RelatedBlogsCarousel({ children }: { children: ReactNode
         aria-label="Explore insights"
         tabIndex={0}
         onScroll={updatePage}
-        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4"
+        className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
       >
         {groups.map((cards, index) => (
           <ul
