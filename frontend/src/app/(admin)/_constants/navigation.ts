@@ -58,3 +58,25 @@ export function isAdminNavActive(pathname: string, href: string): boolean {
   if (href === "/admin") return pathname === "/admin";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+const ADMIN_PATH_TITLES: { prefix: string; title: string }[] = [
+  { prefix: "/admin/home-banners", title: "Home Banners" },
+  { prefix: "/admin/home-stats", title: "Home Stats" },
+  { prefix: "/admin/projects", title: "Projects" },
+  { prefix: "/admin/blogs", title: "Blogs" },
+  { prefix: "/admin/clients", title: "Clients" },
+  { prefix: "/admin/certifications", title: "Certifications" },
+  { prefix: "/admin/teams", title: "Teams" },
+  { prefix: "/admin/legal-documents", title: "Privacy & Terms" },
+  { prefix: "/admin/leads-contact", title: "Leads & Contact" },
+  { prefix: "/admin/users", title: "Users" },
+  { prefix: "/admin/login", title: "Sign in" },
+];
+
+export function getAdminPageTitle(pathname: string): string {
+  if (pathname === "/admin" || pathname === "/admin/") return "Dashboard";
+  const match = ADMIN_PATH_TITLES.find(
+    (entry) => pathname === entry.prefix || pathname.startsWith(`${entry.prefix}/`),
+  );
+  return match?.title ?? "CMS";
+}

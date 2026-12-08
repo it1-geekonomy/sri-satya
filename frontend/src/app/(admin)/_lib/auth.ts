@@ -17,7 +17,7 @@ const USER_STORAGE_KEY = "sri_satya_admin_user";
 export function getApiBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
-  return "http://localhost:6060/api";
+  return "http://localhost:6061/api";
 }
 
 export function getStoredToken(): string | null {
@@ -83,6 +83,10 @@ export async function loginAdmin(
     );
   }
 
+  if (payload.data.user.role !== "ADMIN") {
+    throw new Error("You do not have access to the admin CMS.");
+  }
+
   return payload.data;
 }
 
@@ -102,6 +106,10 @@ export async function fetchCurrentAdmin(token: string): Promise<AdminUser> {
     throw new Error(
       extractErrorMessage(payload, "Session expired. Please sign in again."),
     );
+  }
+
+  if (payload.data.role !== "ADMIN") {
+    throw new Error("You do not have access to the admin CMS.");
   }
 
   return payload.data;

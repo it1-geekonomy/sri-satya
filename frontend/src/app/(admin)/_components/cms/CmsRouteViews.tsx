@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsGetById, type CmsRecord } from "../../_lib/cms-api";
 import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
 import { CmsDetailView } from "./CmsDetailView";
 import { CmsForm } from "./CmsForm";
+import { CmsPageHeader } from "./CmsPageHeader";
 
 export function CmsCreateView({ moduleKey }: { moduleKey: CmsModuleKey }) {
   return <CmsForm config={CMS_MODULES[moduleKey]} mode="create" />;
@@ -51,27 +51,33 @@ export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
 
   if (loading) {
     return (
-      <p className="py-10 font-45-light text-sm text-[#626260]">
-        Loading {config.singularTitle.toLowerCase()}...
-      </p>
+      <div className="flex flex-col gap-6">
+        <CmsPageHeader
+          moduleKey={moduleKey}
+          segment="edit"
+          recordId={params.id}
+        />
+        <p className="font-45-light text-sm text-[#626260]">
+          Loading {config.singularTitle.toLowerCase()}...
+        </p>
+      </div>
     );
   }
 
   if (error || !record) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-6">
+        <CmsPageHeader
+          moduleKey={moduleKey}
+          segment="edit"
+          recordId={params.id}
+        />
         <div
           role="alert"
           className="border-l-2 border-[#6b1720] bg-[#fef8f5] px-4 py-3 font-45-light text-sm text-[#6b1720]"
         >
           {error ?? "Record not found."}
         </div>
-        <Link
-          href={config.basePath}
-          className="inline-flex h-10 items-center border border-[#d6d6d2] px-4 font-55-roman text-xs text-[#202020] uppercase"
-        >
-          Back to {config.title}
-        </Link>
       </div>
     );
   }

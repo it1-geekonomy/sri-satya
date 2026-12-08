@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
 import { getStoredToken } from "../../_lib/auth";
 import {
@@ -14,6 +13,16 @@ import {
 } from "../../_lib/cms-api";
 import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
 import { CmsStatusBadge, formatCmsDate } from "./CmsStatusBadge";
+import { CmsPageHeader } from "./CmsPageHeader";
+import { useCmsDialog } from "./CmsDialogProvider";
+import { CmsSelect } from "./CmsSelect";
+
+const STATUS_FILTER_OPTIONS = [
+  { label: "All statuses", value: "all" },
+  { label: "Published", value: "published" },
+  { label: "Draft", value: "draft" },
+  { label: "Archived", value: "archived" },
+] as const;
 
 const DEFAULT_META: CmsPaginationMeta = {
   total: 0,
@@ -21,6 +30,8 @@ const DEFAULT_META: CmsPaginationMeta = {
   limit: 10,
   totalPages: 1,
 };
+
+const SEARCH_DEBOUNCE_MS = 400;
 
 function EyeIcon() {
   return (
@@ -98,11 +109,13 @@ function RestoreIcon() {
 
 export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
   const config = CMS_MODULES[moduleKey];
+  const { confirm, toast } = useCmsDialog();
 
   const [items, setItems] = useState<CmsRecord[]>([]);
   const [meta, setMeta] = useState<CmsPaginationMeta>(DEFAULT_META);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [tab, setTab] = useState<"active" | "trash">("active");
   const [loading, setLoading] = useState(true);
@@ -117,7 +130,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
       const result = await cmsList(config.endpoint, token, {
         page,
         limit: 10,
-        search,
+        search: searchQuery,
         status: statusFilter,
         deleted: tab === "trash",
       });
@@ -129,48 +142,50 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
     } finally {
       setLoading(false);
     }
-  }, [config.endpoint, page, search, statusFilter, tab]);
+  }, [config.endpoint, page, searchQuery, statusFilter, tab]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const next = searchInput.trim();
+      setSearchQuery((prev) => {
+        if (prev !== next) setPage(1);
+        return next;
+      });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(id);
+  }, [searchInput]);
 
   useEffect(() => {
     let cancelled = false;
-    const token = getStoredToken();
-    if (!token) return;
-
-    cmsList(config.endpoint, token, {
-      page,
-      limit: 10,
-      search,
-      status: statusFilter,
-      deleted: tab === "trash",
-    })
-      .then((result) => {
-        if (cancelled) return;
-        setItems(result.items);
-        setMeta(result.meta);
-        setError(null);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load records.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
+    setLoading(true);
+    loadRecords().finally(() => {
+      if (!cancelled) setLoading(false);
+    });
     return () => {
       cancelled = true;
     };
-  }, [config.endpoint, page, search, statusFilter, tab]);
+  }, [loadRecords]);
 
   const handleDelete = async (id: string) => {
     const token = getStoredToken();
     if (!token) return;
-    if (!window.confirm(`Delete this ${config.singularTitle.toLowerCase()}?`)) return;
+
+    const ok = await confirm({
+      title: `Delete ${config.singularTitle}`,
+      message: `Move this ${config.singularTitle.toLowerCase()} to trash? You can restore it later from the Trash tab.`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
 
     setBusyId(id);
     setError(null);
     try {
       await cmsDelete(config.endpoint, id, token);
+      toast({
+        message: `${config.singularTitle} moved to trash.`,
+        variant: "success",
+      });
       await loadRecords();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete record.");
@@ -187,6 +202,10 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
     setError(null);
     try {
       await cmsRestore(config.endpoint, id, token);
+      toast({
+        message: `${config.singularTitle} restored.`,
+        variant: "success",
+      });
       await loadRecords();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to restore record.");
@@ -197,32 +216,24 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#e5e5e2] pb-5 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 bg-[#6b1720]" />
-            <span className="font-55-roman text-xs tracking-[0.18em] text-[#626260] uppercase">
-              CMS Module
-            </span>
-          </div>
-          <Typography variant="heading-4" as="h1" className="mt-1 font-55-roman! text-[#202020]">
-            {config.title}
-          </Typography>
-        </div>
-
-        <Link
-          href={`${config.basePath}/create`}
-          className="inline-flex h-11 shrink-0 items-center justify-center bg-[#6b1720] px-5 font-55-roman text-xs tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#531118]"
-        >
-          + Create {config.singularTitle}
-        </Link>
-      </div>
+      <CmsPageHeader
+        moduleKey={moduleKey}
+        segment="list"
+        actions={
+          <Link
+            href={`${config.basePath}/create`}
+            className="inline-flex h-9 w-full max-w-[16.5rem] items-center justify-center bg-[#6b1720] px-3 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#531118] sm:h-10 sm:w-auto sm:max-w-none sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+          >
+            <span className="sm:hidden">+ Create</span>
+            <span className="hidden sm:inline">{`Create ${config.singularTitle}`}</span>
+          </Link>
+        }
+      />
 
       {/* Tabs + Filters */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      <div className="flex flex-col items-center gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
         {config.supportsTrash ? (
-          <div className="inline-flex w-fit border border-[#e5e5e2] bg-[#fafaf9] p-1">
+          <div className="inline-flex w-fit border border-[#e5e5e2] bg-[#fafaf9] p-0.5 sm:p-1">
             <button
               type="button"
               onClick={() => {
@@ -231,7 +242,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setPage(1);
               }}
               className={cn(
-                "cursor-pointer px-4 py-1.5 font-55-roman text-xs tracking-[0.06em] uppercase transition-colors",
+                "cursor-pointer px-3 py-1 font-55-roman text-[11px] tracking-[0.05em] uppercase transition-colors sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.06em]",
                 tab === "active"
                   ? "bg-[#202020] text-white"
                   : "text-[#626260] hover:text-[#202020]",
@@ -247,7 +258,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setPage(1);
               }}
               className={cn(
-                "cursor-pointer px-4 py-1.5 font-55-roman text-xs tracking-[0.06em] uppercase transition-colors",
+                "cursor-pointer px-3 py-1 font-55-roman text-[11px] tracking-[0.05em] uppercase transition-colors sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.06em]",
                 tab === "trash"
                   ? "bg-[#202020] text-white"
                   : "text-[#626260] hover:text-[#202020]",
@@ -260,38 +271,30 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
           <div />
         )}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex w-full max-w-sm flex-col gap-2.5 sm:max-w-none sm:flex-row sm:items-center sm:gap-3">
           {config.supportsSearch && (
             <input
               type="search"
-              value={search}
-              onChange={(e) => {
-                setLoading(true);
-                setSearch(e.target.value);
-                setPage(1);
-              }}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               placeholder={`Search ${config.title.toLowerCase()}...`}
               aria-label={`Search ${config.title}`}
-              className="h-10 w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none sm:w-64"
+              className="h-9 w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none sm:h-10 sm:w-64"
             />
           )}
 
           {config.supportsStatusFilter && tab === "active" && (
-            <select
+            <CmsSelect
               value={statusFilter}
-              onChange={(e) => {
+              onChange={(next) => {
                 setLoading(true);
-                setStatusFilter(e.target.value);
+                setStatusFilter(next);
                 setPage(1);
               }}
+              options={STATUS_FILTER_OPTIONS}
               aria-label="Filter by status"
-              className="h-10 border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
-            >
-              <option value="all">All statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
+              className="w-full sm:w-44"
+            />
           )}
         </div>
       </div>

@@ -7,6 +7,7 @@ import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Underline from "@tiptap/extension-underline";
 import { cn } from "@/lib/cn";
+import { useCmsDialog } from "./CmsDialogProvider";
 
 type RichTextEditorProps = {
   id: string;
@@ -61,6 +62,7 @@ export function RichTextEditor({
   hasError,
   onChange,
 }: RichTextEditorProps) {
+  const { prompt } = useCmsDialog();
   const [sourceMode, setSourceMode] = useState(false);
 
   const editor = useEditor({
@@ -109,10 +111,16 @@ export function RichTextEditor({
     }
   }, [editor, value, sourceMode]);
 
-  const handleLink = () => {
+  const handleLink = async () => {
     if (!editor || disabled || sourceMode) return;
     const previousUrl = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Enter URL (https://...)", previousUrl ?? "");
+    const url = await prompt({
+      title: "Link URL",
+      message: "Paste a full URL (https://) or leave empty to remove the link.",
+      defaultValue: previousUrl ?? "",
+      placeholder: "https://example.com",
+      confirmLabel: "Apply",
+    });
     if (url === null) return;
     if (url.trim() === "") {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
