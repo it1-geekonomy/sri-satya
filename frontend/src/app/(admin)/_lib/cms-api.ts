@@ -101,17 +101,17 @@ export async function cmsGetById(
 function buildFormData(values: Record<string, unknown>): FormData {
   const formData = new FormData();
   for (const [key, value] of Object.entries(values)) {
-    if (value === undefined || value === null || value === "") continue;
+    if (value === undefined || value === null) continue;
     if (value instanceof File) {
       formData.append(key, value);
     } else if (Array.isArray(value)) {
       const files = value.filter((item): item is File => item instanceof File);
-      if (files.length > 0) {
-        for (const file of files) {
-          formData.append(key, file);
-        }
-      } else if (value.length > 0) {
-        formData.append(key, JSON.stringify(value));
+      const strings = value.filter((item): item is string => typeof item === "string");
+      for (const file of files) {
+        formData.append(key, file);
+      }
+      if (strings.length > 0 || files.length === 0) {
+        formData.append(key, JSON.stringify(strings));
       }
     } else {
       formData.append(key, String(value));

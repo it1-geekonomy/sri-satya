@@ -37,6 +37,8 @@ export type CmsFieldConfig = {
   readonly helperText?: string;
   readonly defaultValue?: string;
   readonly options?: readonly CmsFieldOption[];
+  /** Optional API endpoint to dynamically load select options (e.g. "/project-categories"). */
+  readonly optionsEndpoint?: string;
   /** Field name on the fetched record that holds the current image URL for preview. */
   readonly previewKey?: string;
   readonly min?: number;
@@ -60,6 +62,12 @@ export type CmsModuleConfig = {
   readonly supportsTrash: boolean;
   readonly supportsStatusFilter: boolean;
   readonly supportsSearch: boolean;
+  /** Whether to show the "+ Create" button on the list page (default true). */
+  readonly allowCreate?: boolean;
+  /** Optional maximum number of active items allowed in this module. */
+  readonly maxItems?: number;
+  /** Optional endpoint to manage categories inline on the module's list page. */
+  readonly categoryEndpoint?: string;
   readonly columns: readonly CmsColumnConfig[];
   readonly fields: readonly CmsFieldConfig[];
 };
@@ -85,7 +93,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       { key: "bannerImageUrl", label: "Banner", kind: "image" },
       { key: "displayOrder", label: "Order", kind: "text" },
       { key: "status", label: "Status", kind: "status" },
-      { key: "createdAt", label: "Created", kind: "date" },
+      { key: "createdAt", label: "Created On", kind: "date" },
     ],
     fields: [
       {
@@ -122,6 +130,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsTrash: true,
     supportsStatusFilter: true,
     supportsSearch: true,
+    maxItems: 5,
     columns: [
       { key: "statValue", label: "Value", kind: "text" },
       { key: "label", label: "Label", kind: "text" },
@@ -171,6 +180,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsTrash: true,
     supportsStatusFilter: true,
     supportsSearch: true,
+    categoryEndpoint: "/project-categories",
     columns: [
       { key: "bannerImageUrl", label: "Banner", kind: "image" },
       { key: "title", label: "Title", kind: "text" },
@@ -197,10 +207,12 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       {
         name: "category",
         label: "Category",
-        type: "text",
+        type: "select",
         requiredOnCreate: true,
         requiredOnEdit: true,
-        placeholder: "Industrial Construction",
+        optionsEndpoint: "/project-categories",
+        placeholder: "Select a project category",
+        helperText: "Select a category or click + Add Category.",
       },
       {
         name: "clientName",
@@ -284,6 +296,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsTrash: true,
     supportsStatusFilter: true,
     supportsSearch: true,
+    categoryEndpoint: "/blog-categories",
     columns: [
       { key: "bannerImageUrl", label: "Banner", kind: "image" },
       { key: "title", label: "Title", kind: "text" },
@@ -310,10 +323,12 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       {
         name: "category",
         label: "Category",
-        type: "text",
+        type: "select",
         requiredOnCreate: true,
         requiredOnEdit: true,
-        placeholder: "Construction",
+        optionsEndpoint: "/blog-categories",
+        placeholder: "Select a blog category",
+        helperText: "Select a category or click + Add Category.",
       },
       {
         name: "blogDate",
@@ -375,7 +390,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       { key: "logoUrl", label: "Logo", kind: "image" },
       { key: "name", label: "Client Name", kind: "text" },
       { key: "status", label: "Status", kind: "status" },
-      { key: "createdAt", label: "Created", kind: "date" },
+      { key: "createdAt", label: "Created On", kind: "date" },
     ],
     fields: [
       {
@@ -417,7 +432,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       { key: "certificateImageUrl", label: "Certificate", kind: "image" },
       { key: "displayOrder", label: "Order", kind: "text" },
       { key: "status", label: "Status", kind: "status" },
-      { key: "createdAt", label: "Created", kind: "date" },
+      { key: "createdAt", label: "Created On", kind: "date" },
     ],
     fields: [
       {
@@ -514,7 +529,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       { key: "title", label: "Title", kind: "text" },
       { key: "type", label: "Type", kind: "text" },
       { key: "status", label: "Status", kind: "status" },
-      { key: "updatedAt", label: "Updated", kind: "date" },
+      { key: "updatedAt", label: "Last Updated", kind: "date" },
     ],
     fields: [
       {
@@ -564,6 +579,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsTrash: true,
     supportsStatusFilter: false,
     supportsSearch: true,
+    allowCreate: false,
     columns: [
       { key: "fullName", label: "Full Name", kind: "text" },
       { key: "email", label: "Email", kind: "text" },
@@ -617,7 +633,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       { key: "fullName", label: "Full Name", kind: "text" },
       { key: "email", label: "Email", kind: "text" },
       { key: "role", label: "Role", kind: "text" },
-      { key: "createdAt", label: "Created", kind: "date" },
+      { key: "createdAt", label: "Created On", kind: "date" },
     ],
     fields: [
       {
