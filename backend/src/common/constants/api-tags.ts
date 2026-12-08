@@ -1,6 +1,7 @@
 /** Swagger tag constants aligned to application domains */
 export const ApiTagsConst = {
   AUTH: 'auth',
+  DASHBOARD: 'dashboard',
   USERS: 'users',
   BLOGS: 'blogs',
   BLOG_CATEGORIES: 'blog-categories',
