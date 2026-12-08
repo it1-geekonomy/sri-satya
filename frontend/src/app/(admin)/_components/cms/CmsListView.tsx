@@ -12,6 +12,7 @@ import {
   type CmsRecord,
 } from "../../_lib/cms-api";
 import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
+import { CategoryManagerModal } from "./CategoryManagerModal";
 import { CmsStatusBadge, formatCmsDate } from "./CmsStatusBadge";
 import { CmsPageHeader } from "./CmsPageHeader";
 import { useCmsDialog } from "./CmsDialogProvider";
@@ -121,6 +122,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const loadRecords = useCallback(async () => {
     const token = getStoredToken();
@@ -229,6 +231,15 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
           </Link>
         }
       />
+
+      {config.categoryEndpoint && categoriesOpen && (
+        <CategoryManagerModal
+          open={categoriesOpen}
+          title={`${config.title} Categories`}
+          endpoint={config.categoryEndpoint}
+          onClose={() => setCategoriesOpen(false)}
+        />
+      )}
 
       {/* Tabs + Filters */}
       <div className="flex flex-col items-center gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">

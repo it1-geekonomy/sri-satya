@@ -44,7 +44,13 @@ function sanitizeBasicHtml(html: string): string {
     .replace(/javascript:/gi, "");
 }
 
+const FIELD_LABEL_OVERRIDES: Record<string, string> = {
+  createdAt: "Created On",
+  updatedAt: "Last Updated",
+};
+
 function formatFieldLabel(key: string): string {
+  if (FIELD_LABEL_OVERRIDES[key]) return FIELD_LABEL_OVERRIDES[key];
   return key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/^./, (c) => c.toUpperCase());

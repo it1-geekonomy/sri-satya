@@ -1,6 +1,9 @@
 import { Fragment } from "react";
 import { Typography } from "@/lib/Typography";
 
+const ARROW_BUTTON_CLASSES =
+  "flex size-[clamp(36px,2.8vw,44px)] items-center justify-center bg-black text-[clamp(16px,1.2vw,20px)] leading-none text-white transition-colors duration-200 hover:bg-[#6B1720] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F] disabled:cursor-not-allowed disabled:bg-[#BFBFBF] disabled:hover:bg-[#BFBFBF]";
+
 type CarouselPaginationProps = {
   label: string;
   itemLabel: string;
@@ -22,7 +25,7 @@ export default function CarouselPagination({
   counterLabel = "Page",
 }: CarouselPaginationProps) {
   return (
-    <nav aria-label={label} className="flex items-center justify-center gap-4">
+    <nav aria-label={label} className="flex items-center justify-center gap-3">
       {([-1, 1] as const).map((direction) => (
         <Fragment key={direction}>
           {direction === 1 && (
@@ -36,11 +39,9 @@ export default function CarouselPagination({
             aria-controls={controlsId}
             disabled={direction === -1 ? current <= 0 : current >= total - 1}
             onClick={() => onChange(current + direction)}
-            className="flex size-11 items-center justify-center border border-current transition-colors enabled:cursor-pointer enabled:hover:bg-[#171717] enabled:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-30"
+            className={ARROW_BUTTON_CLASSES}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className={direction === -1 ? "size-5 rotate-180" : "size-5"}>
-              <path d="M4 12h16m-7-7 7 7-7 7" />
-            </svg>
+            <span aria-hidden="true">{direction === -1 ? "←" : "→"}</span>
           </button>
         </Fragment>
       ))}

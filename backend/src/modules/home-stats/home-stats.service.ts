@@ -11,11 +11,26 @@ import { CreateHomeStatDto } from './dto/create-home-stat.dto';
 import { QueryHomeStatsDto } from './dto/query-home-stats.dto';
 import { UpdateHomeStatDto } from './dto/update-home-stat.dto';
 
+const MAX_HOME_STATS = 5;
+
 @Injectable()
 export class HomeStatsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(dto: CreateHomeStatDto) {
+  private async ensureUnderLimit() {
+    const activeCount = await this.prisma.homeStat.count({
+      where: { deletedAt: null },
+    });
+    if (activeCount >= MAX_HOME_STATS) {
+      throw new BadRequestException(
+        `Maximum of ${MAX_HOME_STATS} home stats allowed. Delete an existing stat before adding or restoring another.`,
+      );
+    }
+  }
+
+  async create(dto: CreateHomeStatDto) {
+    await this.ensureUnderLimit();
+
     return this.prisma.homeStat.create({
       data: {
         statValue: dto.statValue,
@@ -79,6 +94,7 @@ export class HomeStatsService {
         status: PrismaContentStatus.published,
       },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+      take: MAX_HOME_STATS,
     });
   }
 
@@ -127,6 +143,8 @@ export class HomeStatsService {
     if (!existing.deletedAt) {
       throw new BadRequestException('Home stat is not deleted');
     }
+
+    await this.ensureUnderLimit();
 
     return this.prisma.homeStat.update({
       where: { id },
