@@ -1,11 +1,13 @@
-import { Typography } from "@/lib/Typography";
-
+import BannerSection from "@/domains/contacus/components/bannersection";
+import ContactSection from "@/domains/contacus/components/ContactSection";
+import MapSection from "@/domains/contacus/components/MapSection";
 export default function ContactUsPage() {
   return (
-    <main className="flex min-h-[calc(100vh-93px)] w-full items-center justify-center px-5">
-      <Typography variant="heading-1" className="text-center font-bold text-[#6B1720]">
-        Contact Us
-      </Typography>
-    </main>
+     <>
+      <BannerSection />
+      <ContactSection />
+      <MapSection />
+    </>
   );
 }
+  
