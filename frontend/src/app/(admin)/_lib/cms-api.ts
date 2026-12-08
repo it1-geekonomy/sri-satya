@@ -32,6 +32,7 @@ function extractApiError(payload: unknown, fallback: string): string {
 }
 
 const RECORD_CACHE_MS = 30_000;
+const LIST_CACHE_MS = 15_000;
 
 type RecordCacheEntry = {
   record: CmsRecord;
@@ -40,6 +41,24 @@ type RecordCacheEntry = {
 
 const recordCache = new Map<string, RecordCacheEntry>();
 const inflightGetById = new Map<string, Promise<CmsRecord>>();
+
+type ListCacheEntry = {
+  result: CmsListResult;
+  expiresAt: number;
+};
+
+const listCache = new Map<string, ListCacheEntry>();
+const inflightList = new Map<string, Promise<CmsListResult>>();
+
+function invalidateListCachesForEndpoint(endpoint: string): void {
+  const base = `${getApiBaseUrl()}${endpoint}`;
+  for (const key of listCache.keys()) {
+    if (key.startsWith(base)) listCache.delete(key);
+  }
+  for (const key of inflightList.keys()) {
+    if (key.startsWith(base)) inflightList.delete(key);
+  }
+}
 
 function recordCacheKey(endpoint: string, id: string): string {
   return `${endpoint}:${id}`;
@@ -90,29 +109,51 @@ export async function cmsList(
   const query = params.toString();
   const url = `${getApiBaseUrl()}${path}${query ? `?${query}` : ""}`;
 
-  const response = await fetch(url, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  const payload = (await response.json().catch(() => null)) as {
-    data?: unknown;
-    meta?: Partial<CmsPaginationMeta>;
-  } | null;
-
-  if (!response.ok) {
-    throw new Error(extractApiError(payload, "Failed to load records."));
+  const cached = listCache.get(url);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.result;
   }
+  if (cached) listCache.delete(url);
 
-  const items = Array.isArray(payload?.data) ? (payload.data as CmsRecord[]) : [];
-  const meta: CmsPaginationMeta = {
-    total: payload?.meta?.total ?? items.length,
-    page: payload?.meta?.page ?? options.page ?? 1,
-    limit: payload?.meta?.limit ?? options.limit ?? 10,
-    totalPages: payload?.meta?.totalPages ?? 1,
-  };
+  const existing = inflightList.get(url);
+  if (existing) return existing;
 
-  return { items, meta };
+  const request = (async (): Promise<CmsListResult> => {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const payload = (await response.json().catch(() => null)) as {
+      data?: unknown;
+      meta?: Partial<CmsPaginationMeta>;
+    } | null;
+
+    if (!response.ok) {
+      throw new Error(extractApiError(payload, "Failed to load records."));
+    }
+
+    const items = Array.isArray(payload?.data) ? (payload.data as CmsRecord[]) : [];
+    const meta: CmsPaginationMeta = {
+      total: payload?.meta?.total ?? items.length,
+      page: payload?.meta?.page ?? options.page ?? 1,
+      limit: payload?.meta?.limit ?? options.limit ?? 10,
+      totalPages: payload?.meta?.totalPages ?? 1,
+    };
+
+    const result = { items, meta };
+    listCache.set(url, { result, expiresAt: Date.now() + LIST_CACHE_MS });
+    return result;
+  })();
+
+  inflightList.set(url, request);
+  try {
+    return await request;
+  } finally {
+    if (inflightList.get(url) === request) {
+      inflightList.delete(url);
+    }
+  }
 }
 
 export async function cmsGetById(
@@ -209,6 +250,7 @@ export async function cmsCreate(
   }
 
   writeRecordCache(endpoint, payload.data);
+  invalidateListCachesForEndpoint(endpoint);
   return payload.data;
 }
 
@@ -246,6 +288,7 @@ export async function cmsUpdate(
   }
 
   writeRecordCache(endpoint, payload.data);
+  invalidateListCachesForEndpoint(endpoint);
   return payload.data;
 }
 
@@ -265,6 +308,7 @@ export async function cmsDelete(
   }
 
   invalidateRecordCache(endpoint, id);
+  invalidateListCachesForEndpoint(endpoint);
 }
 
 export async function cmsRestore(
@@ -281,4 +325,6 @@ export async function cmsRestore(
     const payload = await response.json().catch(() => null);
     throw new Error(extractApiError(payload, "Failed to restore record."));
   }
+
+  invalidateListCachesForEndpoint(endpoint);
 }
