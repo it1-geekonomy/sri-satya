@@ -3,7 +3,6 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
-  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -108,21 +107,29 @@ export class CreateProjectDto {
   shortDescription?: string;
 
   @ApiPropertyOptional({
-    example: 'Detailed project overview and engineering milestones...',
+    example: 'Project overview before the content image...',
   })
   @Transform(emptyToUndefined)
   @IsOptional()
   @IsString()
-  content?: string;
+  contentBeforeImage?: string;
+
+  @ApiPropertyOptional({
+    example: 'Engineering milestones after the content image...',
+  })
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  contentAfterImage?: string;
 
   @ApiPropertyOptional({
     description:
-      'Card image URL (optional if uploading cardImage file via multipart/form-data)',
+      'Content image URL (optional if uploading contentImage file via multipart/form-data)',
   })
   @Transform(emptyToUndefined)
   @IsOptional()
   @IsString()
-  cardImageUrl?: string;
+  contentImageUrl?: string;
 
   @ApiPropertyOptional({
     description:
@@ -143,18 +150,6 @@ export class CreateProjectDto {
   @IsArray()
   @IsString({ each: true })
   galleryImages?: string[];
-
-  @ApiPropertyOptional({
-    example: 1,
-    minimum: 0,
-    description: 'Unique display order (auto-assigned if omitted)',
-  })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  displayOrder?: number;
 
   @ApiPropertyOptional({ enum: ContentStatus, default: ContentStatus.DRAFT })
   @Transform(emptyToUndefined)
