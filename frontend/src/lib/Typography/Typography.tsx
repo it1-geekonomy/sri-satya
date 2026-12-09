@@ -80,6 +80,12 @@ const VARIANT_DEFS = {
     tag: "h1",
     className: "font-primary font-normal leading-[1.05] tracking-[-0.03em] text-balance text-pretty",
   },
+  "display-2": {
+    size: 80,
+    tag: "h1",
+    // Figma: page banner title — Helvetica Neue LT Std 45 Light 80 / 150% / 1%
+    className: "font-primary font-light leading-[1.5] tracking-[0.01em] text-balance text-pretty",
+  },
   "heading-1": {
     size: 70,
     tag: "h1",
@@ -172,6 +178,12 @@ const VARIANT_DEFS = {
     // Figma: footer copyright — Manrope Regular 16 / 27.68px / 0%
     className: "font-manrope font-normal leading-[1.73] text-pretty",
   },
+  "caption-3": {
+    size: 9,
+    tag: "span",
+    // Figma: CTA label — Helvetica Now Display Bold 9.44 (kept at 9) / 150% / 40% / UPPER
+    className: "font-secondary font-bold leading-[1.5] tracking-[0.4em] uppercase text-pretty",
+  },
 } as const satisfies Record<string, VariantDef>;
 
 export type TypographyVariant = keyof typeof VARIANT_DEFS;
@@ -207,6 +219,48 @@ type OwnProps<T extends ElementType> = {
 export type TypographyProps<T extends ElementType = "p"> = OwnProps<T> &
   Omit<ComponentPropsWithoutRef<T>, keyof OwnProps<T>>;
 
+/**
+ * Kinds of classes a page may override on a variant. If className contains a
+ * class of one of these kinds, the variant's classes of the same kind are
+ * dropped, so the Figma value written on the page always wins — two classes
+ * of the same kind on one element would otherwise conflict unpredictably.
+ *
+ *   font     font-55-roman, font-light, font-primary …   (Figma Font + Style)
+ *   leading  leading-[1.5] …                             (Figma Line height)
+ *   tracking tracking-[0.04em] …                         (Figma Letter spacing)
+ *   case     uppercase, lowercase, capitalize, normal-case (Figma Case)
+ *   wrap     text-balance, text-pretty, text-wrap, text-nowrap
+ *
+ * Size is not here: it comes from the variant (fluid) — see `style.fontSize`.
+ * Responsive classes (md:leading-…) don't remove the variant's base class.
+ */
+const OVERRIDE_KINDS: Record<string, (cls: string) => boolean> = {
+  font: (c) => /^font-/.test(c),
+  leading: (c) => /^leading-/.test(c),
+  tracking: (c) => /^tracking-/.test(c),
+  case: (c) => /^(uppercase|lowercase|capitalize|normal-case)$/.test(c),
+  wrap: (c) => /^text-(balance|pretty|wrap|nowrap)$/.test(c),
+};
+
+const kindOf = (cls: string) =>
+  Object.keys(OVERRIDE_KINDS).find((kind) => OVERRIDE_KINDS[kind](cls));
+
+/** Variant classes, minus any kind the caller overrides in className. */
+function variantClasses(variantClassName: string, className?: string): string {
+  const overridden = new Set(
+    (className ?? "")
+      .split(/\s+/)
+      .filter((cls) => cls && !cls.includes(":"))
+      .map(kindOf)
+      .filter(Boolean),
+  );
+  if (overridden.size === 0) return variantClassName;
+  return variantClassName
+    .split(/\s+/)
+    .filter((cls) => !overridden.has(kindOf(cls)))
+    .join(" ");
+}
+
 export function Typography<T extends ElementType = "p">({
   children,
   variant = "body-2",
@@ -221,7 +275,7 @@ export function Typography<T extends ElementType = "p">({
   return createElement(
     Component,
     {
-      className: cn(config.className, className),
+      className: cn(variantClasses(config.className, className), className),
       style: { fontSize: config.fontSize, ...style },
       ...rest,
     },

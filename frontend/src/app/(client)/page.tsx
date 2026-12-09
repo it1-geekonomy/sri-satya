@@ -1,12 +1,25 @@
-import { Typography } from "@/lib/Typography";
-
+import CTAsection from "@/shared/components/CTAsection";
+import Homebanner from "@/domains/home/components/Homebanner";
+import Aboutsection from "@/domains/home/components/aboutsection";
+import { OurClients } from "@/domains/about/components/OurClients";
+import OurServices from "@/domains/home/components/ourServices";
+import OurProcess from "@/domains/home/components/ourProcess";
+import OurProjects from "@/domains/home/components/ourProjects";
+import { Certifications } from "@/domains/about/components/Certifications";
+import OurBlogs from "@/domains/home/components/ourBlogs";
 export default function HomePage() {
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-4 px-6 py-24">
-      <Typography variant="heading-1">Sri Satya</Typography>
-      <Typography variant="body-1" className="text-foreground/70">
-        Frontend foundation is ready.
-      </Typography>
-    </section>
+     <>
+    <Homebanner />
+    <Aboutsection />
+    <OurClients />
+    <OurServices />
+    <OurProcess />
+    <OurProjects />
+    <Certifications />
+    <OurBlogs />
+    <CTAsection />
+    </>
   );
 }
+  

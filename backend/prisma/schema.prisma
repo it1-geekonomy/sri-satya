@@ -11,6 +11,13 @@ enum UserRole {
   ADMIN
 }
 
+enum LegalDocumentType {
+  terms_and_conditions
+  privacy_policy
+
+  @@map("legal_document_type")
+}
+
 enum ContentStatus {
   draft
   published
@@ -45,4 +52,180 @@ model HomeStat {
   deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
 
   @@map("home_stats")
+}
+
+model HomeBanner {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bannerImageUrl String        @map("banner_image_url") @db.Text
+  displayOrder   Int           @default(1) @map("display_order")
+  status         ContentStatus @default(draft)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_home_banners_status_order")
+  @@index([deletedAt], map: "idx_home_banners_deleted_at")
+  @@map("home_banners")
+}
+
+model Team {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName     String        @map("full_name") @db.VarChar(255)
+  designation  String        @db.VarChar(255)
+  teamImageUrl String        @map("team_image_url") @db.Text
+  displayOrder Int           @default(1) @map("display_order")
+  status       ContentStatus @default(draft)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_teams_status_order")
+  @@index([deletedAt], map: "idx_teams_deleted_at")
+  @@map("teams")
+}
+
+model Blog {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  category         String        @db.VarChar(100)
+  blogDate         DateTime      @map("blog_date") @db.Date
+  shortDescription   String?       @map("short_description") @db.Text
+  contentBeforeImage String?       @map("content_before_image") @db.Text
+  contentAfterImage  String?       @map("content_after_image") @db.Text
+  contentImageUrl    String?       @map("content_image_url") @db.Text
+  bannerImageUrl   String?       @map("banner_image_url") @db.Text
+  status           ContentStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([blogDate], map: "idx_blogs_blog_date")
+  @@index([category], map: "idx_blogs_category")
+  @@index([deletedAt], map: "idx_blogs_deleted_at")
+  @@map("blogs")
+}
+
+model Project {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  category         String        @db.VarChar(100)
+  clientName       String?       @map("client_name") @db.VarChar(255)
+  location         String?       @db.VarChar(255)
+  serviceScope     String?       @map("service_scope") @db.VarChar(255)
+  projectCostCrore Decimal?      @map("project_cost_crore") @db.Decimal(10, 2)
+  shortDescription   String?       @map("short_description") @db.Text
+  contentBeforeImage String?       @map("content_before_image") @db.Text
+  contentAfterImage  String?       @map("content_after_image") @db.Text
+  contentImageUrl    String?       @map("content_image_url") @db.Text
+  bannerImageUrl   String?       @map("banner_image_url") @db.Text
+  galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
+  status           ContentStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([category], map: "idx_projects_category")
+  @@map("projects")
+}
+
+model Client {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String        @db.VarChar(255)
+  logoUrl      String        @map("logo_url") @db.Text
+  status       ContentStatus @default(draft)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([deletedAt], map: "idx_clients_deleted_at")
+  @@map("clients")
+}
+
+model LegalDocument {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      LegalDocumentType
+  title     String            @db.VarChar(255)
+  content   String            @db.Text
+  status    ContentStatus     @default(draft)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime?         @map("deleted_at") @db.Timestamptz
+
+  @@index([type, status], map: "idx_legal_documents_type_status")
+  @@index([deletedAt], map: "idx_legal_documents_deleted_at")
+  @@map("legal_documents")
+}
+
+model LeadsContact {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName  String    @map("full_name") @db.VarChar(255)
+  email     String    @db.VarChar(255)
+  phone     String?   @db.VarChar(20)
+  message   String    @db.Text
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  @@index([createdAt], map: "idx_leads_contact_created_at")
+  @@index([deletedAt], map: "idx_leads_contact_deleted_at")
+  @@map("leads_contact")
+}
+
+model Certification {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  certificateImageUrl String        @map("certificate_image_url") @db.Text
+  displayOrder        Int           @default(1) @map("display_order")
+  status              ContentStatus @default(draft)
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([deletedAt], map: "idx_certifications_deleted_at")
+  @@index([status, displayOrder, id], map: "idx_certifications_status_order")
+  @@map("certifications")
+}
+
+model Service {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serviceName      String        @map("service_name") @db.VarChar(255)
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(255)
+  shortDescription String?       @map("short_description") @db.Text
+  serviceImageUrl  String?       @map("service_image_url") @db.Text
+  content          String?       @db.Text
+  scopeItems       Json          @default("[]") @map("scope_items") @db.JsonB
+  displayOrder     Int           @default(1) @map("display_order")
+  status           ContentStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_services_status_order")
+  @@index([deletedAt], map: "idx_services_deleted_at")
+  @@map("services")
+}
+
+model ProjectCategory {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique @db.VarChar(100)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  @@index([deletedAt], map: "idx_project_categories_deleted_at")
+  @@map("project_categories")
+}
+
+model BlogCategory {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique @db.VarChar(100)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  @@index([deletedAt], map: "idx_blog_categories_deleted_at")
+  @@map("blog_categories")
 }

@@ -1,0 +1,29 @@
+import { Typography } from "@/lib/Typography";
+import { Container } from "@/shared/components/container/Container";
+import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
+import { LeaderCards } from "./LeaderCards";
+import { LEADERSHIP } from "../data";
+
+/** Figma: About us → "Meet our leadership team" (Frame 201). Cards 397×450, gap 28. */
+export function LeadershipTeam() {
+  const { eyebrow, title, members } = LEADERSHIP;
+
+  return (
+    <section aria-labelledby="leadership-title" className="bg-[#0f0303]">
+      <Container className="pt-8 lg:pt-12 2xl:pt-15 pb-16 lg:pb-32 2xl:pb-60">
+        <SectionEyebrow tone="light">{eyebrow}</SectionEyebrow>
+
+        <Typography
+          id="leadership-title"
+          variant="heading-1"
+          as="h2"
+          className="mt-10 lg:mt-16 2xl:mt-26 text-center font-55-roman uppercase text-[#ffffff]"
+        >
+          {title}
+        </Typography>
+
+        <LeaderCards members={members} />
+      </Container>
+    </section>
+  );
+}

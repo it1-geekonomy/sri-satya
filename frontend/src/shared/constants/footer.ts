@@ -1,0 +1,63 @@
+export type FooterLink = {
+  readonly label: string;
+  readonly href: string;
+};
+
+export type SocialLink = FooterLink & {
+  readonly icon: string;
+};
+
+export const COMPANY_NAME = "Sri Satya Constructions";
+
+export const FOOTER_LOGO = {
+  src: "/footer/footerlogo.png",
+  alt: COMPANY_NAME,
+  width: 425,
+  height: 108,
+} as const;
+
+export const FOOTER_DESCRIPTION =
+  "A trusted construction partner delivering industrial, infrastructure and commercial projects with quality, safety and excellence.";
+
+export const QUICK_LINKS: readonly FooterLink[] = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about-us" },
+  { label: "Projects", href: "/our-projects" },
+  { label: "Blog", href: "/blogs" },
+  { label: "Contact", href: "/contact-us" },
+];
+
+export const SERVICE_LINKS: readonly FooterLink[] = [
+  { label: "Industrial & Factory Construction", href: "/services/industrial-construction" },
+  { label: "Residential & Multi-Storey Construction", href: "/services/residential-construction" },
+  { label: "Site Development & Infrastructure", href: "/services/infrastructure-development" },
+  { label: "Building Services & Utilities", href: "/services/building-services-utilities" },
+];
+
+export const CONTACT = {
+  address: "20, 5th Main, Duo Marvel Layout, Ananthapura Gate, Yelahanka, Bengaluru – 560064, Karnataka, India.",
+  phone: { label: "+91 98435 55666", href: "tel:+919843555666" },
+  email: { label: "contact@srisatya.in", href: "mailto:contact@srisatya.in" },
+} as const;
+
+export const SOCIALS: readonly SocialLink[] = [
+  { label: "Instagram", href: "#", icon: "/footer/insta.svg" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/", icon: "/footer/link.svg" },
+  { label: "Facebook", href: "#", icon: "/footer/faceb.svg" },
+];
+
+export const LEGAL_LINKS: readonly FooterLink[] = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms of Use", href: "/terms-of-use" },
+];
+
+export const CREDIT = "Designed & Developed By Geekonomy";
+
+/* Uneven vertical lines above the bottom bar */
+export const RULER = {
+  height: 72,
+  tile: 160,
+  step: 10,
+  lineWidth: 2,
+  heights: [72, 22, 34, 22, 46, 22, 34, 22, 60, 22, 34, 22, 46, 22, 34, 22],
+} as const;

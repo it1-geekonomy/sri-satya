@@ -1,0 +1,23 @@
+import { Typography } from "@/lib/Typography";
+import { LogoMarquee } from "@/shared/components/marquee/LogoMarquee";
+import { CLIENTS } from "../data";
+
+/** Figma: About us → "Our clients" (Frame 214). Logos scroll continuously and can be dragged; pauses on hover. */
+export function OurClients() {
+  const { title, logos } = CLIENTS;
+
+  return (
+    <section aria-labelledby="clients-title" className="bg-[#ffffff] pt-14 lg:pt-24 2xl:pt-35">
+      <Typography
+        id="clients-title"
+        variant="heading-1"
+        as="h2"
+        className="px-5 text-center font-55-roman uppercase text-[#000000]"
+      >
+        {title}
+      </Typography>
+
+      <LogoMarquee logos={logos} duration={35} className="mt-8 lg:mt-16 2xl:mt-25" />
+    </section>
+  );
+}
