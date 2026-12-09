@@ -86,7 +86,7 @@ export function AdminHeader() {
           width={LOGO.width}
           height={LOGO.height}
           priority
-          className="h-8 w-auto sm:h-9"
+          className=""
         />
       </Link>
 
