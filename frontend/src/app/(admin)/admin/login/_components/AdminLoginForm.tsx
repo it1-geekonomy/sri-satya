@@ -4,7 +4,6 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
 import { LOGO } from "@/shared/constants/navbar";
 import {
@@ -22,9 +21,6 @@ type FieldErrors = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const INPUT_CLASS =
-  "mt-2 w-full border-b border-[#c9c9c5] bg-transparent pb-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none disabled:opacity-60 autofill:shadow-[inset_0_0_0px_1000px_#ffffff] autofill:[-webkit-text-fill-color:#202020]";
-
 function validateFields(email: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
 
@@ -41,6 +37,25 @@ function validateFields(email: string, password: string): FieldErrors {
   }
 
   return errors;
+}
+
+function ExternalSiteIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </svg>
+  );
 }
 
 function PasswordVisibilityIcon({ visible }: { visible: boolean }) {
@@ -142,167 +157,158 @@ export function AdminLoginForm() {
     }
   };
 
-  return (
-    <div className="flex min-h-screen min-h-dvh w-full flex-col bg-[#f4f4f2] text-[#202020]">
-      <header className="shrink-0 px-5 py-6 sm:px-8 sm:py-8">
-        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
-          >
-            <Image
-              src={LOGO.src}
-              alt={LOGO.alt}
-              width={LOGO.width}
-              height={LOGO.height}
-              priority
-              className="h-10 w-auto sm:h-12"
-            />
-          </Link>
+  const inputClass = cn(
+    "w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020]",
+    "placeholder:text-[#8e8e8e] transition-colors focus:border-[#202020] focus:outline-none",
+    "disabled:cursor-not-allowed disabled:opacity-60",
+  );
 
-          <Link
-            href="/"
-            className="shrink-0 font-55-roman text-[11px] tracking-[0.1em] text-[#626260] uppercase transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720] sm:text-xs"
-          >
-            Back to website
-          </Link>
-        </div>
+  return (
+    <div className="flex min-h-dvh w-full flex-col bg-[#f7f7f5] text-[#202020]">
+      <header className="sticky top-0 z-10 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[#e5e5e2] bg-white px-4 sm:h-14 sm:px-6">
+        <Link
+          href="/"
+          className="inline-flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
+          aria-label={`${LOGO.alt} – Home`}
+        >
+          <Image
+            src={LOGO.src}
+            alt={LOGO.alt}
+            width={LOGO.width}
+            height={LOGO.height}
+            priority
+          />
+        </Link>
+
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "inline-flex h-9 shrink-0 items-center gap-2 border border-[#d6d6d2] bg-[#fafaf9] px-3 font-55-roman text-[10px] tracking-[0.05em] text-[#202020] uppercase transition-colors sm:text-[11px]",
+            "hover:border-[#6b1720] hover:bg-white hover:text-[#6b1720]",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
+          )}
+        >
+          <ExternalSiteIcon className="size-3.5 shrink-0 text-[#6b1720]" />
+          <span>View site</span>
+        </Link>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-5 pb-8 sm:px-8">
-        <div className="w-full max-w-[460px] border border-[#e2e2de] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-10">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-3.5 shrink-0 bg-[#6b1720]" />
-            <Typography
-              as="p"
-              variant="label-2"
-              className="font-55-roman! text-xs tracking-[0.22em] text-black uppercase"
-            >
-              Admin CMS
-            </Typography>
+      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full max-w-[420px]">
+          <div className="border border-[#e5e5e2] bg-white p-6 sm:p-8">
+            <h1 className="font-55-roman text-2xl tracking-[-0.02em] text-[#202020]">
+              Sign in
+            </h1>
+
+            {submitError ? (
+              <div
+                role="alert"
+                className="mt-5 border-l-2 border-[#6b1720] bg-[#fef8f5] px-4 py-3 font-45-light text-sm text-[#6b1720]"
+              >
+                {submitError}
+              </div>
+            ) : null}
+
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="block font-55-roman text-xs tracking-[0.04em] text-[#202020] uppercase"
+                >
+                  Email
+                </label>
+                <input
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  placeholder="admin@srisatya.org"
+                  value={email}
+                  onChange={handleEmailChange}
+                  disabled={submitting}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
+                  className={cn(inputClass, "mt-2 h-11", fieldErrors.email && "border-[#6b1720]")}
+                />
+                {fieldErrors.email ? (
+                  <p id="admin-email-error" className="mt-1.5 font-45-light text-xs text-[#6b1720]">
+                    {fieldErrors.email}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="block font-55-roman text-xs tracking-[0.04em] text-[#202020] uppercase"
+                >
+                  Password
+                </label>
+                <div className="relative mt-2">
+                  <input
+                    id="admin-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    placeholder="Your password"
+                    value={password}
+                    onChange={handlePasswordChange}
+                    disabled={submitting}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={
+                      fieldErrors.password ? "admin-password-error" : undefined
+                    }
+                    className={cn(
+                      inputClass,
+                      "h-11 pr-11",
+                      fieldErrors.password && "border-[#6b1720]",
+                    )}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    disabled={submitting}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded p-1 text-[#626260] transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720] disabled:opacity-50"
+                  >
+                    <PasswordVisibilityIcon visible={showPassword} />
+                  </button>
+                </div>
+                {fieldErrors.password ? (
+                  <p
+                    id="admin-password-error"
+                    className="mt-1.5 font-45-light text-xs text-[#6b1720]"
+                  >
+                    {fieldErrors.password}
+                  </p>
+                ) : null}
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center bg-[#6b1720] px-6 font-55-roman text-xs tracking-[0.06em] text-white uppercase transition-colors hover:bg-[#531118] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {submitting ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
           </div>
 
-          <Typography
-            as="h1"
-            variant="heading-4"
-            className="mt-5 font-55-roman! leading-[1.2] tracking-[-0.02em] text-[#202020]"
-          >
-            Sign in
-          </Typography>
-
-          <Typography
-            as="p"
-            variant="body-3"
-            className="mt-2 font-45-light! leading-[1.45] text-[#626260]"
-          >
-            Enter your administrator credentials to manage website content.
-          </Typography>
-
-          {submitError && (
-            <div
-              role="alert"
-              className="mt-6 border-l-2 border-[#6b1720] bg-[#fef8f5] px-4 py-3 font-45-light text-sm text-[#6b1720]"
+          <p className="mt-6 text-center font-45-light text-xs text-[#8e8e8e]">
+            <Link
+              href="/"
+              className="text-[#626260] underline-offset-2 transition-colors hover:text-[#6b1720] hover:underline"
             >
-              {submitError}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-6">
-            <div>
-              <label
-                htmlFor="admin-email"
-                className="block font-55-roman text-sm tracking-[0.02em] text-[#202020]"
-              >
-                Email address
-              </label>
-              <input
-                id="admin-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder="admin@srisatya.org"
-                value={email}
-                onChange={handleEmailChange}
-                disabled={submitting}
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
-                className={cn(INPUT_CLASS, fieldErrors.email && "border-[#6b1720]")}
-              />
-              {fieldErrors.email && (
-                <p id="admin-email-error" className="mt-1.5 font-45-light text-xs text-[#6b1720]">
-                  {fieldErrors.email}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="block font-55-roman text-sm tracking-[0.02em] text-[#202020]"
-              >
-                Password
-              </label>
-              <div className="relative mt-2">
-                <input
-                  id="admin-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={handlePasswordChange}
-                  disabled={submitting}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? "admin-password-error" : undefined}
-                  className={cn(
-                    INPUT_CLASS,
-                    "mt-0 pr-11",
-                    fieldErrors.password && "border-[#6b1720]",
-                  )}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  disabled={submitting}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  className="absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer p-1.5 text-[#626260] transition-colors hover:text-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <PasswordVisibilityIcon visible={showPassword} />
-                </button>
-              </div>
-              {fieldErrors.password && (
-                <p
-                  id="admin-password-error"
-                  className="mt-1.5 font-45-light text-xs text-[#6b1720]"
-                >
-                  {fieldErrors.password}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-2 inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#6b1720] px-6 font-55-roman text-sm tracking-[0.06em] text-white uppercase transition-colors duration-200 hover:bg-[#531118] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720] disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {submitting ? "Signing in..." : "Sign in"}
-            </button>
-          </form>
+              Return to public website
+            </Link>
+          </p>
         </div>
       </main>
-
-      <footer className="shrink-0 border-t border-[#e2e2de] bg-[#f4f4f2] px-5 py-6 sm:px-8">
-        <p className="mx-auto max-w-[1200px] text-center font-45-light text-xs leading-relaxed text-[#8e8e8e]">
-          <span className="text-[#626260]">Sri Satya Constructions</span>
-          <span className="mx-2 text-[#c9c9c5]" aria-hidden="true">
-            |
-          </span>
-          Internal Content Management System
-        </p>
-      </footer>
     </div>
   );
 }
