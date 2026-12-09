@@ -96,10 +96,10 @@ export class ServicesController {
   @Get('public')
   @ApiOperation({
     summary:
-      'List published services for dropdown (slug and title only, public)',
+      'List published services for dropdown (slug, title, and serviceName, public)',
   })
   @ApiOkResponse({
-    description: 'Ordered list of published service slugs and titles',
+    description: 'Ordered list of published service slugs, titles, and names',
   })
   async findPublicDropdown() {
     const data = await this.servicesService.findPublicDropdown();

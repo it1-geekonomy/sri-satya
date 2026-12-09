@@ -40,6 +40,7 @@ describe('ServicesService', () => {
 
   const baseService = {
     id: '11111111-1111-4111-8111-111111111111',
+    serviceName: 'Industrial Construction',
     title: 'Industrial & Factory Construction',
     slug: 'industrial-factory-construction',
     shortDescription: 'Factory and industrial buildings',
@@ -119,6 +120,7 @@ describe('ServicesService', () => {
 
       await service.create(
         {
+          serviceName: '  Industrial Construction  ',
           title: 'Industrial & Factory Construction',
           scopeItems: [
             {
@@ -135,7 +137,8 @@ describe('ServicesService', () => {
         .arguments[0] as {
         data: Record<string, unknown>;
       };
-      assert.equal(createArg.data.slug, 'industrial-factory-construction-2');
+      assert.equal(createArg.data.serviceName, 'Industrial Construction');
+      assert.equal(createArg.data.slug, 'industrial-construction-2');
       assert.equal(createArg.data.displayOrder, 2);
       assert.equal(createArg.data.status, PrismaContentStatus.draft);
       assert.deepEqual(createArg.data.scopeItems, [
@@ -159,7 +162,8 @@ describe('ServicesService', () => {
         () =>
           service.create(
             {
-              title: 'Industrial Construction',
+              serviceName: 'Industrial Construction',
+              title: 'Industrial & Factory Construction',
               slug: 'industrial-construction',
             },
             sampleImageFile,
@@ -184,7 +188,13 @@ describe('ServicesService', () => {
 
       await assert.rejects(
         () =>
-          service.create({ title: 'Industrial Construction' }, sampleImageFile),
+          service.create(
+            {
+              serviceName: 'Industrial Construction',
+              title: 'Industrial & Factory Construction',
+            },
+            sampleImageFile,
+          ),
         ConflictException,
       );
 
@@ -210,6 +220,7 @@ describe('ServicesService', () => {
           deletedAt: null,
           status: PrismaContentStatus.published,
           OR: [
+            { serviceName: { contains: 'factory', mode: 'insensitive' } },
             { title: { contains: 'factory', mode: 'insensitive' } },
             { slug: { contains: 'factory', mode: 'insensitive' } },
             { shortDescription: { contains: 'factory', mode: 'insensitive' } },
@@ -233,15 +244,17 @@ describe('ServicesService', () => {
       });
     });
 
-    it('findPublicDropdown returns published slugs and titles ordered by displayOrder asc', async () => {
+    it('findPublicDropdown returns published slugs, titles, and serviceNames ordered by displayOrder asc', async () => {
       const dropdownItems = [
         {
           slug: 'industrial-factory-construction',
           title: 'Industrial & Factory Construction',
+          serviceName: 'Industrial Construction',
         },
         {
           slug: 'residential-construction',
           title: 'Residential & Multi-Storey Construction',
+          serviceName: 'Residential Construction',
         },
       ];
       prismaMock.service.findMany.mock.mockImplementation(
@@ -260,6 +273,7 @@ describe('ServicesService', () => {
         select: {
           slug: true,
           title: true,
+          serviceName: true,
         },
       });
     });
@@ -269,6 +283,7 @@ describe('ServicesService', () => {
     it('returns published service with ordered related services', async () => {
       const relatedItem = {
         id: '22222222-2222-4222-8222-222222222222',
+        serviceName: 'Residential Construction',
         title: 'Residential & Multi-Storey Construction',
         slug: 'residential-construction',
         shortDescription: null,
@@ -296,6 +311,7 @@ describe('ServicesService', () => {
         orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
         select: {
           id: true,
+          serviceName: true,
           title: true,
           slug: true,
           shortDescription: true,

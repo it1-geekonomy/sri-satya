@@ -94,6 +94,17 @@ const parseScopeItems = ({ value }: { value: unknown }) => {
 
 export class CreateServiceDto {
   @ApiProperty({
+    example: 'Industrial Construction',
+    description: 'Short service name (distinct from the page display title)',
+    maxLength: 255,
+  })
+  @Transform(trimValue)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  serviceName: string;
+
+  @ApiProperty({
     example: 'Industrial & Factory Construction',
     maxLength: 255,
   })
@@ -106,7 +117,7 @@ export class CreateServiceDto {
   @ApiPropertyOptional({
     example: 'industrial-construction',
     description:
-      'URL-friendly unique slug (auto-generated from title if omitted, max 255 chars)',
+      'URL-friendly unique slug (auto-generated from serviceName if omitted, max 255 chars)',
     maxLength: 255,
   })
   @Transform(emptyToUndefined)
