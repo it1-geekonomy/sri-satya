@@ -10,6 +10,39 @@ import {
 import type { AdminUser } from "../_lib/auth";
 
 const FADE = "transition-opacity duration-200 ease-out motion-reduce:transition-none";
+const PANEL_TOGGLE_EASE = "ease-[cubic-bezier(0.32,0.72,0,1)]";
+
+export type AdminSidebarToggleProps = {
+  open: boolean;
+  label: string;
+  onToggle: () => void;
+};
+
+function PanelToggleIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="1.5" />
+      <path d="M9 3v18" />
+      <path
+        d="m16.5 15-3-3 3-3"
+        className={cn(
+          "origin-center transition-transform duration-300 [transform-box:fill-box] motion-reduce:transition-none",
+          PANEL_TOGGLE_EASE,
+          !open && "rotate-180",
+        )}
+      />
+    </svg>
+  );
+}
 
 function NavIcon({ icon, className }: { icon: AdminNavIcon; className?: string }) {
   const shared = {
@@ -57,6 +90,12 @@ function NavIcon({ icon, className }: { icon: AdminNavIcon; className?: string }
           <path d="M5 21V7l8-4v18" />
           <path d="M19 21V11l-6-4" />
           <path d="M9 9v.01M9 13v.01M9 17v.01" />
+        </svg>
+      );
+    case "services":
+      return (
+        <svg {...shared}>
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
         </svg>
       );
     case "blogs":
@@ -156,6 +195,8 @@ export type AdminSidebarContentProps = {
   showLogo?: boolean;
   /** Mobile curtain: one scroll on the panel, not nested scroll regions. */
   variant?: "sidebar" | "mobile-sheet";
+  /** Desktop rail: collapse control above the account block. */
+  sidebarToggle?: AdminSidebarToggleProps;
 };
 
 export function AdminSidebarContent({
@@ -166,6 +207,7 @@ export function AdminSidebarContent({
   collapsed = false,
   showLogo = false,
   variant = "sidebar",
+  sidebarToggle,
 }: AdminSidebarContentProps) {
   const hidden = collapsed ? "pointer-events-none opacity-0" : "opacity-100";
   const isSheet = variant === "mobile-sheet";
@@ -216,11 +258,9 @@ export function AdminSidebarContent({
     <div
       className={cn(
         "flex flex-col",
-        isCollapsedRail ? "py-4" : "py-5",
+        isCollapsedRail ? "py-3" : "py-5",
         sidebarInset,
-        isSheet
-          ? "gap-0 px-3"
-          : "h-full min-h-0 justify-between overflow-hidden",
+        isSheet ? "gap-0 px-3" : "h-full min-h-0",
       )}
     >
       <div
@@ -307,11 +347,34 @@ export function AdminSidebarContent({
         </nav>
       </div>
 
+      {sidebarToggle && !isSheet ? (
+        <div className="relative mt-auto h-4 w-full shrink-0">
+          <button
+            type="button"
+            onClick={sidebarToggle.onToggle}
+            aria-label={sidebarToggle.label}
+            aria-expanded={sidebarToggle.open}
+            aria-controls="admin-sidebar"
+            title={`${sidebarToggle.label} (Ctrl+B)`}
+            className={cn(
+              "absolute top-1/2 right-0 z-40 flex size-7 -translate-y-1/2 translate-x-1/2 cursor-pointer items-center justify-center",
+              "border border-[#d9d9d5] bg-white text-[#626260] shadow-[0_1px_3px_rgba(32,32,32,0.08)]",
+              "transition-colors hover:border-[#6b1720] hover:text-[#6b1720]",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
+              "after:absolute after:-inset-2 after:content-['']",
+            )}
+          >
+            <PanelToggleIcon open={sidebarToggle.open} />
+          </button>
+        </div>
+      ) : null}
+
       <div
         className={cn(
           navColumn,
-          "shrink-0 border-t border-[#e5e5e2] pt-4",
-          isSheet ? "mt-6" : isCollapsedRail ? "mt-4" : "mt-5",
+          "shrink-0 border-t border-[#e5e5e2]",
+          sidebarToggle && !isSheet ? "pt-5" : "pt-4",
+          isSheet ? "mt-6" : undefined,
         )}
       >
         <div

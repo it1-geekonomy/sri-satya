@@ -3,6 +3,7 @@ export type AdminNavIcon =
   | "banners"
   | "stats"
   | "projects"
+  | "services"
   | "blogs"
   | "clients"
   | "certifications"
@@ -38,6 +39,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
     title: "Content",
     items: [
       { label: "Projects", href: "/admin/projects", icon: "projects" },
+      { label: "Services", href: "/admin/services", icon: "services" },
       { label: "Blogs", href: "/admin/blogs", icon: "blogs" },
       { label: "Clients", href: "/admin/clients", icon: "clients" },
       { label: "Certifications", href: "/admin/certifications", icon: "certifications" },
@@ -63,6 +65,7 @@ const ADMIN_PATH_TITLES: { prefix: string; title: string }[] = [
   { prefix: "/admin/home-banners", title: "Home Banners" },
   { prefix: "/admin/home-stats", title: "Home Stats" },
   { prefix: "/admin/projects", title: "Projects" },
+  { prefix: "/admin/services", title: "Services" },
   { prefix: "/admin/blogs", title: "Blogs" },
   { prefix: "/admin/clients", title: "Clients" },
   { prefix: "/admin/certifications", title: "Certifications" },

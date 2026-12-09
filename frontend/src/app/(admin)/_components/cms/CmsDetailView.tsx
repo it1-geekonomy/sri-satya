@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getStoredToken } from "../../_lib/auth";
@@ -19,6 +19,7 @@ const IMAGE_KEYS = [
   "logoUrl",
   "teamImageUrl",
   "photoUrl",
+  "serviceImageUrl",
 ];
 
 const HIDDEN_DETAIL_KEYS = new Set([
@@ -48,6 +49,30 @@ const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   createdAt: "Created On",
   updatedAt: "Last Updated",
 };
+
+type ScopeItem = { title?: string; description?: string };
+
+function renderScopeItems(value: unknown): ReactNode {
+  if (!Array.isArray(value) || value.length === 0) return "—";
+  return (
+    <ul className="list-disc space-y-2 pl-5">
+      {value.map((item, index) => {
+        if (!item || typeof item !== "object") return null;
+        const row = item as ScopeItem;
+        const title = row.title?.trim() || `Item ${index + 1}`;
+        const description = row.description?.trim();
+        return (
+          <li key={`${title}-${index}`}>
+            <span className="font-55-roman text-[#202020]">{title}</span>
+            {description ? (
+              <span className="mt-0.5 block text-[#626260]">{description}</span>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function formatFieldLabel(key: string): string {
   if (FIELD_LABEL_OVERRIDES[key]) return FIELD_LABEL_OVERRIDES[key];
@@ -255,6 +280,8 @@ export function CmsDetailView({
                   <CmsStatusBadge status={value} />
                 ) : isDate ? (
                   formatCmsDate(value)
+                ) : key === "scopeItems" ? (
+                  renderScopeItems(value)
                 ) : RICH_TEXT_KEYS.has(key) && typeof value === "string" && value ? (
                   <div
                     className="whitespace-normal [&_a]:text-[#6b1720] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#6b1720] [&_blockquote]:pl-3 [&_blockquote]:italic [&_h2]:mt-2 [&_h2]:mb-1 [&_h2]:font-55-roman [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:mb-1 [&_h3]:font-55-roman [&_h3]:text-base [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5"

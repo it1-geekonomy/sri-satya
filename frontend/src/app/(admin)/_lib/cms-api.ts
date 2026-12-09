@@ -207,9 +207,13 @@ function buildFormData(values: Record<string, unknown>): FormData {
       for (const file of files) {
         formData.append(key, file);
       }
-      if (strings.length > 0 || files.length === 0) {
+      if (strings.length > 0 && files.length === 0) {
         formData.append(key, JSON.stringify(strings));
+      } else if (files.length === 0) {
+        formData.append(key, JSON.stringify(value));
       }
+    } else if (typeof value === "object") {
+      formData.append(key, JSON.stringify(value));
     } else {
       formData.append(key, String(value));
     }

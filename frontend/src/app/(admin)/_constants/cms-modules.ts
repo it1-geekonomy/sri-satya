@@ -2,6 +2,7 @@ export type CmsModuleKey =
   | "home-banners"
   | "home-stats"
   | "projects"
+  | "services"
   | "blogs"
   | "clients"
   | "certifications"
@@ -14,6 +15,7 @@ export type CmsFieldType =
   | "text"
   | "textarea"
   | "richtext"
+  | "scopeList"
   | "number"
   | "email"
   | "password"
@@ -68,6 +70,8 @@ export type CmsModuleConfig = {
   readonly maxItems?: number;
   /** Optional endpoint to manage categories inline on the module's list page. */
   readonly categoryEndpoint?: string;
+  /** When set, slug is auto-generated from this field (default: title or name). */
+  readonly slugAutoFromField?: string;
   readonly columns: readonly CmsColumnConfig[];
   readonly fields: readonly CmsFieldConfig[];
 };
@@ -206,13 +210,13 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       },
       {
         name: "category",
-        label: "Category",
+        label: "Project Category",
         type: "select",
         requiredOnCreate: true,
         requiredOnEdit: true,
         optionsEndpoint: "/project-categories",
         placeholder: "Select a project category",
-        helperText: "Select a category or click + Add Category.",
+        helperText: "Project categories only — not used for blogs.",
       },
       {
         name: "clientName",
@@ -286,6 +290,93 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       },
     ],
   },
+  services: {
+    key: "services",
+    title: "Services",
+    singularTitle: "Service",
+    endpoint: "/services",
+    basePath: "/admin/services",
+    isMultipart: true,
+    supportsTrash: true,
+    supportsStatusFilter: true,
+    supportsSearch: true,
+    slugAutoFromField: "serviceName",
+    columns: [
+      { key: "serviceImageUrl", label: "Image", kind: "image" },
+      { key: "serviceName", label: "Service Name", kind: "text" },
+      { key: "title", label: "Page Title", kind: "text" },
+      { key: "slug", label: "Slug", kind: "text" },
+      { key: "displayOrder", label: "Order", kind: "text" },
+      { key: "status", label: "Status", kind: "status" },
+    ],
+    fields: [
+      {
+        name: "serviceName",
+        label: "Service Name",
+        type: "text",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        placeholder: "Industrial Construction",
+        helperText: "Short name for menus and listings (distinct from the page title).",
+      },
+      {
+        name: "title",
+        label: "Page Title",
+        type: "text",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        placeholder: "Industrial & Factory Construction",
+        helperText: "Headline shown on the public service page.",
+      },
+      {
+        name: "slug",
+        label: "Slug",
+        type: "text",
+        placeholder: "industrial-construction",
+        helperText: "Auto-generated from service name if omitted.",
+      },
+      {
+        name: "shortDescription",
+        label: "Short Description",
+        type: "textarea",
+        placeholder: "Summary for cards and listings...",
+      },
+      {
+        name: "file",
+        label: "Service Image",
+        type: "file",
+        previewKey: "serviceImageUrl",
+        helperText: "WebP, AVIF, JPEG, or PNG (max 5MB).",
+      },
+      {
+        name: "content",
+        label: "Content",
+        type: "richtext",
+        placeholder: "Main service page body...",
+      },
+      {
+        name: "scopeItems",
+        label: "Scope Items",
+        type: "scopeList",
+        helperText:
+          "Optional checklist shown on the service page. Add one or more points with a title and description.",
+      },
+      {
+        name: "displayOrder",
+        label: "Display Order",
+        type: "number",
+        defaultValue: "1",
+        min: 1,
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        defaultValue: "draft",
+        options: STATUS_OPTIONS,
+      },
+    ],
+  },
   blogs: {
     key: "blogs",
     title: "Blogs",
@@ -322,13 +413,13 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
       },
       {
         name: "category",
-        label: "Category",
+        label: "Blog Category",
         type: "select",
         requiredOnCreate: true,
         requiredOnEdit: true,
         optionsEndpoint: "/blog-categories",
         placeholder: "Select a blog category",
-        helperText: "Select a category or click + Add Category.",
+        helperText: "Blog categories only — not used for projects.",
       },
       {
         name: "blogDate",
