@@ -6,18 +6,52 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsCreate, cmsList, cmsUpdate, type CmsRecord } from "../../_lib/cms-api";
-import type { CmsFieldConfig, CmsFieldOption, CmsModuleConfig } from "../../_constants/cms-modules";
+import type {
+  CmsFieldConfig,
+  CmsFieldOption,
+  CmsModuleConfig,
+} from "../../_constants/cms-modules";
 import { RichTextEditor } from "./RichTextEditor";
 import { formatDateInputValue } from "./CmsStatusBadge";
 import { useCmsDialog } from "./CmsDialogProvider";
 import { CmsSelect } from "./CmsSelect";
 import { CmsPageHeader } from "./CmsPageHeader";
+import {
+  CmsScopeItemsField,
+  parseScopeItemsFromRecord,
+  scopeRowsToPayload,
+  validateScopeRows,
+  type ScopeListRow,
+} from "./CmsScopeItemsField";
 
 type CmsFormProps = {
   config: CmsModuleConfig;
   mode: "create" | "edit";
   initialRecord?: CmsRecord;
 };
+
+function categoryQuickAddLabel(endpoint: string): string {
+  if (endpoint === "/project-categories") return "+ Add Project Category";
+  if (endpoint === "/blog-categories") return "+ Add Blog Category";
+  return "+ Add Category";
+}
+
+function resolveSelectOptions(
+  field: CmsFieldConfig,
+  dynamicOptions: Record<string, CmsFieldOption[]>,
+  currentValue: string,
+): readonly CmsFieldOption[] {
+  const base = field.optionsEndpoint
+    ? (dynamicOptions[field.optionsEndpoint] ?? [])
+    : (field.options ?? []);
+  const trimmed = currentValue.trim();
+  if (trimmed && !base.some((opt) => opt.value === trimmed)) {
+    return [...base, { label: trimmed, value: trimmed }].sort((a, b) =>
+      a.label.localeCompare(b.label),
+    );
+  }
+  return base;
+}
 
 function toSlug(value: string): string {
   return value
@@ -27,13 +61,38 @@ function toSlug(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function isSlugSourceField(config: CmsModuleConfig, fieldName: string): boolean {
+  if (config.slugAutoFromField) return fieldName === config.slugAutoFromField;
+  return fieldName === "title" || fieldName === "name";
+}
+
+function applyAutoSlug(
+  next: Record<string, string>,
+  fieldName: string,
+  value: string,
+  config: CmsModuleConfig,
+  hasSlugField: boolean,
+  slugManuallyEdited: boolean,
+): void {
+  if (!hasSlugField || slugManuallyEdited || !isSlugSourceField(config, fieldName)) {
+    return;
+  }
+  next.slug = toSlug(value);
+}
+
 function buildInitialTextValues(
   fields: readonly CmsFieldConfig[],
   initialRecord?: CmsRecord,
 ): Record<string, string> {
   const result: Record<string, string> = {};
   for (const field of fields) {
-    if (field.type === "file" || field.type === "multifile") continue;
+    if (
+      field.type === "file" ||
+      field.type === "multifile" ||
+      field.type === "scopeList"
+    ) {
+      continue;
+    }
     if (field.type === "password") {
       result[field.name] = "";
       continue;
@@ -368,6 +427,14 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
   const [textValues, setTextValues] = useState<Record<string, string>>(() =>
     buildInitialTextValues(config.fields, initialRecord),
   );
+  const [scopeLists, setScopeLists] = useState<Record<string, ScopeListRow[]>>(() => {
+    const initial: Record<string, ScopeListRow[]> = {};
+    for (const field of config.fields) {
+      if (field.type !== "scopeList") continue;
+      initial[field.name] = parseScopeItemsFromRecord(initialRecord?.[field.name]);
+    }
+    return initial;
+  });
   const [singleFiles, setSingleFiles] = useState<Record<string, File | null>>({});
   const [removedExisting, setRemovedExisting] = useState<Record<string, boolean>>({});
   const [multiFiles, setMultiFiles] = useState<Record<string, File[]>>({});
@@ -376,6 +443,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, CmsFieldOption[]>>({});
+  const [optionsLoading, setOptionsLoading] = useState(false);
   const [quickAddField, setQuickAddField] = useState<string | null>(null);
   const [quickAddName, setQuickAddName] = useState("");
   const [quickAddBusy, setQuickAddBusy] = useState(false);
@@ -383,16 +451,22 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
 
   useEffect(() => {
     const endpointFields = config.fields.filter((f) => Boolean(f.optionsEndpoint));
-    if (endpointFields.length === 0) return;
+    if (endpointFields.length === 0) {
+      setDynamicOptions({});
+      return;
+    }
 
     const token = getStoredToken();
     if (!token) return;
 
     let cancelled = false;
+    setDynamicOptions({});
+    setOptionsLoading(true);
     void Promise.all(
       endpointFields.map(async (field) => {
+        const endpoint = field.optionsEndpoint!;
         try {
-          const result = await cmsList(field.optionsEndpoint!, token, {
+          const result = await cmsList(endpoint, token, {
             limit: 100,
           });
           const options = result.items
@@ -401,20 +475,24 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
               return name ? { label: name, value: name } : null;
             })
             .filter((opt): opt is CmsFieldOption => opt !== null);
-          return [field.name, options] as const;
+          return [endpoint, options] as const;
         } catch {
-          return [field.name, [] as CmsFieldOption[]] as const;
+          return [endpoint, [] as CmsFieldOption[]] as const;
         }
       }),
-    ).then((entries) => {
-      if (cancelled) return;
-      setDynamicOptions(Object.fromEntries(entries));
-    });
+    )
+      .then((entries) => {
+        if (cancelled) return;
+        setDynamicOptions(Object.fromEntries(entries));
+      })
+      .finally(() => {
+        if (!cancelled) setOptionsLoading(false);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [config.fields]);
+  }, [config.key, config.fields]);
 
   const handleQuickAddCategory = async (field: CmsFieldConfig) => {
     const trimmed = quickAddName.trim();
@@ -427,14 +505,15 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
     try {
       const created = await cmsCreate(field.optionsEndpoint, { name: trimmed }, token, false);
       const createdName = typeof created.name === "string" ? created.name.trim() : trimmed;
+      const endpoint = field.optionsEndpoint;
       setDynamicOptions((prev) => {
-        const existing = prev[field.name] ?? [];
+        const existing = prev[endpoint] ?? [];
         if (existing.some((opt) => opt.value.toLowerCase() === createdName.toLowerCase())) {
           return prev;
         }
         return {
           ...prev,
-          [field.name]: [...existing, { label: createdName, value: createdName }].sort((a, b) =>
+          [endpoint]: [...existing, { label: createdName, value: createdName }].sort((a, b) =>
             a.label.localeCompare(b.label),
           ),
         };
@@ -464,6 +543,15 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
       }
 
       if (field.type === "multifile") continue;
+
+      if (field.type === "scopeList") {
+        const rows = scopeLists[field.name] ?? [];
+        const scopeError = validateScopeRows(rows, field.label);
+        if (scopeError) {
+          errors[field.name] = scopeError;
+        }
+        continue;
+      }
 
       const value = textValues[field.name] ?? "";
       const effectiveText =
@@ -529,8 +617,16 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
           continue;
         }
 
+        if (field.type === "scopeList") {
+          const rows = scopeLists[field.name] ?? [];
+          const items = scopeRowsToPayload(rows);
+          payload[field.name] = items;
+          continue;
+        }
+
         const raw = textValues[field.name] ?? "";
         if (field.type === "password" && !raw) continue;
+
         if (!raw.trim()) continue;
 
         payload[field.name] =
@@ -646,6 +742,26 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
             );
           }
 
+          if (field.type === "scopeList") {
+            return (
+              <CmsScopeItemsField
+                key={field.name}
+                id={`field-${field.name}`}
+                label={field.label}
+                helperText={field.helperText}
+                errorMsg={errorMsg}
+                disabled={submitting}
+                rows={scopeLists[field.name] ?? []}
+                onChange={(rows) => {
+                  setScopeLists((prev) => ({ ...prev, [field.name]: rows }));
+                  if (errorMsg) {
+                    setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
+                  }
+                }}
+              />
+            );
+          }
+
           if (field.type === "multifile") {
             const removedSet = new Set(removedGalleryUrls[field.name] ?? []);
             const existingGallery = Array.isArray(existingPreview)
@@ -717,9 +833,14 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                     const nextVal = e.target.value;
                     setTextValues((prev) => {
                       const next = { ...prev, [field.name]: nextVal };
-                      if ((field.name === "title" || field.name === "name") && hasSlugField && !slugManuallyEdited) {
-                        next.slug = toSlug(nextVal);
-                      }
+                      applyAutoSlug(
+                        next,
+                        field.name,
+                        nextVal,
+                        config,
+                        hasSlugField,
+                        slugManuallyEdited,
+                      );
                       return next;
                     });
                     if (field.name === "slug") {
@@ -735,28 +856,99 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   )}
                 />
               ) : field.type === "select" ? (
-                <CmsSelect
-                  id={`field-${field.name}`}
-                  disabled={submitting}
-                  value={textValues[field.name] ?? ""}
-                  options={field.options ?? []}
-                  className="mt-2"
-                  onChange={(nextVal) => {
-                    setTextValues((prev) => {
-                      const next = { ...prev, [field.name]: nextVal };
-                      if (field.name === "title" && hasSlugField && !slugManuallyEdited) {
-                        next.slug = toSlug(nextVal);
+                <>
+                  <CmsSelect
+                    id={`field-${field.name}`}
+                    disabled={
+                      submitting || Boolean(field.optionsEndpoint && optionsLoading)
+                    }
+                    value={textValues[field.name] ?? ""}
+                    options={resolveSelectOptions(
+                      field,
+                      dynamicOptions,
+                      textValues[field.name] ?? "",
+                    )}
+                    placeholder={field.placeholder ?? "Select…"}
+                    className="mt-2"
+                    onChange={(nextVal) => {
+                      setTextValues((prev) => {
+                        const next = { ...prev, [field.name]: nextVal };
+                        applyAutoSlug(
+                          next,
+                          field.name,
+                          nextVal,
+                          config,
+                          hasSlugField,
+                          slugManuallyEdited,
+                        );
+                        return next;
+                      });
+                      if (field.name === "slug") {
+                        setSlugManuallyEdited(nextVal.trim().length > 0);
                       }
-                      return next;
-                    });
-                    if (field.name === "slug") {
-                      setSlugManuallyEdited(nextVal.trim().length > 0);
-                    }
-                    if (errorMsg) {
-                      setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
-                    }
-                  }}
-                />
+                      if (errorMsg) {
+                        setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
+                      }
+                    }}
+                  />
+                  {field.optionsEndpoint ? (
+                    <div className="mt-2 space-y-2">
+                      {quickAddField === field.name ? (
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <input
+                            type="text"
+                            value={quickAddName}
+                            disabled={quickAddBusy}
+                            placeholder="New category name"
+                            onChange={(e) => {
+                              setQuickAddName(e.target.value);
+                              if (quickAddError) setQuickAddError(null);
+                            }}
+                            className="h-10 min-w-0 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              disabled={quickAddBusy || !quickAddName.trim()}
+                              onClick={() => void handleQuickAddCategory(field)}
+                              className="inline-flex h-10 cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase hover:bg-[#531118] disabled:opacity-50"
+                            >
+                              {quickAddBusy ? "Adding…" : "Add"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={quickAddBusy}
+                              onClick={() => {
+                                setQuickAddField(null);
+                                setQuickAddName("");
+                                setQuickAddError(null);
+                              }}
+                              className="inline-flex h-10 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase hover:border-[#202020]"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={submitting || optionsLoading}
+                          onClick={() => {
+                            setQuickAddField(field.name);
+                            setQuickAddName("");
+                            setQuickAddError(null);
+                          }}
+                          className="cursor-pointer font-55-roman text-xs text-[#6b1720] hover:underline disabled:opacity-50"
+                        >
+                          {categoryQuickAddLabel(field.optionsEndpoint!)}
+                        </button>
+                      )}
+                      {quickAddError && quickAddField === field.name ? (
+                        <p className="font-45-light text-xs text-[#6b1720]">{quickAddError}</p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
               ) : (
                 <input
                   id={`field-${field.name}`}
@@ -770,9 +962,14 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                     const nextVal = e.target.value;
                     setTextValues((prev) => {
                       const next = { ...prev, [field.name]: nextVal };
-                      if ((field.name === "title" || field.name === "name") && hasSlugField && !slugManuallyEdited) {
-                        next.slug = toSlug(nextVal);
-                      }
+                      applyAutoSlug(
+                        next,
+                        field.name,
+                        nextVal,
+                        config,
+                        hasSlugField,
+                        slugManuallyEdited,
+                      );
                       return next;
                     });
                     if (field.name === "slug") {
