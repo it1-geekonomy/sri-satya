@@ -26,32 +26,6 @@ const MOTION_EASE = "ease-[cubic-bezier(0.32,0.72,0,1)]";
 const CURTAIN_EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const CURTAIN_MS = "duration-[520ms]";
 
-function PanelToggleIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="size-4"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="1.5" />
-      <path d="M9 3v18" />
-      <path
-        d="m16.5 15-3-3 3-3"
-        className={cn(
-          "origin-center transition-transform duration-300 [transform-box:fill-box] motion-reduce:transition-none",
-          MOTION_EASE,
-          !open && "rotate-180",
-        )}
-      />
-    </svg>
-  );
-}
-
 type AdminSidebarProps = {
   user: AdminUser;
   onSignOut: () => void;
@@ -175,7 +149,7 @@ export function AdminSidebar({ user, onSignOut, children }: AdminSidebarProps) {
           {useDesktopRail ? (
             <div
               className={cn(
-                "fixed bottom-0 left-0 z-30 transition-[width]",
+                "fixed bottom-0 left-0 z-30 overflow-visible transition-[width]",
                 ADMIN_BELOW_HEADER_TOP,
                 motion,
                 desktopExpanded
@@ -186,33 +160,20 @@ export function AdminSidebar({ user, onSignOut, children }: AdminSidebarProps) {
               <aside
                 id="admin-sidebar"
                 aria-label="Admin sidebar"
-                className="flex h-full w-full flex-col border-r border-[#e5e5e2] bg-white"
+                className="flex h-full w-full flex-col overflow-visible border-r border-[#e5e5e2] bg-white"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
+                <div className="flex min-h-0 flex-1 flex-col overflow-visible pb-[env(safe-area-inset-bottom)]">
                   <AdminSidebarContent
                     {...sidebarContentProps}
                     collapsed={!desktopOpen}
+                    sidebarToggle={{
+                      open: desktopOpen,
+                      label,
+                      onToggle: toggleDesktop,
+                    }}
                   />
                 </div>
               </aside>
-
-              <button
-                type="button"
-                onClick={toggleDesktop}
-                aria-label={label}
-                aria-expanded={desktopOpen}
-                aria-controls="admin-sidebar"
-                title={`${label} (Ctrl+B)`}
-                className={cn(
-                  "absolute top-10 left-full z-20 flex size-7 -translate-x-1/2 cursor-pointer items-center justify-center",
-                  "border border-[#d9d9d5] bg-white text-[#626260] shadow-[0_1px_3px_rgba(32,32,32,0.08)]",
-                  "transition-colors hover:border-[#6b1720] hover:text-[#6b1720]",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
-                  "after:absolute after:-inset-2 after:content-['']",
-                )}
-              >
-                <PanelToggleIcon open={desktopOpen} />
-              </button>
             </div>
           ) : null}
 

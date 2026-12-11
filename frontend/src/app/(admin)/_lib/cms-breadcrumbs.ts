@@ -107,6 +107,13 @@ export function buildRecordBreadcrumbLabel(
       return title ?? category;
     }
 
+    case "services": {
+      const serviceName = stringField(record, "serviceName");
+      const title = stringField(record, "title");
+      if (serviceName && title) return `${serviceName} · ${title}`;
+      return serviceName ?? title;
+    }
+
     case "legal-documents": {
       const title = stringField(record, "title");
       const type = stringField(record, "type");
@@ -191,8 +198,8 @@ export function getCmsBreadcrumbs(
   config: CmsModuleConfig,
   segment: CmsBreadcrumbSegment,
   recordId?: string,
-  recordLabel?: string,
-  record?: CmsRecord,
+  _recordLabel?: string,
+  _record?: CmsRecord,
 ): CmsBreadcrumbItem[] {
   const moduleHref = config.basePath;
   const crumbs: CmsBreadcrumbItem[] = [
@@ -204,7 +211,7 @@ export function getCmsBreadcrumbs(
   ];
 
   if (segment === "create") {
-    crumbs.push({ label: `New ${config.singularTitle}` });
+    crumbs.push({ label: "Create" });
     return crumbs;
   }
 
@@ -213,19 +220,14 @@ export function getCmsBreadcrumbs(
   }
 
   const detailHref = `${moduleHref}/${recordId}`;
-  const detailLabel = resolveRecordBreadcrumbLabel(config, {
-    recordLabel,
-    record,
-    recordId,
-  });
 
   if (segment === "detail") {
-    crumbs.push({ label: detailLabel });
+    crumbs.push({ label: "View" });
     return crumbs;
   }
 
   if (segment === "edit") {
-    crumbs.push({ label: detailLabel, href: detailHref });
+    crumbs.push({ label: "View", href: detailHref });
     crumbs.push({ label: "Edit" });
     return crumbs;
   }

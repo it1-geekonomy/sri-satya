@@ -33,6 +33,7 @@ describe('ServicesController', () => {
 
   const sampleService = {
     id: '11111111-1111-4111-8111-111111111111',
+    serviceName: 'Industrial Construction',
     title: 'Industrial & Factory Construction',
     slug: 'industrial-construction',
     shortDescription: 'Factory and industrial buildings',
@@ -137,6 +138,7 @@ describe('ServicesController', () => {
     serviceMock.remove.mock.mockImplementation(async () => undefined);
 
     const createDto: CreateServiceDto = {
+      serviceName: 'Industrial Construction',
       title: 'Industrial & Factory Construction',
     };
     assert.deepEqual(await controller.create(createDto, undefined), {
@@ -183,6 +185,7 @@ describe('Services DTO Validation', () => {
   it('parses multipart JSON scopeItems and trims CreateServiceDto fields', async () => {
     const dto = await pipe.transform(
       {
+        serviceName: '  Industrial Construction  ',
         title: '  Industrial & Factory Construction  ',
         displayOrder: '1',
         scopeItems: JSON.stringify([
@@ -195,6 +198,7 @@ describe('Services DTO Validation', () => {
       { type: 'body', metatype: CreateServiceDto },
     );
 
+    assert.equal(dto.serviceName, 'Industrial Construction');
     assert.equal(dto.title, 'Industrial & Factory Construction');
     assert.equal(dto.displayOrder, 1);
     assert.equal(dto.scopeItems?.length, 1);
@@ -203,6 +207,7 @@ describe('Services DTO Validation', () => {
 
     const singleObj = await pipe.transform(
       {
+        serviceName: 'Industrial Construction',
         title: 'Service',
         scopeItems: JSON.stringify({
           title: 'Foundations',
@@ -216,6 +221,7 @@ describe('Services DTO Validation', () => {
 
     const swaggerCommaJoined = await pipe.transform(
       {
+        serviceName: 'Industrial Construction',
         title: 'Service',
         scopeItems:
           '{"title":"Item 1","description":"Desc 1"},{"title":"Item 2","description":"Desc 2"}',
@@ -227,6 +233,7 @@ describe('Services DTO Validation', () => {
 
     const repeatedFields = await pipe.transform(
       {
+        serviceName: 'Industrial Construction',
         title: 'Service',
         scopeItems: [
           '{"title":"First","description":"One"}',
@@ -239,11 +246,11 @@ describe('Services DTO Validation', () => {
     assert.equal(repeatedFields.scopeItems?.[0].description, 'One');
   });
 
-  it('rejects invalid JSON or invalid scopeItems entries and unknown fields', async () => {
+  it('rejects missing serviceName, invalid JSON or invalid scopeItems entries, and unknown fields', async () => {
     await assert.rejects(
       () =>
         pipe.transform(
-          { title: 'Valid', scopeItems: 'not-json' },
+          { title: 'Valid Title Only' },
           { type: 'body', metatype: CreateServiceDto },
         ),
       BadRequestException,
@@ -253,6 +260,20 @@ describe('Services DTO Validation', () => {
       () =>
         pipe.transform(
           {
+            serviceName: 'Valid Service',
+            title: 'Valid',
+            scopeItems: 'not-json',
+          },
+          { type: 'body', metatype: CreateServiceDto },
+        ),
+      BadRequestException,
+    );
+
+    await assert.rejects(
+      () =>
+        pipe.transform(
+          {
+            serviceName: 'Valid Service',
             title: 'Valid',
             scopeItems: [{ title: 'Only title' }],
           },
@@ -264,7 +285,11 @@ describe('Services DTO Validation', () => {
     await assert.rejects(
       () =>
         pipe.transform(
-          { title: 'Valid', serviceImageUrl: 'https://example.com/img.png' },
+          {
+            serviceName: 'Valid Service',
+            title: 'Valid',
+            serviceImageUrl: 'https://example.com/img.png',
+          },
           { type: 'body', metatype: CreateServiceDto },
         ),
       BadRequestException,

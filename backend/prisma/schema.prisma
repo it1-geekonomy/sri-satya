@@ -190,6 +190,7 @@ model Certification {
 
 model Service {
   id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serviceName      String        @map("service_name") @db.VarChar(255)
   title            String        @db.VarChar(255)
   slug             String        @unique @db.VarChar(255)
   shortDescription String?       @map("short_description") @db.Text

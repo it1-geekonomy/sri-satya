@@ -62,10 +62,11 @@ export class ServicesService {
 
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const slug = await this.resolveSlug(tx, dto.title, dto.slug);
+        const slug = await this.resolveSlug(tx, dto.serviceName, dto.slug);
 
         return tx.service.create({
           data: {
+            serviceName: dto.serviceName.trim(),
             title: dto.title.trim(),
             slug,
             shortDescription: nullableTrim(dto.shortDescription) ?? null,
@@ -117,6 +118,7 @@ export class ServicesService {
       select: {
         slug: true,
         title: true,
+        serviceName: true,
       },
     });
   }
@@ -142,6 +144,7 @@ export class ServicesService {
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
       select: {
         id: true,
+        serviceName: true,
         title: true,
         slug: true,
         shortDescription: true,
@@ -189,7 +192,7 @@ export class ServicesService {
           dto.slug !== undefined
             ? await this.resolveSlug(
                 tx,
-                dto.title ?? existing.title,
+                dto.serviceName ?? existing.serviceName,
                 dto.slug,
                 id,
               )
@@ -198,6 +201,7 @@ export class ServicesService {
         return tx.service.update({
           where: { id },
           data: {
+            serviceName: dto.serviceName?.trim(),
             title: dto.title?.trim(),
             slug,
             shortDescription: nullableTrim(dto.shortDescription),
@@ -250,6 +254,7 @@ export class ServicesService {
     const search = query.search?.trim();
     if (search) {
       where.OR = [
+        { serviceName: { contains: search, mode: 'insensitive' } },
         { title: { contains: search, mode: 'insensitive' } },
         { slug: { contains: search, mode: 'insensitive' } },
         { shortDescription: { contains: search, mode: 'insensitive' } },
