@@ -21,7 +21,7 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
     const carousel = carouselRef.current;
     if (!carousel?.clientWidth) return;
 
-    // CSS lays out one card per width on mobile and one pair per width on desktop.
+    // Each page holds one card on mobile and a pair from the md breakpoint.
     const step = getPageStep(carousel);
     const count = Math.max(1, Math.round((carousel.scrollWidth - carousel.clientWidth) / step) + 1);
     const current = Math.max(0, Math.min(count - 1, Math.round(carousel.scrollLeft / step)));
@@ -60,7 +60,7 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
   if (children.length === 0) return null;
 
   return (
-    <div className="mt-8 flex min-w-0 flex-col text-[#171717] lg:mt-12">
+    <div className="pt-3 flex min-w-0 flex-col text-[#171717] md:pt-5 lg:pt-10">
       <div
         ref={carouselRef}
         id={carouselId}
@@ -72,9 +72,9 @@ export default function RelatedProjectsCarousel({ children }: { children: ReactN
         className="flex w-full snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
       >
         {groups.map((cards, index) => (
-          <ul key={index} className="contents lg:grid lg:w-full lg:min-w-0 lg:shrink-0 lg:snap-start lg:snap-always lg:grid-cols-2 lg:gap-7">
+          <ul key={index} className="contents md:grid md:w-full md:min-w-0 md:shrink-0 md:snap-start md:snap-always md:grid-cols-2 md:gap-7">
             {cards.map((card, cardIndex) => (
-              <li key={cardIndex} className="w-full min-w-0 shrink-0 snap-start snap-always lg:w-auto lg:snap-align-none">
+              <li key={cardIndex} className="w-full min-w-0 shrink-0 snap-start snap-always md:w-auto md:snap-align-none">
                 {card}
               </li>
             ))}

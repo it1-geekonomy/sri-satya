@@ -69,7 +69,7 @@ export default function ProjectInfo({
       <div className="grid w-full max-w-[2200px] grid-cols-1 gap-8 px-6 py-10 md:gap-10 md:px-12 md:py-14 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2.7fr)] lg:gap-12 lg:px-16 xl:px-28 xl:py-16">
         {details.length > 0 && (
           <dl
-            className={`grid w-[min(100%,445px)] min-w-0 grid-cols-[minmax(max-content,1fr)_minmax(0,2fr)] content-start gap-x-3 gap-y-6 lg:sticky ${stickyOffsetClass} lg:w-full lg:self-start lg:transition-[top] lg:duration-300 lg:ease-out`}
+            className={`grid w-[min(100%,409px)] min-w-0 grid-cols-[minmax(max-content,1fr)_minmax(0,2fr)] content-start gap-x-3 gap-y-6 max-md:justify-self-center md:w-[min(100%,445px)] lg:sticky ${stickyOffsetClass} lg:w-full lg:self-start lg:transition-[top] lg:duration-300 lg:ease-out`}
           >
             {details.map(({ label, value }) => (
               <div
@@ -94,12 +94,12 @@ export default function ProjectInfo({
             ))}
           </dl>
         )}
-        <div className="flex min-w-0 flex-col gap-6 lg:col-start-2">
-          <header className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6 max-md:text-center lg:col-start-2">
+          <header className="flex flex-col">
             <Typography variant="heading-1" as="h1" id="project-title" className="text-black">
               {project.title}
             </Typography>
-            <Typography variant="body-2" className="capitalize text-black">
+            <Typography variant="body-2" className="pt-2 capitalize text-black md:pt-3">
               {project.subtitle}
             </Typography>
           </header>

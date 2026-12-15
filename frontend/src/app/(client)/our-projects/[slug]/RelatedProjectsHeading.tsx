@@ -1,6 +1,7 @@
 import type { Project } from "@/shared/constants/ourprojecttypes";
 import { Typography } from "@/lib/Typography";
 import { ProjectCard } from "@/domains/projects/components/ProjectCard";
+import { Container } from "@/shared/components/container/Container";
 import RelatedProjectsCarousel from "./RelatedProjectsCarousel";
 
 export default function RelatedProjectsHeading({
@@ -16,8 +17,8 @@ export default function RelatedProjectsHeading({
       aria-labelledby="similar-projects-title"
       className="flex w-full scroll-mt-26 justify-center bg-white"
     >
-      <div className="flex w-full max-w-[2200px] flex-col px-6 pb-16 md:px-12 lg:px-16 xl:px-28">
-        <div className="flex items-center gap-1.5">
+      <Container className="flex flex-col pb-8 md:pb-16">
+        <div className="flex items-center gap-1.5 max-md:justify-center">
           <span aria-hidden="true" className="size-2.5 bg-[#6B1720] sm:size-3.75" />
           <Typography variant="label-2" className="leading-none font-normal text-black">
             Related
@@ -27,7 +28,7 @@ export default function RelatedProjectsHeading({
           variant="heading-1"
           as="h2"
           id="similar-projects-title"
-          className="uppercase text-black"
+          className="uppercase text-black max-md:text-center"
         >
           Similar Projects
         </Typography>
@@ -46,7 +47,7 @@ export default function RelatedProjectsHeading({
             />
           ))}
         </RelatedProjectsCarousel>
-      </div>
+      </Container>
     </section>
   );
 }
