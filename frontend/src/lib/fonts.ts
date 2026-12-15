@@ -20,10 +20,10 @@ import localFont from "next/font/local";
  * from the designer's "Helvetica Neue LT Std" folder (50 styles), converted
  * from .otf to woff2. Split into four families by width:
  *
- *   helveticaNeue          normal width  → font-primary / font-secondary
- *   helveticaNeueCondensed narrow        → font-condensed
- *   helveticaNeueExtended  wide          → font-extended
- *   helveticaNeueOutline   75 Bold Outline → font-outline
+ *   helveticaNeueLTStd          normal width  → font-primary / font-secondary
+ *   helveticaNeueLTStdCondensed narrow        → font-condensed
+ *   helveticaNeueLTStdExtended  wide          → font-extended
+ *   helveticaNeueLTStdOutline   75 Bold Outline → font-outline
  *
  * Weights follow the Linotype numbers (the files' own weight values put
  * Ultra Light above Thin, which would break the order):
@@ -38,7 +38,7 @@ import localFont from "next/font/local";
  * browser downloads only the styles a page actually uses.
  * Note: this family has no ₹ glyph; ₹ falls back to the next font in the stack.
  */
-export const helveticaNeue = localFont({
+export const helveticaNeueLTStd = localFont({
   src: [
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-25UltraLight.woff2", weight: "100", style: "normal" }, // 25 Ultra Light
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-26UltraLightItalic.woff2", weight: "100", style: "italic" }, // 26 Ultra Light Italic
@@ -64,7 +64,7 @@ export const helveticaNeue = localFont({
   adjustFontFallback: "Arial",
 });
 
-export const helveticaNeueCondensed = localFont({
+export const helveticaNeueLTStdCondensed = localFont({
   src: [
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-27UltraLightCondensed.woff2", weight: "100", style: "normal" }, // 27 Ultra Light Condensed
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-27UltraLightCondensedOblique.woff2", weight: "100", style: "italic" }, // 27 Ultra Light Condensed Oblique
@@ -91,7 +91,7 @@ export const helveticaNeueCondensed = localFont({
   fallback: ["Arial Narrow", "Arial", "sans-serif"],
 });
 
-export const helveticaNeueExtended = localFont({
+export const helveticaNeueLTStdExtended = localFont({
   src: [
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-23UltraLightExtended.woff2", weight: "100", style: "normal" }, // 23 Ultra Light Extended
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-23UltraLightExtendedOblique.woff2", weight: "100", style: "italic" }, // 23 Ultra Light Extended Oblique
@@ -115,7 +115,7 @@ export const helveticaNeueExtended = localFont({
   fallback: ["Arial", "sans-serif"],
 });
 
-export const helveticaNeueOutline = localFont({
+export const helveticaNeueLTStdOutline = localFont({
   src: [
     { path: "../app/Fonts/HelveticaNeueLTStd/HelveticaNeueLTStd-75BoldOutline.woff2", weight: "700", style: "normal" }, // 75 Bold Outline
   ],
@@ -159,10 +159,10 @@ export const manrope = localFont({
 });
 
 const fontInstances = [
-  helveticaNeue,
-  helveticaNeueCondensed,
-  helveticaNeueExtended,
-  helveticaNeueOutline,
+  helveticaNeueLTStd,
+  helveticaNeueLTStdCondensed,
+  helveticaNeueLTStdExtended,
+  helveticaNeueLTStdOutline,
   switzer,
   manrope,
 ];

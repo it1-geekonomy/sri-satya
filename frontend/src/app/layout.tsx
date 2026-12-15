@@ -5,10 +5,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Sri Satya",
-    template: "%s | Sri Satya",
+    default: "Sri Satya Constructions",
+    template: "%s | Sri Satya Constructions",
   },
-  description: "Sri Satya",
+  description: "Sri Satya Constructions",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

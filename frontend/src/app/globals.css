@@ -6,13 +6,6 @@
   --foreground: #171717;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 /* ─── Theme ────────────────────────────────────────────────────────────────────
    --ff-helvetica-neue is set by next/font (src/lib/fonts.ts). Both roles use
    Helvetica Neue for now; point --font-secondary at a new family if needed. */
@@ -29,6 +22,20 @@
   --font-manrope: var(--ff-manrope, "Manrope"), Arial, sans-serif;
   --font-sans: var(--font-secondary);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Animations — use as class "animate-marquee" (Our Clients logo strip). */
+@theme {
+  --animate-marquee: marquee 35s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 /* ─── Font utilities: family + weight in one class ────────────────────────────
@@ -372,6 +379,58 @@
   font-style: italic;
 }
 
+/* ─── Figma style classes: other fonts used in Figma ──────────────────────────
+   Rule: Figma Style has no number → font- + Font name + Style.
+   Helvetica Now Display and plain "Helvetica Neue" were not supplied by the
+   designer, so these classes use the closest Helvetica Neue LT Std style for
+   now. When the real font arrives, change only these classes. */
+@utility font-helvetica-now-display-bold {
+  /* Figma → Font: Helvetica Now Display · Style: Bold · Weight: 700
+     (font not supplied yet → Helvetica Neue LT Std 75 Bold) */
+  font-family: var(--font-primary);
+  font-weight: 700;
+  font-style: normal;
+}
+@utility font-helvetica-now-display-medium {
+  /* Figma → Font: Helvetica Now Display · Style: Medium · Weight: 500
+     (font not supplied yet → Helvetica Neue LT Std 65 Medium) */
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-helvetica-neue-light {
+  /* Figma → Font: Helvetica Neue · Style: Light · Weight: 300
+     (same design as Helvetica Neue LT Std 45 Light) */
+  font-family: var(--font-primary);
+  font-weight: 300;
+  font-style: normal;
+}
+@utility font-helvetica-neue-medium {
+  /* Figma → Font: Helvetica Neue · Style: Medium · Weight: 500
+     (same design as Helvetica Neue LT Std 65 Medium) */
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-switzer-regular {
+  /* Figma → Font: Switzer · Style: Regular · Weight: 400 */
+  font-family: var(--font-switzer);
+  font-weight: 400;
+  font-style: normal;
+}
+@utility font-switzer-medium {
+  /* Figma → Font: Switzer · Style: Medium · Weight: 500 */
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-style: normal;
+}
+@utility font-manrope-regular {
+  /* Figma → Font: Manrope · Style: Regular · Weight: 400 */
+  font-family: var(--font-manrope);
+  font-weight: 400;
+  font-style: normal;
+}
+
 /* ─── Base ─────────────────────────────────────────────────────────────────── */
 @layer base {
   body {
@@ -380,3 +439,11 @@
   }
 }
 
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge / IE */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
