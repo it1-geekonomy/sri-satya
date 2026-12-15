@@ -60,7 +60,7 @@ export default function RelatedBlogsCarousel({ children }: { children: ReactNode
   if (children.length === 0) return null;
 
   return (
-    <div className="mt-8 flex min-w-0 flex-col gap-6 text-[#171717] lg:mt-12">
+    <div className="flex min-w-0 flex-col gap-6 pt-3 text-[#171717] md:pt-5 lg:pt-10">
       <div
         ref={carouselRef}
         id={carouselId}

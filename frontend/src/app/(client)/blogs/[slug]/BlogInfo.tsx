@@ -4,8 +4,8 @@ import type { Blog } from "@/shared/constants/blogtypes";
 export default function BlogInfo({ blog }: { blog: Blog }) {
   return (
     <section aria-labelledby="blog-title" className="flex w-full justify-center">
-      <div className="flex w-full max-w-[2200px] min-w-0 flex-col gap-6 px-6 py-10 md:px-12 md:py-14 lg:px-16 xl:px-28 xl:py-16">
-        <header className="flex flex-col gap-6">
+      <div className="flex w-full max-w-[2200px] min-w-0 flex-col gap-4 px-6 py-8 max-md:text-center md:gap-6 md:px-12 md:py-13 lg:px-16 xl:px-28 xl:py-16">
+        <header className="flex flex-col">
           <Typography
             variant="heading-2"
             as="h1"
@@ -14,7 +14,7 @@ export default function BlogInfo({ blog }: { blog: Blog }) {
           >
             {blog.title}
           </Typography>
-          <Typography variant="body-2" className="capitalize text-black">
+          <Typography variant="body-2" className="pt-2 capitalize text-black md:pt-3">
             {blog.subtitle}
           </Typography>
         </header>
@@ -42,7 +42,7 @@ export default function BlogInfo({ blog }: { blog: Blog }) {
                   alt={item.alt}
                   loading="lazy"
                   decoding="async"
-                  className="my-4 block h-auto max-h-150 w-full object-contain object-center md:my-6"
+                  className="block h-auto max-h-150 w-full object-contain object-center"
                 />
               );
             }
