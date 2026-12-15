@@ -11,10 +11,10 @@ export function PurposeValues() {
 
   return (
     <section aria-label="Our purpose and values" className="bg-[#ffffff]">
-      <Container className="pt-4 lg:pt-8 2xl:pt-11 pb-14 lg:pb-16 2xl:pb-22">
-        <SectionEyebrow>{eyebrow}</SectionEyebrow>
+      <Container className="pt-4 lg:pt-8 2xl:pt-11 pb-8 md:pb-14 lg:pb-16 2xl:pb-22">
+        <SectionEyebrow className="justify-center md:justify-start">{eyebrow}</SectionEyebrow>
 
-        <div className="mt-6 lg:mt-8 2xl:mt-10 flex flex-col gap-12 lg:gap-16 2xl:gap-24">
+        <div className="mt-6 lg:mt-8 2xl:mt-10 flex flex-col gap-8 md:gap-12 lg:gap-16 2xl:gap-24">
           {items.map((item, index) => {
             const imageRight = index % 2 === 1;
             return (
@@ -28,7 +28,7 @@ export function PurposeValues() {
                   <Typography
                     variant="heading-1"
                     as="h3"
-                    className="lg:leading-none font-55-roman capitalize text-[#000000]"
+                    className="text-center md:text-left lg:leading-none font-55-roman capitalize text-[#000000]"
                   >
                     {item.title}
                   </Typography>

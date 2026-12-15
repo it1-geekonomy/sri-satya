@@ -7,7 +7,7 @@ export function OurClients() {
   const { title, logos } = CLIENTS;
 
   return (
-    <section aria-labelledby="clients-title" className="bg-[#ffffff] pt-14 lg:pt-24 2xl:pt-35">
+    <section aria-labelledby="clients-title" className="bg-[#ffffff] pt-8 md:pt-14 lg:pt-24 2xl:pt-35">
       <Typography
         id="clients-title"
         variant="heading-1"
@@ -17,7 +17,7 @@ export function OurClients() {
         {title}
       </Typography>
 
-      <LogoMarquee logos={logos} duration={35} className="mt-8 lg:mt-16 2xl:mt-25" />
+      <LogoMarquee logos={logos} duration={35} className="mt-6 md:mt-8 lg:mt-16 2xl:mt-25" />
     </section>
   );
 }
