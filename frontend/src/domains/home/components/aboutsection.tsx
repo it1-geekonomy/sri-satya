@@ -119,12 +119,12 @@ function Stat({ value, minDigits, suffix, label }: HomeAboutStat) {
   );
 }
 
-function Viewers() {
+function Viewers({ className = "" }: { className?: string }) {
   const size = "size-[clamp(24px,1.9vw,36px)]";
   const overlap = "-ml-[clamp(6px,0.6vw,12px)] first:ml-0";
 
   return (
-    <div className="flex items-center gap-[clamp(8px,0.8vw,16px)]">
+    <div className={`flex items-center gap-[clamp(8px,0.8vw,16px)] ${className}`}>
       <div className="flex items-center">
         {HOME_ABOUT_VIEWERS.map((viewer) => (
           <span
@@ -237,7 +237,7 @@ export default function HomeAbout() {
       <div className={`${HOME_ABOUT_PAD_X} pt-[clamp(40px,5.2vw,100px)]`}>
         <div className="grid grid-cols-2 gap-x-[clamp(16px,4.2vw,80px)] gap-y-[clamp(24px,3vw,48px)] lg:grid-cols-[1fr_1.78fr_1fr]">
           {/* Label */}
-          <div className="col-span-2 flex items-center gap-[clamp(8px,0.6vw,12px)] lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:self-start">
+          <div className="col-span-2 flex items-center gap-[clamp(8px,0.6vw,12px)] max-sm:justify-center lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:self-start">
             <span aria-hidden="true" className="block size-[clamp(8px,0.6vw,12px)] bg-white" />
             <Typography as="p" variant="body" className="font-55-roman text-white uppercase leading-[1.1] tracking-[5] font-light">
               {HOME_ABOUT_CONTENT.label}
@@ -247,14 +247,14 @@ export default function HomeAbout() {
           {/* Text column */}
           <div className="col-span-2 flex flex-col justify-between gap-[clamp(24px,3.5vw,64px)] lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="flex flex-col items-start">
-              <Typography as="h2" variant="heading-5" className="font-55-roman text-white font-regular tracking-[1.1]">
+              <Typography as="h2" variant="heading-5" className="font-55-roman text-white font-regular tracking-[1.1] max-sm:w-full max-sm:text-center">
                 {HOME_ABOUT_CONTENT.heading}
               </Typography>
 
               <Typography
                 as="p"
                 variant="body-3"
-                className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin"
+                className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin max-sm:w-full max-sm:text-center"
               >
                 {HOME_ABOUT_CONTENT.description} 
               </Typography>
@@ -263,7 +263,7 @@ export default function HomeAbout() {
                 as={Link}
                 variant="body"
                 href={HOME_ABOUT_CONTENT.button.href}
-                className="group mt-[clamp(16px,2.6vw,50px)] inline-flex h-[clamp(40px,3.3vw,63px)] items-center gap-[clamp(8px,0.8vw,16px)] bg-white px-[clamp(16px,1.4vw,28px)] font-55-roman text-black transition-colors duration-200 hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="group mt-[clamp(16px,2.6vw,50px)] inline-flex h-[clamp(40px,3.3vw,63px)] items-center gap-[clamp(8px,0.8vw,16px)] bg-white px-[clamp(16px,1.4vw,28px)] font-55-roman text-black transition-colors duration-200 hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white max-sm:self-center"
               >
                 {HOME_ABOUT_CONTENT.button.label}
                 <ArrowIcon className="size-[clamp(16px,1.2vw,24px)] transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
@@ -271,9 +271,9 @@ export default function HomeAbout() {
             </div>
 
             <div className="flex flex-col items-start gap-[clamp(10px,1.4vw,28px)]">
-              <Viewers />
+              <Viewers className="max-sm:self-center" />
 
-              <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin">
+              <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin max-sm:w-full max-sm:text-center">
                 {HOME_ABOUT_CONTENT.summary}
               </Typography>
             </div>
