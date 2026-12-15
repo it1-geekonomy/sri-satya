@@ -39,7 +39,7 @@ export function LeaderCards({ members }: LeaderCardsProps) {
   };
 
   return (
-    <ul ref={listRef} className="mt-8 lg:mt-12 2xl:mt-17 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 2xl:px-54">
+    <ul ref={listRef} className="mt-6 md:mt-8 lg:mt-12 2xl:mt-17 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 2xl:px-54">
       {members.map((member) => (
         <li key={member.name}>
           <figure

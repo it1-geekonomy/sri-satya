@@ -10,16 +10,16 @@ export function WhoWeAre() {
 
   return (
     <section aria-labelledby="who-we-are-title" className="bg-[#ffffff]">
-      <Container className="grid items-center gap-12 py-14 lg:py-20 2xl:py-29 lg:grid-cols-2 lg:gap-16">
-        <div className="flex flex-col gap-7 lg:gap-10 2xl:gap-12">
-          <SectionEyebrow>{eyebrow}</SectionEyebrow>
+      <Container className="grid items-center gap-8 md:gap-12 py-8 md:py-14 lg:py-20 2xl:py-29 lg:grid-cols-2 lg:gap-16">
+        <div className="flex flex-col gap-5 md:gap-7 lg:gap-10 2xl:gap-12">
+          <SectionEyebrow className="justify-center md:justify-start">{eyebrow}</SectionEyebrow>
 
           <div className="flex flex-col gap-5">
             <Typography
               id="who-we-are-title"
               variant="heading-5"
               as="h2"
-              className="2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
+              className="text-center md:text-left 2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
             >
               {title}
             </Typography>
@@ -28,8 +28,8 @@ export function WhoWeAre() {
               {paragraphs.map((text) => (
                 <Typography
                   key={text}
-                  variant="body-3"
-                  className="font-45-light tracking-[0.04em] capitalize text-[#2c2c2c]"
+                  variant="body-5"
+                  className="font-45-light capitalize text-[#2c2c2c]"
                 >
                   {text}
                 </Typography>

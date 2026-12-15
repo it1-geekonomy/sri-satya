@@ -10,14 +10,14 @@ export function LeadershipTeam() {
 
   return (
     <section aria-labelledby="leadership-title" className="bg-[#0f0303]">
-      <Container className="pt-8 lg:pt-12 2xl:pt-15 pb-16 lg:pb-32 2xl:pb-60">
-        <SectionEyebrow tone="light">{eyebrow}</SectionEyebrow>
+      <Container className="pt-8 lg:pt-12 2xl:pt-15 pb-10 md:pb-16 lg:pb-32 2xl:pb-60">
+        <SectionEyebrow tone="light" className="justify-center md:justify-start">{eyebrow}</SectionEyebrow>
 
         <Typography
           id="leadership-title"
           variant="heading-1"
           as="h2"
-          className="mt-10 lg:mt-16 2xl:mt-26 text-center font-55-roman uppercase text-[#ffffff]"
+          className="mt-6 md:mt-10 lg:mt-16 2xl:mt-26 text-center font-55-roman uppercase text-[#ffffff]"
         >
           {title}
         </Typography>
