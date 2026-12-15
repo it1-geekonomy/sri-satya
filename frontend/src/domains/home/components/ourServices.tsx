@@ -215,7 +215,7 @@ export default function HomeServices() {
       className={`${HOME_SERVICES_PAD_X} bg-white py-[clamp(40px,4.5vw,88px)] text-black [--service-col-gap:clamp(16px,3vw,56px)] [--service-num-col:clamp(40px,4.4vw,74px)]`}
     >
       <div className="grid gap-[clamp(16px,2vw,32px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] 2xl:grid-cols-2">
-        <div className="flex items-center gap-[clamp(8px,0.6vw,12px)] lg:self-start">
+        <div className="flex items-center gap-[clamp(8px,0.6vw,12px)] max-sm:justify-center lg:self-start">
           <span aria-hidden="true" className="block size-[clamp(8px,0.6vw,12px)] bg-[#6B1720]" />
           <Typography as="p" variant="body" className="font-55-roman text-black uppercase tracking-[4]">
             {HOME_SERVICES_CONTENT.label}
@@ -223,7 +223,7 @@ export default function HomeServices() {
         </div>
 
         <div>
-          <Typography as="h2" variant="heading-1" className="font-55-roman text-black uppercase">
+          <Typography as="h2" variant="heading-1" className="font-55-roman text-black uppercase max-sm:text-center">
             {HOME_SERVICES_CONTENT.headingLines.map((line) => (
               <span key={line} className="block leading-[1.4]">
                 {line}
@@ -231,7 +231,7 @@ export default function HomeServices() {
             ))}
           </Typography>
 
-          <Typography as="p" variant="body-2" className="mt-[clamp(12px,1.5vw,30px)] font-45-light text-gray-400">
+          <Typography as="p" variant="body-2" className="mt-[clamp(12px,1.5vw,30px)] font-45-light text-gray-400 max-sm:text-center">
             {HOME_SERVICES_CONTENT.description}
           </Typography>
         </div>

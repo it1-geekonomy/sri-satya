@@ -26,7 +26,6 @@ function ArrowIcon({ className }: { className?: string }) {
   );
 }
 
-
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -126,28 +125,27 @@ function CtaCard() {
   );
 }
 
-
 export default function HomeOurProjects() {
   return (
     <section
       aria-label={HOME_PROJECTS_CONTENT.ariaLabel}
       className={`bg-white ${HOME_PROJECTS_PAD_X} pt-[clamp(48px,7vw,136px)] pb-0 [--projects-nav:0px] [--projects-top:calc(var(--projects-nav)_+_clamp(16px,2vw,32px))]`}
     >
-      {/* Heading: scrolls away normally. Stacked on small screens, label left + heading right from 768px. */}
+      {/* Heading: animated by PageTransition (label from the left, heading from the right) */}
       <div className="mb-[clamp(24px,3.5vw,64px)] flex flex-col gap-[clamp(12px,2vw,24px)] md:flex-row md:items-start md:justify-between">
-        <div className="flex items-center gap-[clamp(8px,0.6vw,12px)]">
+        <div className="flex items-center gap-[clamp(8px,0.6vw,12px)] max-sm:justify-center">
           <span aria-hidden="true" className="block size-[clamp(8px,0.6vw,12px)] bg-[#6B1720]" />
           <Typography as="p" variant="body" className="font-55-roman text-black uppercase tracking-[0.2em]">
             {HOME_PROJECTS_CONTENT.label}
           </Typography>
         </div>
 
-        <Typography as="h2" variant="heading-1" className="font-55-roman text-black uppercase">
+        <Typography as="h2" variant="heading-1" className="font-55-roman text-black uppercase max-sm:text-center">
           {HOME_PROJECTS_CONTENT.heading}
         </Typography>
       </div>
 
-      {/* Card stack */}
+      {/* Card stack: data-no-anim keeps PageTransition away, so the sticky cards stay untouched */}
       <div className="flex flex-col gap-[clamp(24px,4vw,64px)]">
         {HOME_PROJECTS.map((project) => (
           <ProjectCard key={project.id} project={project} />

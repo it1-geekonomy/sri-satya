@@ -10,7 +10,7 @@ export default function ContactInfo() {
   return (
     <div className="flex flex-col">
       {/* Label */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-center gap-2 sm:justify-start">
         <span
           aria-hidden="true"
           className="block size-[clamp(10px,0.85vw,16px)] shrink-0 bg-[#6B1720]"
@@ -27,7 +27,7 @@ export default function ContactInfo() {
       <Typography
         as="h2"
         variant="heading-1"
-        className="mt-[clamp(32px,3.2vw,61px)] max-w-[650px] font-55-roman leading-[1.05] text-[#202020]"
+        className="mx-auto mt-[clamp(32px,3.2vw,61px)] max-w-[650px] text-center font-55-roman leading-[1.05] text-[#202020] sm:mx-0 sm:text-left"
       >
         {CONTACT_CONTENT.heading}
       </Typography>
@@ -35,7 +35,7 @@ export default function ContactInfo() {
       <Typography
         as="p"
         variant="body-3"
-        className="mt-[clamp(24px,2.2vw,42px)] max-w-[580px] font-45-light tracking-normal text-[#626260]"
+        className="mx-auto mt-[clamp(24px,2.2vw,42px)] max-w-[580px] text-center font-45-light tracking-normal text-[#626260] sm:mx-0 sm:text-left"
       >
         {CONTACT_CONTENT.description}
       </Typography>

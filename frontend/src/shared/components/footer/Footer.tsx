@@ -179,7 +179,7 @@ async function BottomBar() {
 export default function Footer() {
   return (
     <footer className="bg-[#090204] font-[family-name:var(--ff-helvetica-neue)]">
-      <div className="pt-[clamp(64px,7.55vw,145px)] pb-[clamp(56px,4.3vw,82px)] px-[clamp(20px,8.036vw_-_34.3px,120px)]">
+      <div className="pt-[clamp(64px,7.55vw,145px)] pb-[clamp(56px,4.3vw,82px)] px-[clamp(20px,8.036vw_-_34.3px,120px)] max-lg:pt-6 max-lg:pb-4">
         
 <div className="grid grid-cols-[auto_auto] justify-center gap-x-[clamp(32px,7.589vw_-_45.7px,100px)] gap-y-12 md:grid-cols-3 md:justify-normal lg:grid-cols-[1fr_auto_auto_auto] lg:max-xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)_minmax(0,1.25fr)_minmax(0,1.25fr)] lg:max-xl:gap-x-8">          {/* Brand */}
           <div className="col-span-full text-center lg:col-span-1 lg:text-left">
@@ -193,7 +193,7 @@ export default function Footer() {
               />
             </Link>
             {/* Description — Helvetica Neue LT Std 45 Light */}
-            <Typography variant="body-2" className="mx-auto mt-[clamp(32px,2.6vw,50px)] max-w-[24em] lg:mx-0 font-45-light! text-[#BFBFBF]">
+            <Typography variant="body-2" className="mx-auto mt-[clamp(32px,2.6vw,50px)] max-w-[24em] max-lg:mt-3 lg:mx-0 font-45-light! text-[#BFBFBF]">
               {FOOTER_DESCRIPTION}
             </Typography>
             <SocialLinks className="mt-7" />

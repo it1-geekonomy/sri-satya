@@ -143,7 +143,7 @@ export default function HomeProcess() {
 
         {/* Steps */}
         <div onPointerLeave={handleStepsPointerLeave} className="flex flex-col py-[clamp(20px,4.4vw,85px)] pr-[clamp(16px,2.5vw,48px)] pl-[clamp(28px,5vw,96px)] lg:pb-[clamp(12px,1.9vw,36px)]">
-          <div className="mb-[clamp(0px,0.7vw,13px)] flex items-center gap-[clamp(8px,0.6vw,12px)]">
+          <div className="mb-[clamp(0px,0.7vw,13px)] flex items-center gap-[clamp(8px,0.6vw,12px)] max-sm:justify-center">
             <span aria-hidden="true" className="block size-[clamp(8px,0.6vw,12px)] bg-[#6B1720]" />
             <Typography
               as="p"
