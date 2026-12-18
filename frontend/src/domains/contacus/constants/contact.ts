@@ -78,3 +78,76 @@ export const CONTACT_VALIDATION = {
 } as const;
 
 export const CONTACT_ERROR_COLOR = "#D92D20";
+
+export const CONTACT_TABS = [
+  { id: "contact", label: "Contact Us" },
+  { id: "careers", label: "Careers" },
+] as const;
+
+export const CAREERS_CONTENT = {
+  heading: "Apply for a Position",
+  description:
+    "Share your details and experience. We’ll contact you if your profile suits our opportunities.",
+  positionLabel: "Position applying for",
+  positionPlaceholder: "Select a position",
+  positions: [
+    "Site Engineer",
+    "Project Manager",
+    "Civil Engineer",
+    "Architect",
+    "Quantity Surveyor",
+    "Other",
+  ],
+  otherOption: "Other",
+  customPositionLabel: "Your position",
+  customPositionPlaceholder: "Type your position",
+  showPositionsLabel: "Show positions",
+  resumeLabel: "Attach Resume *",
+  resumeIcon: "/contact/resume.png",
+  resumeHint: "Upload your resume (PDF, DOC) - Max 5 MB",
+  resumeAccept: ".pdf,.doc,.docx",
+  submit: "Submit application",
+  success: "Thank you! Your application has been received.",
+  errors: {
+    position: "Please select a position.",
+    customPosition: "Please enter your position.",
+    resume: "Please attach your resume.",
+    resumeType: "Only PDF, DOC or DOCX files are allowed.",
+  },
+} as const;
+
+export const CAREERS_FORM_FIELDS = [
+  {
+    id: "fullName",
+    label: "Full name",
+    placeholder: "Your full name",
+    type: "text",
+    autoComplete: "name",
+    required: true,
+  },
+  {
+    id: "email",
+    label: "Email address",
+    placeholder: "you@company.com",
+    type: "email",
+    autoComplete: "email",
+    required: true,
+  },
+  {
+    id: "phone",
+    label: "Phone number",
+    placeholder: "Your phone number",
+    type: "tel",
+    autoComplete: "tel",
+    required: false,
+  },
+  {
+    id: "about",
+    label: "Tell us about yourself",
+    placeholder: "Briefly introduce yourself and highlight your skills and experience.",
+    type: "textarea",
+    autoComplete: "off",
+    required: false,
+  },
+] as const;
+export const CONTACT_SUCCESS_COLOR = "#15803D";

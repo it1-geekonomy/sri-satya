@@ -1,10 +1,22 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+  type FormEvent,
+} from "react";
 import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
-import { CONTACT_CONTENT, CONTACT_FORM_FIELDS } from "@/domains/contacus/constants/contact";
+import {
+  CONTACT_CONTENT,
+  CONTACT_FORM_FIELDS,
+  CONTACT_SUCCESS_COLOR,
+  CONTACT_TABS,
+} from "@/domains/contacus/constants/contact";
 import FormField from "./FormField";
+import CareersForm from "./careersform";
 
 const { form: content } = CONTACT_CONTENT;
 const fullRow = "sm:col-span-2 lg:col-span-1";
@@ -14,6 +26,17 @@ type Field = (typeof CONTACT_FORM_FIELDS)[number];
 type FieldId = Field["id"];
 type InputElement = HTMLInputElement | HTMLTextAreaElement;
 type Errors = Partial<Record<FieldId, string>>;
+type TabId = (typeof CONTACT_TABS)[number]["id"];
+
+const formGrid =
+  "mt-[clamp(24px,2.3vw,44px)] grid w-full grid-cols-1 gap-y-[25px] sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-1 lg:gap-x-0";
+
+// Removes Chrome's blue autofill background and keeps the panel color and text color.
+const noAutofillTint =
+  "[&_input:-webkit-autofill]:[box-shadow:0_0_0_1000px_#F4F4F2_inset] " +
+  "[&_input:-webkit-autofill]:[-webkit-text-fill-color:#202020] " +
+  "[&_textarea:-webkit-autofill]:[box-shadow:0_0_0_1000px_#F4F4F2_inset] " +
+  "[&_textarea:-webkit-autofill]:[-webkit-text-fill-color:#202020]";
 
 function validate(field: Field, value: string): string | undefined {
   const key = String(field.id).toLowerCase();
@@ -30,9 +53,9 @@ function validate(field: Field, value: string): string | undefined {
   return undefined;
 }
 
-export default function ContactForm() {
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+/* ───────────────────────── Contact form ───────────────────────── */
+
+function ContactFields() {
   const [success, setSuccess] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
@@ -118,12 +141,7 @@ export default function ContactForm() {
   };
 
   return (
-    <div
-      className={cn(
-        "bg-[#F4F4F2] px-6 pb-12 pt-8 sm:px-10",
-        "lg:px-[clamp(24px,3.35vw,64px)] lg:pb-[clamp(32px,5.2vw,100px)] lg:pt-[clamp(24px,2.3vw,44px)]",
-      )}
-    >
+    <>
       <Typography as="h3" variant="heading-4" className="font-55-roman text-[#202020]">
         {content.heading}
       </Typography>
@@ -136,11 +154,7 @@ export default function ContactForm() {
         {content.description}
       </Typography>
 
-      <form
-        noValidate
-        onSubmit={handleSubmit}
-        className="mt-[clamp(24px,2.3vw,44px)] grid w-full grid-cols-1 gap-y-[25px] sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-1 lg:gap-x-0"
-      >
+      <form noValidate onSubmit={handleSubmit} className={formGrid}>
         {CONTACT_FORM_FIELDS.map((field) => (
           <FormField
             key={field.id}
@@ -189,12 +203,63 @@ export default function ContactForm() {
             as="p"
             variant="body-4"
             role="status"
-            className={cn("font-45-light tracking-normal text-[#202020]", fullRow)}
+            className={cn("font-45-light tracking-normal", fullRow)}
+            style={{ color: CONTACT_SUCCESS_COLOR }}
           >
             {content.success}
           </Typography>
         )}
       </form>
+    </>
+  );
+}
+
+/* ───────────────────────── Panel (default export) ───────────────────────── */
+
+export default function ContactForm() {
+  const [tab, setTab] = useState<TabId>("contact");
+
+  return (
+    <div
+      className={cn(
+        "bg-[#F4F4F2] px-6 pb-12 pt-8 sm:px-10",
+        "lg:px-[clamp(24px,3.35vw,64px)] lg:pb-[clamp(32px,5.2vw,100px)] lg:pt-[clamp(24px,2.3vw,44px)]",
+        noAutofillTint,
+      )}
+    >
+      <div
+        role="tablist"
+        aria-label="Form type"
+        className="mb-[clamp(24px,2.3vw,44px)] grid grid-cols-2 bg-[#E9E9E6]"
+      >
+        {CONTACT_TABS.map((t) => {
+          const active = tab === t.id;
+          return (
+            <Typography
+              key={t.id}
+              as="button"
+              variant="body-3"
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={active}
+              aria-controls={`panel-${t.id}`}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "h-[clamp(40px,2.8vw,53px)] font-55-roman transition-colors duration-200",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
+                active ? "bg-[#772427] text-white" : "bg-transparent text-[#202020] hover:bg-black/5",
+              )}
+            >
+              {t.label}
+            </Typography>
+          );
+        })}
+      </div>
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === "contact" ? <ContactFields /> : <CareersForm />}
+      </div>
     </div>
   );
 }
