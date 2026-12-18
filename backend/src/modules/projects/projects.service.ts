@@ -59,8 +59,9 @@ export class ProjectsService {
             category: dto.category.trim(),
             clientName: dto.clientName?.trim(),
             location: dto.location?.trim(),
+            sector: dto.sector?.trim(),
+            completionStatus: dto.completionStatus?.trim(),
             serviceScope: dto.serviceScope?.trim(),
-            projectCostCrore: dto.projectCostCrore ?? null,
             shortDescription: dto.shortDescription?.trim(),
             contentBeforeImage: dto.contentBeforeImage ?? null,
             contentAfterImage: dto.contentAfterImage ?? null,
@@ -69,6 +70,7 @@ export class ProjectsService {
             bannerImageUrl:
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
+            sections: (dto.sections ?? []) as Prisma.InputJsonValue,
             status,
           },
         });
@@ -155,11 +157,15 @@ export class ProjectsService {
             category: dto.category?.trim(),
             clientName: nullableTrim(dto.clientName),
             location: nullableTrim(dto.location),
+            sector: nullableTrim(dto.sector),
+            completionStatus: nullableTrim(dto.completionStatus),
             serviceScope: nullableTrim(dto.serviceScope),
-            projectCostCrore: dto.projectCostCrore,
             shortDescription: nullableTrim(dto.shortDescription),
             contentBeforeImage: dto.contentBeforeImage,
             contentAfterImage: dto.contentAfterImage,
+            ...(dto.sections !== undefined
+              ? { sections: dto.sections as Prisma.InputJsonValue }
+              : {}),
             status: dto.status as PrismaContentStatus | undefined,
             ...mediaData,
           },
@@ -377,13 +383,10 @@ export class ProjectsService {
   private serialize(project: Project) {
     return {
       ...project,
-      projectCostCrore:
-        project.projectCostCrore !== null
-          ? Number(project.projectCostCrore)
-          : null,
       galleryImages: Array.isArray(project.galleryImages)
         ? (project.galleryImages as string[])
         : [],
+      sections: Array.isArray(project.sections) ? project.sections : [],
     };
   }
 }

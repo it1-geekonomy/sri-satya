@@ -14,10 +14,18 @@ export const img = (src: string, alt: string): ProjectContentItem => ({
   alt,
 });
 
+export type ProjectSectionItem =
+  | { type: "text"; title: string; content: string }
+  | { type: "table"; title: string; rows: { label: string; value: string }[] }
+  | { type: "highlights"; title: string; items: { value: string; label: string }[] };
+
 export interface Project {
   slug: string;
   title: string;
   subtitle: string;
+  category?: string;
+  sector?: string;
+  completionStatus?: string;
   clientName: string;
   location: string;
   services?: string;
@@ -25,6 +33,7 @@ export interface Project {
   heroImage: string;
   heroImageAlt: string;
   content: ProjectContentItem[];
+  sections?: ProjectSectionItem[];
   gallery: string[];
   relatedSlugs?: string[];
 }

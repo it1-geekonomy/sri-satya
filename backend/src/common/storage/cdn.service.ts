@@ -14,18 +14,10 @@ const IMAGE_TYPES = new Set([
   'image/jpeg',
   'image/png',
 ]);
-const DOCUMENT_TYPES = new Set(['application/pdf']);
-const CV_TYPES = new Set([
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-]);
-const VIDEO_TYPES = new Set(['video/mp4', 'video/webm']);
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_CV_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
-export type CdnFileKind = 'image' | 'document' | 'video' | 'cv';
+export type CdnFileKind = 'image';
 
 export type CdnFile = {
   originalname: string;
@@ -146,39 +138,13 @@ export class CdnService {
       throw new BadRequestException('Uploaded file is empty.');
     }
 
-    if (kind === 'image') {
-      if (!IMAGE_TYPES.has(file.mimetype)) {
-        throw new BadRequestException(
-          'Only WebP, AVIF, JPEG, or PNG images are allowed (max 5MB).',
-        );
-      }
-      if (file.size > MAX_IMAGE_BYTES) {
-        throw new BadRequestException('Image must be 5MB or smaller.');
-      }
-      return;
+    if (!IMAGE_TYPES.has(file.mimetype)) {
+      throw new BadRequestException(
+        'Only WebP, AVIF, JPEG, or PNG images are allowed (max 20MB).',
+      );
     }
-
-    if (kind === 'document') {
-      if (!DOCUMENT_TYPES.has(file.mimetype)) {
-        throw new BadRequestException('Only PDF documents are allowed.');
-      }
-      return;
-    }
-
-    if (kind === 'cv') {
-      if (!CV_TYPES.has(file.mimetype)) {
-        throw new BadRequestException(
-          'Only PDF, DOC, or DOCX documents are allowed (max 5MB).',
-        );
-      }
-      if (file.size > MAX_CV_BYTES) {
-        throw new BadRequestException('Resume must be 5MB or smaller.');
-      }
-      return;
-    }
-
-    if (!VIDEO_TYPES.has(file.mimetype)) {
-      throw new BadRequestException('Only MP4 or WebM videos are allowed.');
+    if (file.size > MAX_IMAGE_BYTES) {
+      throw new BadRequestException('Image must be 20MB or smaller.');
     }
   }
 }
