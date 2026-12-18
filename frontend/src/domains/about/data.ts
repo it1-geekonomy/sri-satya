@@ -51,11 +51,7 @@ export const PURPOSE_VALUES = {
 export const LEADERSHIP = {
   eyebrow: "Our Leadership Team",
   title: "MEET OUR LEADERSHIP TEAM",
-  members: [
-    { name: "David Elone", role: "Managing Director", image: "/images/leaders/david-elone.png" },
-    { name: "Nisha", role: "Head of Finance", image: "/images/leaders/nisha.png" },
-    { name: "Rohan Malhotra", role: "Project Director", image: "/images/leaders/rohan-malhotra.png" },
-  ],
+  // Members come from the CMS (admin → Teams) — see ../api.ts
 } as const;
 
 /** width/height = Figma logo size (for next/image). className = logo height inside the 103px Figma row (e.g. 87/103 ≈ h-5/6). */

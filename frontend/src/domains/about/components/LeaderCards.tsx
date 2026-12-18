@@ -3,15 +3,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import { Typography } from "@/lib/Typography";
-
-type Leader = {
-  readonly name: string;
-  readonly role: string;
-  readonly image: string;
-};
+import type { Leader } from "../types";
 
 type LeaderCardsProps = {
-  members: readonly Leader[];
+  members: Leader[];
 };
 
 /**
@@ -20,31 +15,31 @@ type LeaderCardsProps = {
  * Touch (phone/tablet, no hover): tap a card to make it active; tap it again, another card, or anywhere else to reset.
  */
 export function LeaderCards({ members }: LeaderCardsProps) {
-  const [activeName, setActiveName] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   // Tapping anywhere outside the cards turns the active photo back to black & white.
   useEffect(() => {
-    if (!activeName) return;
+    if (!activeId) return;
     const reset = (event: globalThis.PointerEvent) => {
-      if (!listRef.current?.contains(event.target as Node)) setActiveName(null);
+      if (!listRef.current?.contains(event.target as Node)) setActiveId(null);
     };
     document.addEventListener("pointerdown", reset);
     return () => document.removeEventListener("pointerdown", reset);
-  }, [activeName]);
+  }, [activeId]);
 
-  const handleTap = (name: string) => (event: PointerEvent) => {
+  const handleTap = (id: string) => (event: PointerEvent) => {
     if (event.pointerType === "mouse") return; // mouse users already get the hover effect
-    setActiveName((current) => (current === name ? null : name));
+    setActiveId((current) => (current === id ? null : id));
   };
 
   return (
     <ul ref={listRef} className="mt-6 md:mt-8 lg:mt-12 2xl:mt-17 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 2xl:px-54">
       {members.map((member) => (
-        <li key={member.name}>
+        <li key={member.id}>
           <figure
-            data-active={activeName === member.name}
-            onPointerUp={handleTap(member.name)}
+            data-active={activeId === member.id}
+            onPointerUp={handleTap(member.id)}
             className="group relative aspect-7/8 overflow-hidden"
           >
             <Image

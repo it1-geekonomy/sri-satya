@@ -3,10 +3,16 @@ import { Container } from "@/shared/components/container/Container";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
 import { LeaderCards } from "./LeaderCards";
 import { LEADERSHIP } from "../data";
+import { getLeaders } from "../api";
 
-/** Figma: About us → "Meet our leadership team" (Frame 201). Cards 397×450, gap 28. */
-export function LeadershipTeam() {
-  const { eyebrow, title, members } = LEADERSHIP;
+/**
+ * Figma: About us → "Meet our leadership team" (Frame 201). Cards 397×450, gap 28.
+ * Members come from the CMS (admin → Teams). The section is hidden when there are none.
+ */
+export async function LeadershipTeam() {
+  const { eyebrow, title } = LEADERSHIP;
+  const members = await getLeaders();
+  if (members.length === 0) return null;
 
   return (
     <section aria-labelledby="leadership-title" className="bg-[#0f0303]">
