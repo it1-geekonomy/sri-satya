@@ -40,19 +40,27 @@ function Meta({ label, value }: { label: string; value: string }) {
 }
 
 /** Inside of one card (see LAYOUT at the top of the file). */
-function ProjectCardContent({ project }: { project: HomeProject }) {
+function ProjectCardContent({
+  project,
+  showReadMore = true,
+}: {
+  project: HomeProject;
+  showReadMore?: boolean;
+}) {
   return (
     <div className="flex h-full flex-col md:grid md:grid-cols-[0.8fr_1fr] lg:grid-cols-[0.6fr_1fr]">
-      {/* Image: takes whatever height is left on small screens, fills its column from 768px */}
-      <div className="relative order-1 min-h-[160px] flex-1 [--pad:clamp(16px,3.3vw,64px)] md:order-2 md:min-h-0">
-        <div className="absolute inset-[var(--pad)]">
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            fill
-            sizes="(min-width: 1024px) 45vw, (min-width: 768px) 55vw, 90vw"
-            className="object-cover"
-          />
+      {/* Image: centered in the right column, slightly smaller than the column */}
+      <div className="relative order-1 min-h-[160px] flex-1 md:order-2 md:min-h-0">
+        <div className="absolute inset-0 flex items-center justify-center p-[clamp(12px,2.4vw,48px)]">
+          <div className="relative aspect-[4/3] max-h-full w-full max-w-[100%] md:max-w-[95%] lg:max-w-[92%]">
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              fill
+              sizes="(min-width: 1024px) 45vw, (min-width: 768px) 55vw, 90vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </div>
 
@@ -76,9 +84,23 @@ function ProjectCardContent({ project }: { project: HomeProject }) {
           </Typography>
         </div>
 
-        <div className="flex flex-wrap gap-x-[clamp(24px,4vw,72px)] gap-y-3">
-          <Meta label={HOME_PROJECTS_CONTENT.clientLabel} value={project.clientName} />
-          <Meta label={HOME_PROJECTS_CONTENT.locationLabel} value={project.location} />
+        <div className="flex flex-col gap-[clamp(16px,2vw,32px)]">
+          <div className="flex flex-wrap gap-x-[clamp(24px,4vw,72px)] gap-y-3">
+            <Meta label={HOME_PROJECTS_CONTENT.clientLabel} value={project.clientName} />
+            <Meta label={HOME_PROJECTS_CONTENT.locationLabel} value={project.location} />
+          </div>
+
+          {showReadMore && (
+            <Typography
+              as={Link}
+              variant="body-4"
+              href={project.href}
+              className="group inline-flex w-fit items-center gap-[clamp(6px,0.6vw,10px)] border border-[#000000] bg-transparent px-[clamp(10px,1vw,16px)] py-[clamp(6px,0.6vw,10px)] font-55-roman text-[#000000] uppercase transition-colors duration-200 hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+            >
+              Read more
+              <ArrowIcon className="size-[clamp(12px,1vw,18px)] transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
+            </Typography>
+          )}
         </div>
       </div>
     </div>
@@ -103,7 +125,7 @@ function CtaCard() {
   return (
     <article className={CARD_BASE}>
       <div aria-hidden="true" inert className="h-full scale-[1.02] blur-[clamp(6px,0.7vw,12px)] select-none">
-        <ProjectCardContent project={project} />
+        <ProjectCardContent project={project} showReadMore={false} />
       </div>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(16px,2vw,32px)] bg-black/25 px-[clamp(20px,4vw,48px)] text-center">

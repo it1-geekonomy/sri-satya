@@ -14,16 +14,21 @@ export type HomeProject = {
   title: readonly string[];
   clientName: string;
   location: string;
+  href: string;
   image: { src: string; alt: string };
 };
+
+// Temporary: same route for every project until real pages exist.
+const TEMP_PROJECT_HREF = "/our-projects/foxconn-elephant-project";
 
 export const HOME_PROJECTS: readonly HomeProject[] = [
   {
     id: "foxconn-elephant",
     category: "Industrial Construction",
-    title: ["Foxconn", "Elephant Project"],
+    title: ["Foxconn Elephant", ""],
     clientName: "Foxconn",
     location: "Devanahalli, Bengaluru",
+    href: TEMP_PROJECT_HREF,
     image: {
       src: "/ourprojects/project1.png",
       alt: "Workers laying out formwork at the Foxconn industrial construction site",
@@ -35,6 +40,7 @@ export const HOME_PROJECTS: readonly HomeProject[] = [
     title: ["Dr. Shiva Rama", "Karanth Layout"],
     clientName: "Dr. Shiva Rama Karanth",
     location: "Avalahalli, Karnataka",
+    href: TEMP_PROJECT_HREF,
     image: {
       src: "/ourprojects/project2.png",
       alt: "Aerial view of the Dr. Shiva Rama Karanth layout with newly laid roads",
@@ -46,6 +52,7 @@ export const HOME_PROJECTS: readonly HomeProject[] = [
     title: ["PRAKRUTHI", "RESORTS"],
     clientName: "Prakruthi Resorts",
     location: "Devanahalli, Karnataka",
+    href: TEMP_PROJECT_HREF,
     image: {
       src: "/ourprojects/project3.png",
       alt: "Prakruthi Resorts construction project",
@@ -54,9 +61,10 @@ export const HOME_PROJECTS: readonly HomeProject[] = [
   {
     id: "foxconn-elephant-2",
     category: "Industrial CONSTRUCTION",
-    title: ["FOXCONN ELEPHANT", "PROJECT"],
+    title: ["FOXCONN ELEPHANT", ""],
     clientName: "Foxconn",
     location: "Devanahalli, Bengaluru",
+    href: TEMP_PROJECT_HREF,
     image: {
       src: "/ourprojects/project4.png",
       alt: "Foxconn Elephant project construction site",
@@ -71,6 +79,7 @@ export const HOME_PROJECTS_CTA = {
     title: ["Residential", "Construction"],
     clientName: "Client Name",
     location: "Location",
+    href: TEMP_PROJECT_HREF,
     image: {
       src: "/ourprojects/project3.png",
       alt: "",
