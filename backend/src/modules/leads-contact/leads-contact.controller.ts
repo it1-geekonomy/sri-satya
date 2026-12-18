@@ -10,8 +10,18 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { CdnFile } from '../../common/storage/cdn.service';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -19,6 +29,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { LeadsContactService } from './leads-contact.service';
 import { CreateLeadsContactDto } from './dto/create-leads-contact.dto';
+import { CreateLeadsContactMultipartDto } from './dto/create-leads-contact-multipart.dto';
 import { UpdateLeadsContactDto } from './dto/update-leads-contact.dto';
 
 @ApiTags(ApiTagsConst.LEADS_CONTACT)
@@ -28,9 +39,22 @@ export class LeadsContactController {
 
   @Public()
   @Post()
-  @ApiOperation({ summary: 'Create a new lead contact (public)' })
-  async create(@Body() dto: CreateLeadsContactDto) {
-    const data = await this.leadsContactService.create(dto);
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiBody({ type: CreateLeadsContactMultipartDto })
+  @UseInterceptors(
+    FileInterceptor('cv', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  @ApiOperation({
+    summary:
+      'Create a Contact Us enquiry or Careers job application (public). For jobs, send multipart with field `cv` (PDF/DOC/DOCX).',
+  })
+  async create(
+    @Body() dto: CreateLeadsContactDto,
+    @UploadedFile() cvFile?: CdnFile,
+  ) {
+    const data = await this.leadsContactService.create(dto, cvFile);
     return { statusCode: HttpStatus.CREATED, data };
   }
 

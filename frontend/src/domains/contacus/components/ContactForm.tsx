@@ -31,6 +31,8 @@ function validate(field: Field, value: string): string | undefined {
 }
 
 export default function ContactForm() {
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
@@ -54,7 +56,7 @@ export default function ContactForm() {
     setErrors((prev) => (prev[id] ? { ...prev, [id]: validate(field, value) } : prev));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const nextErrors: Errors = {};
@@ -67,11 +69,52 @@ export default function ContactForm() {
     });
 
     setErrors(nextErrors);
-    const valid = Object.keys(nextErrors).length === 0;
-    setSuccess(valid);
+    setSubmitError(null);
+    if (Object.keys(nextErrors).length > 0) {
+      setSuccess(false);
+      return;
+    }
 
-    // No API yet: nothing is sent or saved
-    if (valid) form.reset();
+    const getVal = (id: FieldId) =>
+      ((form.elements.namedItem(id) as InputElement | null)?.value ?? "").trim();
+
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "") ||
+      "http://localhost:6061/api";
+
+    setSubmitting(true);
+    try {
+      const response = await fetch(`${apiBase}/leads-contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: getVal("fullName"),
+          email: getVal("email"),
+          ...(getVal("phone") ? { phone: getVal("phone") } : {}),
+          message: getVal("message"),
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          message?: unknown;
+        } | null;
+        const msg = Array.isArray(payload?.message)
+          ? String(payload.message[0])
+          : typeof payload?.message === "string"
+            ? payload.message
+            : content.error;
+        throw new Error(msg);
+      }
+
+      setSuccess(true);
+      form.reset();
+    } catch (err) {
+      setSuccess(false);
+      setSubmitError(err instanceof Error ? err.message : content.error);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -122,12 +165,24 @@ export default function ContactForm() {
             as="button"
             variant="body-4"
             type="submit"
-            className="inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black"
+            disabled={submitting}
+            className="inline-flex h-[47px] w-fit cursor-pointer items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {content.submit}
+            {submitting ? content.submitting : content.submit}
             <span aria-hidden="true">&rarr;</span>
           </Typography>
         </div>
+
+        {submitError && (
+          <Typography
+            as="p"
+            variant="body-4"
+            role="alert"
+            className={cn("font-45-light tracking-normal text-[#D92D20]", fullRow)}
+          >
+            {submitError}
+          </Typography>
+        )}
 
         {success && (
           <Typography
