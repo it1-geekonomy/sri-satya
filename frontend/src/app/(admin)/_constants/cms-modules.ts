@@ -22,7 +22,8 @@ export type CmsFieldType =
   | "date"
   | "select"
   | "file"
-  | "multifile";
+  | "multifile"
+  | "sections";
 
 export type CmsFieldOption = {
   readonly label: string;
@@ -106,7 +107,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         type: "file",
         requiredOnCreate: true,
         previewKey: "bannerImageUrl",
-        helperText: "WebP, AVIF, JPEG, or PNG (max 5MB).",
+        helperText: "WebP, AVIF, JPEG, or PNG (max 20MB).",
       },
       {
         name: "displayOrder",
@@ -228,21 +229,25 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         name: "location",
         label: "Location",
         type: "text",
-        placeholder: "Devanahalli, Bengaluru",
+        placeholder: "Udupi, Karnataka",
+      },
+      {
+        name: "sector",
+        label: "Sector",
+        type: "text",
+        placeholder: "Public Infrastructure",
+      },
+      {
+        name: "completionStatus",
+        label: "Completion Status",
+        type: "text",
+        placeholder: "Completed",
       },
       {
         name: "serviceScope",
         label: "Service Scope",
         type: "text",
         placeholder: "EPC / Civil Infrastructure",
-      },
-      {
-        name: "projectCostCrore",
-        label: "Project Cost (Crore)",
-        type: "number",
-        min: 0,
-        step: "0.01",
-        placeholder: "245.5",
       },
       {
         name: "status",
@@ -264,22 +269,11 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         previewKey: "bannerImageUrl",
       },
       {
-        name: "contentBeforeImage",
-        label: "Content Before Image",
-        type: "richtext",
-        placeholder: "Project overview before the content image...",
-      },
-      {
-        name: "contentImage",
-        label: "Content Image",
-        type: "file",
-        previewKey: "contentImageUrl",
-      },
-      {
-        name: "contentAfterImage",
-        label: "Content After Image",
-        type: "richtext",
-        placeholder: "Engineering milestones after the content image...",
+        name: "sections",
+        label: "Project Sections (Details Table / Key Highlights / Extra Text)",
+        type: "sections",
+        helperText:
+          "Add structured sections shown below Project Overview (e.g. Project Details, Scope of Work, Key Highlights, Architectural Design).",
       },
       {
         name: "galleryImages",
@@ -346,7 +340,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Service Image",
         type: "file",
         previewKey: "serviceImageUrl",
-        helperText: "WebP, AVIF, JPEG, or PNG (max 5MB).",
+        helperText: "WebP, AVIF, JPEG, or PNG (max 20MB).",
       },
       {
         name: "content",

@@ -15,6 +15,22 @@ import { ContentStatus } from '../../../common/enums/content-status.enum';
 const emptyToUndefined = ({ value }: { value: unknown }) =>
   value === '' || value === null || value === undefined ? undefined : value;
 
+const parseJsonArray = ({ value }: { value: unknown }) => {
+  if (value === '' || value === null || value === undefined) return undefined;
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    try {
+      const parsed = JSON.parse(trimmed);
+      return Array.isArray(parsed) ? parsed : value;
+    } catch {
+      return value;
+    }
+  }
+  return value;
+};
+
 const parseStringArray = ({ value }: { value: unknown }) => {
   if (value === '' || value === null || value === undefined) return undefined;
   if (Array.isArray(value)) {
@@ -80,6 +96,20 @@ export class CreateProjectDto {
   @MaxLength(255)
   location?: string;
 
+  @ApiPropertyOptional({ example: 'Public Infrastructure', maxLength: 255 })
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  sector?: string;
+
+  @ApiPropertyOptional({ example: 'Completed', maxLength: 100 })
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  completionStatus?: string;
+
   @ApiPropertyOptional({
     example: 'EPC / Civil Infrastructure',
     maxLength: 255,
@@ -89,14 +119,6 @@ export class CreateProjectDto {
   @IsString()
   @MaxLength(255)
   serviceScope?: string;
-
-  @ApiPropertyOptional({ example: 245.5, minimum: 0 })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  projectCostCrore?: number;
 
   @ApiPropertyOptional({
     example: 'Four-lane highway widening and flyover construction.',
@@ -150,6 +172,15 @@ export class CreateProjectDto {
   @IsArray()
   @IsString({ each: true })
   galleryImages?: string[];
+
+  @ApiPropertyOptional({
+    description:
+      'Ordered dynamic project sections (text, table, highlights) as JSON array',
+  })
+  @Transform(parseJsonArray)
+  @IsOptional()
+  @IsArray()
+  sections?: Record<string, unknown>[];
 
   @ApiPropertyOptional({ enum: ContentStatus, default: ContentStatus.DRAFT })
   @Transform(emptyToUndefined)
