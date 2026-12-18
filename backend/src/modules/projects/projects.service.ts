@@ -19,7 +19,6 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 
 export type ProjectUploadFiles = {
   bannerImage?: CdnFile[];
-  contentImage?: CdnFile[];
   galleryImages?: CdnFile[];
 };
 
@@ -63,10 +62,6 @@ export class ProjectsService {
             completionStatus: dto.completionStatus?.trim(),
             serviceScope: dto.serviceScope?.trim(),
             shortDescription: dto.shortDescription?.trim(),
-            contentBeforeImage: dto.contentBeforeImage ?? null,
-            contentAfterImage: dto.contentAfterImage ?? null,
-            contentImageUrl:
-              media.contentUrl ?? dto.contentImageUrl?.trim() ?? null,
             bannerImageUrl:
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
@@ -161,8 +156,6 @@ export class ProjectsService {
             completionStatus: nullableTrim(dto.completionStatus),
             serviceScope: nullableTrim(dto.serviceScope),
             shortDescription: nullableTrim(dto.shortDescription),
-            contentBeforeImage: dto.contentBeforeImage,
-            contentAfterImage: dto.contentAfterImage,
             ...(dto.sections !== undefined
               ? { sections: dto.sections as Prisma.InputJsonValue }
               : {}),
@@ -218,15 +211,11 @@ export class ProjectsService {
 
   private async uploadMediaFiles(files: ProjectUploadFiles) {
     const bannerFile = files.bannerImage?.[0];
-    const contentFile = files.contentImage?.[0];
     const galleryFiles = files.galleryImages ?? [];
 
-    const [bannerUrl, contentUrl, galleryUrls] = await Promise.all([
+    const [bannerUrl, galleryUrls] = await Promise.all([
       bannerFile
         ? this.cdn.upload(bannerFile, 'projects/banners', 'image')
-        : Promise.resolve(undefined),
-      contentFile
-        ? this.cdn.upload(contentFile, 'projects/content', 'image')
         : Promise.resolve(undefined),
       Promise.all(
         galleryFiles.map((file) =>
@@ -237,11 +226,10 @@ export class ProjectsService {
 
     const uploadedUrls = [
       ...(bannerUrl ? [bannerUrl] : []),
-      ...(contentUrl ? [contentUrl] : []),
       ...galleryUrls,
     ];
 
-    return { bannerUrl, contentUrl, galleryUrls, uploadedUrls };
+    return { bannerUrl, galleryUrls, uploadedUrls };
   }
 
   private async prepareMediaUpdate(
@@ -253,7 +241,7 @@ export class ProjectsService {
     const oldUrlsToDelete: string[] = [];
     const mediaData: Pick<
       Prisma.ProjectUpdateInput,
-      'bannerImageUrl' | 'contentImageUrl' | 'galleryImages'
+      'bannerImageUrl' | 'galleryImages'
     > = {};
 
     if (media.bannerUrl) {
@@ -266,18 +254,6 @@ export class ProjectsService {
       }
     } else if (dto.bannerImageUrl !== undefined) {
       mediaData.bannerImageUrl = nullableTrim(dto.bannerImageUrl);
-    }
-
-    if (media.contentUrl) {
-      mediaData.contentImageUrl = media.contentUrl;
-      if (
-        existing.contentImageUrl &&
-        existing.contentImageUrl !== media.contentUrl
-      ) {
-        oldUrlsToDelete.push(existing.contentImageUrl);
-      }
-    } else if (dto.contentImageUrl !== undefined) {
-      mediaData.contentImageUrl = nullableTrim(dto.contentImageUrl);
     }
 
     if (dto.galleryImages !== undefined || media.galleryUrls.length > 0) {

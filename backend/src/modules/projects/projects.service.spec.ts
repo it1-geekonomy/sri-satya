@@ -28,10 +28,7 @@ const makeProjectRow = (overrides: Record<string, unknown> = {}) => ({
   location: 'Karnataka',
   serviceScope: 'EPC',
   shortDescription: 'Short desc',
-  contentBeforeImage: 'Before image content',
-  contentAfterImage: 'After image content',
   bannerImageUrl: 'https://cdn.example.com/projects/banners/banner.webp',
-  contentImageUrl: 'https://cdn.example.com/projects/content/content.webp',
   galleryImages: ['https://cdn.example.com/projects/gallery/1.webp'],
   status: PrismaContentStatus.draft,
   createdAt: new Date('2026-12-04T10:00:00.000Z'),
@@ -112,7 +109,7 @@ describe('ProjectsService', () => {
               slug: 'highway-corridor',
               category: 'Highways',
             },
-            { contentImage: [makeFile('content.webp')] },
+            { bannerImage: [makeFile('banner.webp')] },
           ),
         ConflictException,
       );
@@ -164,28 +161,21 @@ describe('ProjectsService', () => {
         {
           title: ' Highway Corridor ',
           category: ' Highways ',
-          contentBeforeImage: 'Before text',
-          contentAfterImage: 'After text',
           status: ContentStatus.PUBLISHED,
         },
         {
           bannerImage: [makeFile('banner.webp')],
-          contentImage: [makeFile('content.webp')],
           galleryImages: [makeFile('g1.webp')],
         },
       );
 
-      assert.equal(cdnMock.upload.mock.callCount(), 3);
+      assert.equal(cdnMock.upload.mock.callCount(), 2);
       assert.equal(
         cdnMock.upload.mock.calls[0].arguments[1],
         'projects/banners',
       );
       assert.equal(
         cdnMock.upload.mock.calls[1].arguments[1],
-        'projects/content',
-      );
-      assert.equal(
-        cdnMock.upload.mock.calls[2].arguments[1],
         'projects/gallery',
       );
 
@@ -196,12 +186,6 @@ describe('ProjectsService', () => {
       assert.equal(createArg.data.title, 'Highway Corridor');
       assert.equal(createArg.data.slug, 'highway-corridor-2');
       assert.equal(createArg.data.category, 'Highways');
-      assert.equal(createArg.data.contentBeforeImage, 'Before text');
-      assert.equal(createArg.data.contentAfterImage, 'After text');
-      assert.equal(
-        createArg.data.contentImageUrl,
-        'https://cdn.example.com/projects/content/ct.webp',
-      );
       assert.equal('displayOrder' in createArg.data, false);
       assert.equal(createArg.data.status, PrismaContentStatus.published);
     });
@@ -221,7 +205,7 @@ describe('ProjectsService', () => {
 
       const res = await service.create(
         { title: 'Draft Project', category: 'Highways' },
-        { contentImage: [makeFile('content.webp')] },
+        { bannerImage: [makeFile('banner.webp')] },
       );
 
       assert.equal(prismaMock.project.findFirst.mock.callCount(), 0);
@@ -246,7 +230,7 @@ describe('ProjectsService', () => {
         () =>
           service.create(
             { title: 'Highway Corridor', category: 'Highways' },
-            { contentImage: [makeFile('content.webp')] },
+            { bannerImage: [makeFile('banner.webp')] },
           ),
         /DB write failed/,
       );
@@ -447,18 +431,16 @@ describe('ProjectsService', () => {
         },
         {
           bannerImage: [makeFile('new-banner.webp')],
-          contentImage: [makeFile('new-content.webp')],
           galleryImages: [makeFile('added.webp')],
         },
       );
 
       assert.equal(cdnMock.replace.mock.callCount(), 0);
-      assert.equal(cdnMock.upload.mock.callCount(), 3);
+      assert.equal(cdnMock.upload.mock.callCount(), 2);
       assert.deepEqual(
         cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
         [
           'https://cdn.example.com/projects/banners/banner.webp',
-          'https://cdn.example.com/projects/content/content.webp',
           'https://cdn.example.com/projects/gallery/remove.webp',
         ],
       );
@@ -487,7 +469,7 @@ describe('ProjectsService', () => {
           service.update(
             existing.id,
             { title: 'Updated Corridor' },
-            { contentImage: [makeFile('new-content.webp')] },
+            { bannerImage: [makeFile('new-banner.webp')] },
           ),
         /DB update failed/,
       );

@@ -48,7 +48,20 @@ function sanitizeBasicHtml(html: string): string {
 const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   createdAt: "Created On",
   updatedAt: "Last Updated",
+  inquiryType: "Inquiry Type",
+  resumeUrl: "Resume",
+  position: "Position Applying For",
 };
+
+const LINK_KEYS = new Set(["resumeUrl"]);
+
+function formatInquiryType(value: unknown): string {
+  if (value === "job") return "Careers / Job Application";
+  if (value === "enquiry") return "Contact Us Enquiry";
+  return value !== undefined && value !== null && value !== ""
+    ? String(value)
+    : "—";
+}
 
 type ScopeItem = { title?: string; description?: string };
 
@@ -278,6 +291,17 @@ export function CmsDetailView({
               <dd className="font-45-light text-sm break-words whitespace-pre-wrap text-[#202020]">
                 {key === "status" ? (
                   <CmsStatusBadge status={value} />
+                ) : key === "inquiryType" ? (
+                  formatInquiryType(value)
+                ) : LINK_KEYS.has(key) && typeof value === "string" && value ? (
+                  <a
+                    href={value}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-55-roman text-[#6b1720] underline underline-offset-2 break-all"
+                  >
+                    View / Download Resume
+                  </a>
                 ) : isDate ? (
                   formatCmsDate(value)
                 ) : key === "scopeItems" ? (

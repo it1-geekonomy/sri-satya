@@ -117,9 +117,6 @@ model Project {
   completionStatus String?       @map("completion_status") @db.VarChar(100)
   serviceScope     String?       @map("service_scope") @db.VarChar(255)
   shortDescription   String?       @map("short_description") @db.Text
-  contentBeforeImage String?       @map("content_before_image") @db.Text
-  contentAfterImage  String?       @map("content_after_image") @db.Text
-  contentImageUrl    String?       @map("content_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
   sections         Json          @default("[]") @db.JsonB
@@ -161,17 +158,22 @@ model LegalDocument {
 }
 
 model LeadsContact {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  fullName  String    @map("full_name") @db.VarChar(255)
-  email     String    @db.VarChar(255)
-  phone     String?   @db.VarChar(20)
-  message   String    @db.Text
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName    String    @map("full_name") @db.VarChar(255)
+  email       String    @db.VarChar(255)
+  phone       String?   @db.VarChar(20)
+  message     String    @db.Text
+  /// enquiry | job
+  inquiryType String    @default("enquiry") @map("inquiry_type") @db.VarChar(30)
+  position    String?   @db.VarChar(255)
+  resumeUrl   String?   @map("resume_url") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
 
   @@index([createdAt], map: "idx_leads_contact_created_at")
   @@index([deletedAt], map: "idx_leads_contact_deleted_at")
+  @@index([inquiryType], map: "idx_leads_contact_inquiry_type")
   @@map("leads_contact")
 }
 

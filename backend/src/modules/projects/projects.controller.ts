@@ -35,7 +35,6 @@ import { ProjectsService, ProjectUploadFiles } from './projects.service';
 
 const PROJECT_UPLOAD_FIELDS = [
   { name: 'bannerImage', maxCount: 1 },
-  { name: 'contentImage', maxCount: 1 },
   { name: 'galleryImages', maxCount: 20 },
 ];
 
@@ -47,10 +46,7 @@ const PROJECT_FORM_PROPERTIES = {
   location: { type: 'string', example: 'Karnataka, India' },
   serviceScope: { type: 'string', example: 'EPC / Civil Infrastructure' },
   shortDescription: { type: 'string' },
-  contentBeforeImage: { type: 'string' },
-  contentAfterImage: { type: 'string' },
   bannerImage: { type: 'string', format: 'binary' },
-  contentImage: { type: 'string', format: 'binary' },
   galleryImages: {
     type: 'array',
     items: { type: 'string', format: 'binary' },
