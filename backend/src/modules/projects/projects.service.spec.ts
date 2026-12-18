@@ -27,7 +27,6 @@ const makeProjectRow = (overrides: Record<string, unknown> = {}) => ({
   clientName: 'NHAI',
   location: 'Karnataka',
   serviceScope: 'EPC',
-  projectCostCrore: new Prisma.Decimal('245.50'),
   shortDescription: 'Short desc',
   contentBeforeImage: 'Before image content',
   contentAfterImage: 'After image content',
@@ -165,7 +164,6 @@ describe('ProjectsService', () => {
         {
           title: ' Highway Corridor ',
           category: ' Highways ',
-          projectCostCrore: 245.5,
           contentBeforeImage: 'Before text',
           contentAfterImage: 'After text',
           status: ContentStatus.PUBLISHED,
@@ -206,7 +204,6 @@ describe('ProjectsService', () => {
       );
       assert.equal('displayOrder' in createArg.data, false);
       assert.equal(createArg.data.status, PrismaContentStatus.published);
-      assert.equal(result.projectCostCrore, 245.5);
     });
 
     it('creates draft projects without a display order field', async () => {

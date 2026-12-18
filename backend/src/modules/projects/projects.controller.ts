@@ -46,7 +46,6 @@ const PROJECT_FORM_PROPERTIES = {
   clientName: { type: 'string', example: 'NHAI' },
   location: { type: 'string', example: 'Karnataka, India' },
   serviceScope: { type: 'string', example: 'EPC / Civil Infrastructure' },
-  projectCostCrore: { type: 'number', example: 245.5 },
   shortDescription: { type: 'string' },
   contentBeforeImage: { type: 'string' },
   contentAfterImage: { type: 'string' },
@@ -106,7 +105,7 @@ export class ProjectsController {
   })
   @UseInterceptors(
     FileFieldsInterceptor(PROJECT_UPLOAD_FIELDS, {
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: 20 * 1024 * 1024 },
     }),
   )
   async create(
@@ -177,7 +176,7 @@ export class ProjectsController {
   })
   @UseInterceptors(
     FileFieldsInterceptor(PROJECT_UPLOAD_FIELDS, {
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: 20 * 1024 * 1024 },
     }),
   )
   async update(

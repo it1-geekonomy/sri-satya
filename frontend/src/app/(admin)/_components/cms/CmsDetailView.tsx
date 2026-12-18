@@ -287,6 +287,43 @@ export function CmsDetailView({
                     className="whitespace-normal [&_a]:text-[#6b1720] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#6b1720] [&_blockquote]:pl-3 [&_blockquote]:italic [&_h2]:mt-2 [&_h2]:mb-1 [&_h2]:font-55-roman [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:mb-1 [&_h3]:font-55-roman [&_h3]:text-base [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5"
                     dangerouslySetInnerHTML={{ __html: sanitizeBasicHtml(value) }}
                   />
+                ) : key === "sections" && Array.isArray(value) ? (
+                  value.length === 0 ? (
+                    <span className="text-[#8e8e8e]">—</span>
+                  ) : (
+                    <div className="space-y-3">
+                      {(value as { type?: string; title?: string; content?: string; rows?: { label?: string; value?: string }[]; items?: { label?: string; value?: string }[] }[]).map(
+                        (sec, idx) => (
+                          <div key={idx} className="border border-[#e5e5e2] bg-[#fafaf9] p-3">
+                            <p className="font-55-roman text-xs text-[#6b1720] uppercase">
+                              {sec.title || sec.type || `Section ${idx + 1}`}
+                            </p>
+                            {sec.type === "text" && sec.content && (
+                              <p className="mt-1 text-sm text-[#202020]">{sec.content}</p>
+                            )}
+                            {sec.type === "table" && Array.isArray(sec.rows) && (
+                              <ul className="mt-1.5 space-y-1 text-xs">
+                                {sec.rows.map((r, rIdx) => (
+                                  <li key={rIdx}>
+                                    <span className="font-55-roman">{r.label}:</span> {r.value}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {sec.type === "highlights" && Array.isArray(sec.items) && (
+                              <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
+                                {sec.items.map((it, iIdx) => (
+                                  <span key={iIdx} className="border border-[#e5e5e2] bg-white px-2.5 py-1">
+                                    <strong>{it.value}</strong> — {it.label}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  )
                 ) : value !== undefined && value !== null && value !== "" ? (
                   String(value)
                 ) : (
