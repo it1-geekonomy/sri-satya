@@ -129,31 +129,6 @@ export class CreateProjectDto {
   shortDescription?: string;
 
   @ApiPropertyOptional({
-    example: 'Project overview before the content image...',
-  })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  contentBeforeImage?: string;
-
-  @ApiPropertyOptional({
-    example: 'Engineering milestones after the content image...',
-  })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  contentAfterImage?: string;
-
-  @ApiPropertyOptional({
-    description:
-      'Content image URL (optional if uploading contentImage file via multipart/form-data)',
-  })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  contentImageUrl?: string;
-
-  @ApiPropertyOptional({
     description:
       'Banner image URL (optional if uploading bannerImage file via multipart/form-data)',
   })

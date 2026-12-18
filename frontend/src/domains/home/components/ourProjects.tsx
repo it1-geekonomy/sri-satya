@@ -108,8 +108,10 @@ function ProjectCardContent({
 }
 
 const CARD_BASE =
-  "sticky top-[var(--projects-top)] h-[min(calc(100svh_-_var(--projects-top)_-_24px),620px)] overflow-hidden bg-white md:aspect-[1180/500] md:h-auto md:max-h-[calc(100svh_-_var(--projects-top)_-_16px)] [@media(max-height:500px)]:static [@media(max-height:500px)]:h-auto";
-
+  "sticky top-[var(--projects-top)] h-[min(calc(100svh_-_var(--projects-top)_-_24px),620px)] overflow-hidden bg-white " +
+  "md:h-auto md:max-h-[calc(100svh_-_var(--projects-top)_-_16px)] " +
+  "lg:aspect-[1180/500] " +
+  "[@media(max-height:500px)]:static [@media(max-height:500px)]:h-auto";
 function ProjectCard({ project }: { project: HomeProject }) {
   return (
     <article className={`${CARD_BASE} border border-black`}>
