@@ -168,7 +168,7 @@ export default function HomeOurProjects() {
       </div>
 
       {/* Card stack: data-no-anim keeps PageTransition away, so the sticky cards stay untouched */}
-      <div className="flex flex-col gap-[clamp(24px,4vw,64px)]">
+      <div data-no-anim className="flex flex-col gap-[clamp(24px,4vw,64px)]">
         {HOME_PROJECTS.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
