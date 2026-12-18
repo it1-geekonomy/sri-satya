@@ -30,19 +30,24 @@ export function ProjectCard({ project }: ProjectCardProps) {
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-5 px-5 pt-6 pb-5 sm:flex-row sm:justify-between md:flex-col xl:flex-row lg:pt-8 lg:pr-6 lg:pl-8 2xl:pt-10 2xl:pb-4 2xl:pl-10">
-        <div className="min-w-0 flex-1">
+      {/* Title uses the full card width; only the client/location row shares its line with the button.
+          Top part grows (flex-1) so the client/location + button row sits at the bottom of every card. */}
+      <div className="flex flex-1 flex-col px-5 pt-6 pb-5 lg:pt-8 lg:pr-6 lg:pl-8 2xl:pt-10 2xl:pb-4 2xl:pl-10">
+        <div className="flex-1">
           <Typography variant="caption-3" as="span" className="inline-flex bg-[#ebebeb] px-4 py-2.5 font-55-roman tracking-[0.04em] text-[#000000] 2xl:px-10">
             {category}
           </Typography>
 
-          <Typography variant="heading-6" as="h3" className="mt-2 font-55-roman uppercase text-[#000000]">
+          {/* text-wrap: fill each line as far as it goes (the variant's text-pretty moves words down early). */}
+          <Typography variant="heading-6" as="h3" className="mt-2 font-55-roman uppercase text-wrap text-[#000000]">
             {title}
           </Typography>
+        </div>
 
-          {/* Side by side when there is room; location moves under client name on very narrow screens. */}
-          <dl className="mt-3.5 flex flex-wrap gap-x-8 gap-y-3">
-            <div>
+        <div className="mt-3.5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between md:flex-col md:items-stretch xl:flex-row xl:items-end">
+          {/* Always two columns side by side (same in every card); a long name wraps inside its own column. */}
+          <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-8">
+            <div className="min-w-0 break-words">
               <Typography variant="caption-1" as="dt" className="font-55-roman text-[#676767]">
                 client name:
               </Typography>
@@ -50,7 +55,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 {clientName}
               </Typography>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 break-words">
               <Typography variant="caption-1" as="dt" className="font-55-roman text-[#676767]">
                 location:
               </Typography>
@@ -59,11 +64,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
               </Typography>
             </div>
           </dl>
-        </div>
 
-        <ArrowButton as="span" hoverWith="group" className="mt-auto self-end xl:mb-2">
-          Read more
-        </ArrowButton>
+          {/* Same line as client/location (sm, xl+) → right, bottom level with the text. Own line below (phone, md–lg) → left. */}
+          <ArrowButton as="span" hoverWith="group" className="shrink-0 self-start sm:self-end md:self-start xl:self-end">
+            Read more
+          </ArrowButton>
+        </div>
       </div>
     </Link>
   );
