@@ -13,3 +13,16 @@ export type TeamApiItem = {
   designation: string;
   teamImageUrl: string;
 };
+
+/** Certificate image as shown in the Certifications row. */
+export type Certificate = {
+  id: string;
+  src: string;
+  alt: string;
+};
+
+/** Backend `Certification` item from GET /api/certifications/public (only the fields we use). */
+export type CertificationApiItem = {
+  id: string;
+  certificateImageUrl: string;
+};

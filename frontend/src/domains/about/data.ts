@@ -71,18 +71,5 @@ export const CERTIFICATIONS = {
   eyebrow: "OUR CREDENTIALS",
   title: "CERTIFICATIONS",
   text: "Adhering to globally recognised standards in quality, safety and environmental management across our projects.",
-  items: [
-    {
-      src: img("image 7.png"),
-      width: 509,
-      height: 294,
-      alt: "ISO 9001:2015 Quality Management System — certified for a robust quality management system and consistent project delivery.",
-    },
-    {
-      src: img("image 9.png"),
-      width: 509,
-      height: 294,
-      alt: "ISO 45001:2018 Occupational Health & Safety Management System — certified for maintaining high standards of occupational health and safety at project sites.",
-    },
-  ],
+  // Certificate images come from the CMS (admin → Certifications) — see ./api.ts
 } as const;
