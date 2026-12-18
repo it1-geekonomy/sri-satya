@@ -1,8 +1,9 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import * as assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
-import { ContentStatus as PrismaContentStatus } from '@prisma/client';
+import { CdnService } from '../../common/storage/cdn.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LeadsContactService } from './leads-contact.service';
 
@@ -18,6 +19,10 @@ describe('LeadsContactService', () => {
       update: ReturnType<typeof mock.fn>;
     };
   };
+  let cdn: {
+    upload: ReturnType<typeof mock.fn>;
+    delete: ReturnType<typeof mock.fn>;
+  };
 
   const lead = {
     id: '11111111-1111-4111-8111-111111111111',
@@ -25,7 +30,9 @@ describe('LeadsContactService', () => {
     email: 'john@example.com',
     phone: '+14155552671',
     message: 'Please contact me about your services.',
-      status: PrismaContentStatus.draft,
+    inquiryType: 'enquiry',
+    position: null,
+    resumeUrl: null,
     createdAt: new Date('2026-12-05T10:00:00.000Z'),
     updatedAt: new Date('2026-12-05T10:00:00.000Z'),
     deletedAt: null,
@@ -44,24 +51,36 @@ describe('LeadsContactService', () => {
         update: mock.fn(),
       },
     };
+    cdn = {
+      upload: mock.fn(async () => 'https://cdn.example.com/leads/resumes/cv.pdf'),
+      delete: mock.fn(async () => undefined),
+    };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         LeadsContactService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: () => '',
+          },
+        },
+        { provide: CdnService, useValue: cdn },
       ],
     }).compile();
     service = moduleRef.get(LeadsContactService);
   });
 
-  it('creates a lead and normalizes the email address', async () => {
+  it('creates an enquiry lead and normalizes the email address', async () => {
     prisma.leadsContact.create.mock.mockImplementation(async () => lead);
 
     const result = await service.create({
       fullName: lead.fullName,
       email: 'JOHN@EXAMPLE.COM',
-      phone: lead.phone,
+      phone: lead.phone ?? undefined,
       message: lead.message,
+      inquiryType: 'enquiry',
     });
 
     assert.deepEqual(result, lead);
@@ -71,8 +90,62 @@ describe('LeadsContactService', () => {
         email: lead.email,
         phone: lead.phone,
         message: lead.message,
+        inquiryType: 'enquiry',
+        position: null,
+        resumeUrl: null,
       },
     });
+    assert.equal(cdn.upload.mock.callCount(), 0);
+  });
+
+  it('creates a job application with resume upload', async () => {
+    const jobLead = {
+      ...lead,
+      inquiryType: 'job',
+      position: 'Site Engineer',
+      resumeUrl: 'https://cdn.example.com/leads/resumes/cv.pdf',
+      message: 'I have 5 years of site experience.',
+    };
+    prisma.leadsContact.create.mock.mockImplementation(async () => jobLead);
+
+    const cvFile = {
+      originalname: 'resume.pdf',
+      mimetype: 'application/pdf',
+      buffer: Buffer.from('pdf'),
+      size: 3,
+    };
+
+    const result = await service.create(
+      {
+        fullName: lead.fullName,
+        email: lead.email,
+        message: jobLead.message,
+        inquiryType: 'job',
+        position: 'Site Engineer',
+      },
+      cvFile,
+    );
+
+    assert.deepEqual(result, jobLead);
+    assert.equal(cdn.upload.mock.callCount(), 1);
+    assert.deepEqual(cdn.upload.mock.calls[0].arguments.slice(1), [
+      'leads/resumes',
+      'document',
+    ]);
+  });
+
+  it('rejects job applications without a resume', async () => {
+    await assert.rejects(
+      () =>
+        service.create({
+          fullName: lead.fullName,
+          email: lead.email,
+          message: 'About me',
+          inquiryType: 'job',
+          position: 'Site Engineer',
+        }),
+      BadRequestException,
+    );
   });
 
   it('filters and paginates active leads with trimmed search', async () => {
@@ -97,6 +170,8 @@ describe('LeadsContactService', () => {
           { email: { contains: 'John', mode: 'insensitive' } },
           { phone: { contains: 'John', mode: 'insensitive' } },
           { message: { contains: 'John', mode: 'insensitive' } },
+          { position: { contains: 'John', mode: 'insensitive' } },
+          { inquiryType: { contains: 'John', mode: 'insensitive' } },
         ],
       },
       orderBy: [{ createdAt: 'desc' }],

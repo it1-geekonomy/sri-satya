@@ -23,4 +23,10 @@ export default () => ({
     publicUrl: process.env.R2_PUBLIC_URL ?? '',
     region: process.env.R2_REGION ?? 'auto',
   },
+  resend: {
+    apiKey: process.env.RESEND_API_KEY ?? '',
+    from: process.env.RESEND_FROM ?? '',
+    to: process.env.CONTACT_NOTIFICATION_EMAIL ?? '',
+    jobTo: process.env.JOB_NOTIFICATION_EMAIL ?? '',
+  },
 });

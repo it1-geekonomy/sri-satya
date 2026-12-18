@@ -222,13 +222,15 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
         moduleKey={moduleKey}
         segment="list"
         actions={
-          <Link
-            href={`${config.basePath}/create`}
-            className="inline-flex h-9 w-full max-w-[16.5rem] items-center justify-center bg-[#6b1720] px-3 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#531118] sm:h-10 sm:w-auto sm:max-w-none sm:px-4 sm:text-xs sm:tracking-[0.06em]"
-          >
-            <span className="sm:hidden">+ Create</span>
-            <span className="hidden sm:inline">{`Create ${config.singularTitle}`}</span>
-          </Link>
+          config.allowCreate === false ? undefined : (
+            <Link
+              href={`${config.basePath}/create`}
+              className="inline-flex h-9 w-full max-w-[16.5rem] items-center justify-center bg-[#6b1720] px-3 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#531118] sm:h-10 sm:w-auto sm:max-w-none sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+            >
+              <span className="sm:hidden">+ Create</span>
+              <span className="hidden sm:inline">{`Create ${config.singularTitle}`}</span>
+            </Link>
+          )
         }
       />
 
@@ -400,13 +402,24 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                         </td>
                       );
                     }
+                    const displayValue =
+                      col.key === "inquiryType"
+                        ? value === "job"
+                          ? "Job"
+                          : value === "enquiry"
+                            ? "Enquiry"
+                            : value
+                        : value;
+
                     return (
                       <td
                         key={col.key}
                         className="max-w-[260px] truncate px-4 py-3 font-45-light text-sm text-[#202020]"
                       >
-                        {value !== undefined && value !== null && value !== ""
-                          ? String(value)
+                        {displayValue !== undefined &&
+                        displayValue !== null &&
+                        displayValue !== ""
+                          ? String(displayValue)
                           : "—"}
                       </td>
                     );
