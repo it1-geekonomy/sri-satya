@@ -34,7 +34,7 @@ export default function ProjectGalleryPages({
   };
 
   return (
-    <>
+    <div className="pt-3 md:pt-5 lg:pt-10">
       <ProjectGalleryMobile images={images} title={title} />
       <div className="hidden min-w-0 flex-col gap-6 sm:flex">
         <div
@@ -80,6 +80,6 @@ export default function ProjectGalleryPages({
           onChange={changePage}
         />
       </div>
-    </>
+    </div>
   );
 }

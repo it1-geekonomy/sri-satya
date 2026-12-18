@@ -77,21 +77,23 @@ function BlogCard({ post }: { post: BlogPost }) {
 
 export default function OurBlogs() {
   return (
-<section aria-label={BLOGS_HEADING} className="bg-white pb-[clamp(48px,6vw,110px)] px-[clamp(20px,8.036vw_-_34.3px,120px)]">      
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-        <div>
+    <section aria-label={BLOGS_HEADING} className="bg-white pb-[clamp(48px,6vw,110px)] px-[clamp(20px,8.036vw_-_34.3px,120px)]">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+        <div className="max-sm:w-full max-sm:text-center">
           {/* Label — 55 Roman, tracking 5 */}
-          <Typography as="p" variant="body" className="flex items-center gap-3 font-55-roman tracking-[5] text-black uppercase">
+          <Typography as="p" variant="body" className="flex items-center gap-3 font-55-roman tracking-[5] text-black uppercase max-sm:justify-center">
             <span aria-hidden="true" className="size-2 shrink-0 bg-[#6B1720]" />
             {BLOGS_LABEL}
           </Typography>
 
-          <Typography as="h2" variant="heading-2" className="mt-4 font-55-roman text-black uppercase">
+          <Typography as="h2" variant="heading-2" className="mt-4 font-55-roman text-black uppercase max-sm:text-center">
             {BLOGS_HEADING}
           </Typography>
         </div>
 
-        <OutlineLinkButton href={BLOGS_CTA.href}>{BLOGS_CTA.label}</OutlineLinkButton>
+        <div className="max-sm:flex max-sm:w-full max-sm:justify-center">
+          <OutlineLinkButton href={BLOGS_CTA.href}>{BLOGS_CTA.label}</OutlineLinkButton>
+        </div>
       </div>
 
       <div className="mt-[clamp(28px,3.6vw,64px)]">
