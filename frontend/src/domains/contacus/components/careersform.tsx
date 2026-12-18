@@ -19,6 +19,12 @@ import {
   CONTACT_SUCCESS_COLOR,
   type CONTACT_FORM_FIELDS,
 } from "@/domains/contacus/constants/contact";
+import {
+  ApiError,
+  MAX_CV_SIZE,
+  collectLeadFields,
+  submitLead,
+} from "@/lib/api/leadsContact";
 import FormField from "./FormField";
 
 const fullRow = "sm:col-span-2 lg:col-span-1";
@@ -26,6 +32,7 @@ const SUCCESS_DURATION = 4000; // milliseconds
 
 // Only PDF and Word documents are accepted for the resume
 const RESUME_EXTENSIONS = /\.(pdf|doc|docx)$/i;
+const RESUME_TOO_LARGE = "Resume must be 5MB or smaller.";
 
 type Field = (typeof CONTACT_FORM_FIELDS)[number];
 type InputElement = HTMLInputElement | HTMLTextAreaElement;
@@ -283,6 +290,8 @@ function PositionSelect({
 
 export default function CareersForm() {
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [position, setPosition] = useState("");
   const [customPosition, setCustomPosition] = useState("");
@@ -300,6 +309,7 @@ export default function CareersForm() {
 
   const clear = (id: string) => {
     setSuccess(false);
+    setSubmitError("");
     setErrors((prev) => (prev[id] ? { ...prev, [id]: undefined } : prev));
   };
 
@@ -317,10 +327,11 @@ export default function CareersForm() {
     }
   };
 
-  // Accept only PDF / DOC / DOCX. A wrong file is rejected and the input is emptied.
+  // Accept only PDF / DOC / DOCX up to 5MB. A wrong file is rejected and the input is emptied.
   const handleResumeChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     setSuccess(false);
+    setSubmitError("");
 
     if (!file) {
       setFileName("");
@@ -331,6 +342,13 @@ export default function CareersForm() {
       event.target.value = "";
       setFileName("");
       setErrors((prev) => ({ ...prev, resume: CAREERS_CONTENT.errors.resumeType }));
+      return;
+    }
+
+    if (file.size > MAX_CV_SIZE) {
+      event.target.value = "";
+      setFileName("");
+      setErrors((prev) => ({ ...prev, resume: RESUME_TOO_LARGE }));
       return;
     }
 
@@ -345,9 +363,11 @@ export default function CareersForm() {
     clear("resume");
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
+    if (submitting) return;
+
+    const form = event.currentTarget; // capture before any await
     const next: Record<string, string | undefined> = {};
 
     CAREERS_FIELDS.forEach((field) => {
@@ -364,17 +384,39 @@ export default function CareersForm() {
     const file = (form.elements.namedItem("resume") as HTMLInputElement).files?.[0];
     if (!file) next.resume = CAREERS_CONTENT.errors.resume;
     else if (!RESUME_EXTENSIONS.test(file.name)) next.resume = CAREERS_CONTENT.errors.resumeType;
+    else if (file.size > MAX_CV_SIZE) next.resume = RESUME_TOO_LARGE;
 
     setErrors(next);
-    const valid = Object.keys(next).length === 0;
-    setSuccess(valid);
+    setSubmitError("");
+    setSuccess(false);
+    if (Object.keys(next).length > 0 || !file) return;
 
-    // No API yet: nothing is sent or saved
-    if (valid) {
+    const { fullName, email, phone, message } = collectLeadFields(form, CAREERS_FIELDS);
+    const finalPosition = isOther ? customPosition.trim() : position;
+
+    setSubmitting(true);
+    try {
+      await submitLead({
+        fullName,
+        email,
+        phone: phone || undefined,
+        message,
+        inquiryType: "job",
+        position: finalPosition,
+        cv: file,
+      });
+
       form.reset();
       setPosition("");
       setCustomPosition("");
       setFileName("");
+      setSuccess(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof ApiError ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -536,12 +578,29 @@ export default function CareersForm() {
             as="button"
             variant="body-4"
             type="submit"
-            className="inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black"
+            disabled={submitting}
+            aria-busy={submitting}
+            className={cn(
+              "inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black",
+              "disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
-            {CAREERS_CONTENT.submit}
+            {submitting ? "Submitting..." : CAREERS_CONTENT.submit}
             <span aria-hidden="true">&rarr;</span>
           </Typography>
         </div>
+
+        {submitError && (
+          <Typography
+            as="p"
+            variant="body-4"
+            role="alert"
+            className={cn("font-45-light tracking-normal", fullRow)}
+            style={{ color: CONTACT_ERROR_COLOR }}
+          >
+            {submitError}
+          </Typography>
+        )}
 
         {success && (
           <Typography
