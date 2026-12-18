@@ -4,15 +4,21 @@ import ProjectDetailSection, { ProjectSectionDivider } from "./ProjectDetailSect
 
 export default function ProjectDetails({
   items,
+  heading = "Project Details",
+  headingId = "project-details-heading",
 }: {
   items: ProjectDetailItem[];
+  heading?: string;
+  headingId?: string;
 }) {
+  if (items.length === 0) return null;
+
   return (
     <>
       <ProjectSectionDivider />
       <ProjectDetailSection
-        heading="Project Details"
-        headingId="project-details-heading"
+        heading={heading}
+        headingId={headingId}
       >
         <div className="w-full overflow-x-auto overscroll-x-contain scrollbar-none text-left">
           <dl className="min-w-max w-full md:min-w-0">

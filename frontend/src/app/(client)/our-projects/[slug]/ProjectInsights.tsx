@@ -7,8 +7,12 @@ const ROW_GRID_CLASS =
 
 export default function ProjectInsights({
   items,
+  heading = "Project Insights",
+  headingId = "project-insights-heading",
 }: {
   items?: ProjectDetailItem[];
+  heading?: string;
+  headingId?: string;
 }) {
   if (!items || items.length === 0) return null;
 
@@ -16,8 +20,8 @@ export default function ProjectInsights({
     <>
       <ProjectSectionDivider />
       <ProjectDetailSection
-        heading="Project Insights"
-        headingId="project-insights-heading"
+        heading={heading}
+        headingId={headingId}
       >
         <Typography
           variant="heading-5"

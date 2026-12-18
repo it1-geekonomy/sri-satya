@@ -12,8 +12,10 @@ const GRID_COLUMNS: Record<number, string> = {
 
 export default function KeyHighlights({
   items,
+  heading = "Key Highlights",
 }: {
   items: ProjectHighlightItem[];
+  heading?: string;
 }) {
   if (items.length === 0) return null;
 
@@ -33,7 +35,7 @@ export default function KeyHighlights({
           id="key-highlights-heading"
           className="text-center text-[#201A19] md:text-left"
         >
-          Key Highlights
+          {heading}
         </Typography>
 
         <dl className={cn("mt-6 grid gap-5 md:mt-8 lg:gap-6", gridColsClass)}>

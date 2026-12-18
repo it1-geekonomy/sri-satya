@@ -3,6 +3,8 @@ import { Typography } from "@/lib/Typography";
 import ProjectGalleryPages from "./ProjectGalleryPages";
 
 export default function ProjectGallery({ project }: { project: Project }) {
+  if (project.gallery.length === 0) return null;
+
   return (
     <section
       aria-label={`${project.title} gallery`}
