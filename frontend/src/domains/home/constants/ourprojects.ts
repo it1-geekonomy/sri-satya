@@ -19,7 +19,7 @@ export type HomeProject = {
 };
 
 // Temporary: same route for every project until real pages exist.
-const TEMP_PROJECT_HREF = "/our-projects/foxconn-elephant-project";
+const TEMP_PROJECT_HREF = "/";
 
 export const HOME_PROJECTS: readonly HomeProject[] = [
   {
