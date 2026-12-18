@@ -15,9 +15,16 @@ const IMAGE_TYPES = new Set([
   'image/png',
 ]);
 
-const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const DOCUMENT_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
 
-export type CdnFileKind = 'image';
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+
+export type CdnFileKind = 'image' | 'document';
 
 export type CdnFile = {
   originalname: string;
@@ -136,6 +143,18 @@ export class CdnService {
   private assertValidFile(file: CdnFile, kind: CdnFileKind) {
     if (!file?.buffer?.length) {
       throw new BadRequestException('Uploaded file is empty.');
+    }
+
+    if (kind === 'document') {
+      if (!DOCUMENT_TYPES.has(file.mimetype)) {
+        throw new BadRequestException(
+          'Only PDF or DOC/DOCX resumes are allowed (max 5MB).',
+        );
+      }
+      if (file.size > MAX_DOCUMENT_BYTES) {
+        throw new BadRequestException('Resume must be 5MB or smaller.');
+      }
+      return;
     }
 
     if (!IMAGE_TYPES.has(file.mimetype)) {

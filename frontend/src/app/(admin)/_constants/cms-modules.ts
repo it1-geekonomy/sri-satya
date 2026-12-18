@@ -666,12 +666,24 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsSearch: true,
     allowCreate: false,
     columns: [
+      { key: "inquiryType", label: "Type", kind: "text" },
       { key: "fullName", label: "Full Name", kind: "text" },
       { key: "email", label: "Email", kind: "text" },
       { key: "phone", label: "Phone", kind: "text" },
       { key: "createdAt", label: "Submitted", kind: "date" },
     ],
     fields: [
+      {
+        name: "inquiryType",
+        label: "Inquiry Type",
+        type: "select",
+        requiredOnEdit: true,
+        defaultValue: "enquiry",
+        options: [
+          { label: "Contact Us Enquiry", value: "enquiry" },
+          { label: "Careers / Job Application", value: "job" },
+        ],
+      },
       {
         name: "fullName",
         label: "Full Name",
@@ -695,12 +707,26 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         placeholder: "+91 98435 55666",
       },
       {
+        name: "position",
+        label: "Position Applying For",
+        type: "text",
+        placeholder: "Site Engineer (job applications only)",
+        helperText: "Filled for Careers / job applications.",
+      },
+      {
         name: "message",
-        label: "Message",
+        label: "Message / About Yourself",
         type: "textarea",
         requiredOnCreate: true,
         requiredOnEdit: true,
-        placeholder: "Enquiry details...",
+        placeholder: "Enquiry details or applicant intro...",
+      },
+      {
+        name: "resumeUrl",
+        label: "Resume URL",
+        type: "text",
+        placeholder: "https://...",
+        helperText: "Uploaded resume link for job applications (read-only from public form).",
       },
     ],
   },

@@ -35,7 +35,7 @@ export const SERVICE_LINKS: readonly FooterLink[] = [
 ];
 
 export const CONTACT = {
-  address: "20, 5th Main, Duo Marvel Layout, Ananthapura Gate, Yelahanka, Bengaluru – 560064, Karnataka, India.",
+  address: "#372/373, 1st Floor, 13th 'A' Main, 80 Feet Road, Opp: Cambridge Public School Yelahanka New Town, Bangalore - 560064.",
   phone: { label: "+91 98435 55666", href: "tel:+919843555666" },
   email: { label: "contact@srisatya.in", href: "mailto:contact@srisatya.in" },
 } as const;
