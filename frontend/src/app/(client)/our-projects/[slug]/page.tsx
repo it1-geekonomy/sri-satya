@@ -6,6 +6,7 @@ import {
   projects,
 } from "@/shared/constants/ourprojectslug";
 import ProjectInfo from "@/app/(client)/our-projects/[slug]/ProjectInfo";
+import ProjectSections from "@/app/(client)/our-projects/[slug]/ProjectSections";
 import ProjectGallery from "@/app/(client)/our-projects/[slug]/ProjectGallery";
 import RelatedProjectsHeading from "@/app/(client)/our-projects/[slug]/RelatedProjectsHeading";
 import CTAsection from "@/shared/components/CTAsection";
@@ -65,6 +66,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         alt={project.heroImageAlt}
       />
       <ProjectInfo project={project} />
+      <ProjectSections sections={project.sections} />
       <ProjectGallery project={project} />
       <RelatedProjectsHeading projects={relatedProjects} />
       <CTAsection />

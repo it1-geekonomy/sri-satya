@@ -12,6 +12,7 @@ import type {
   CmsModuleConfig,
 } from "../../_constants/cms-modules";
 import { RichTextEditor } from "./RichTextEditor";
+import { ProjectSectionsBuilder } from "./ProjectSectionsBuilder";
 import { formatDateInputValue } from "./CmsStatusBadge";
 import { useCmsDialog } from "./CmsDialogProvider";
 import { CmsSelect } from "./CmsSelect";
@@ -99,10 +100,14 @@ function buildInitialTextValues(
     }
     const existing = initialRecord?.[field.name];
     if (existing !== undefined && existing !== null) {
-      result[field.name] =
-        field.type === "date" ? formatDateInputValue(existing) : String(existing);
+      if (field.type === "sections") {
+        result[field.name] = Array.isArray(existing) ? JSON.stringify(existing) : "[]";
+      } else {
+        result[field.name] =
+          field.type === "date" ? formatDateInputValue(existing) : String(existing);
+      }
     } else {
-      result[field.name] = field.defaultValue ?? "";
+      result[field.name] = field.type === "sections" ? "[]" : (field.defaultValue ?? "");
     }
   }
   return result;
@@ -259,7 +264,7 @@ function SingleFileDropzone({
               Click to upload <span className="font-45-light text-[#626260]">or drag and drop</span>
             </p>
             <p className="font-45-light text-xs text-[#626260]">
-              {helperText ?? "WebP, AVIF, JPEG, or PNG (max 5MB)"}
+              {helperText ?? "WebP, AVIF, JPEG, or PNG (max 20MB)"}
             </p>
           </div>
         )}
@@ -808,7 +813,15 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                 {isRequired && " *"}
               </label>
 
-              {field.type === "richtext" ? (
+              {field.type === "sections" ? (
+                <ProjectSectionsBuilder
+                  disabled={submitting}
+                  value={textValues[field.name] ?? "[]"}
+                  onChange={(nextJson) =>
+                    setTextValues((prev) => ({ ...prev, [field.name]: nextJson }))
+                  }
+                />
+              ) : field.type === "richtext" ? (
                 <RichTextEditor
                   id={`field-${field.name}`}
                   disabled={submitting}

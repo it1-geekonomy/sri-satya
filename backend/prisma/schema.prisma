@@ -113,14 +113,16 @@ model Project {
   category         String        @db.VarChar(100)
   clientName       String?       @map("client_name") @db.VarChar(255)
   location         String?       @db.VarChar(255)
+  sector           String?       @db.VarChar(255)
+  completionStatus String?       @map("completion_status") @db.VarChar(100)
   serviceScope     String?       @map("service_scope") @db.VarChar(255)
-  projectCostCrore Decimal?      @map("project_cost_crore") @db.Decimal(10, 2)
   shortDescription   String?       @map("short_description") @db.Text
   contentBeforeImage String?       @map("content_before_image") @db.Text
   contentAfterImage  String?       @map("content_after_image") @db.Text
   contentImageUrl    String?       @map("content_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
+  sections         Json          @default("[]") @db.JsonB
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
