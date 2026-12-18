@@ -108,6 +108,7 @@ export const CAREERS_CONTENT = {
   resumeAccept: ".pdf,.doc,.docx",
   submit: "Submit application",
   success: "Thank you! Your application has been received.",
+  resumeRemoveLabel: "Remove resume",
   errors: {
     position: "Please select a position.",
     customPosition: "Please enter your position.",

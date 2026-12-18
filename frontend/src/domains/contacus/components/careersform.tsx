@@ -82,6 +82,26 @@ function ChevronIcon({ open }: { open: boolean }) {
   );
 }
 
+function TrashIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-[clamp(16px,1.2vw,22px)]"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
 /* ───────────────────────── Position dropdown ─────────────────────────
    When "Other" is selected, the trigger itself becomes a text input,
    so the typed position replaces the word "Other". */
@@ -226,7 +246,7 @@ function PositionSelect({
           id="career-position-list"
           role="listbox"
           aria-labelledby="career-position-label"
-          className="absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-auto border border-[#E0E0DD] bg-white py-0.5 shadow-lg"
+          className="absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden border border-[#E0E0DD] bg-white py-0.5 shadow-lg"
         >
           {POSITIONS.map((position, index) => {
             const isActive = index === active;
@@ -267,6 +287,7 @@ export default function CareersForm() {
   const [position, setPosition] = useState("");
   const [customPosition, setCustomPosition] = useState("");
   const [fileName, setFileName] = useState("");
+  const resumeRef = useRef<HTMLInputElement>(null);
 
   const isOther = position === OTHER_OPTION;
 
@@ -315,6 +336,13 @@ export default function CareersForm() {
 
     setFileName(file.name);
     setErrors((prev) => ({ ...prev, resume: undefined }));
+  };
+
+  // Dustbin: remove the chosen resume so a new one can be picked
+  const handleResumeRemove = () => {
+    if (resumeRef.current) resumeRef.current.value = "";
+    setFileName("");
+    clear("resume");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -429,6 +457,7 @@ export default function CareersForm() {
         {/* Resume upload */}
         <div className={fullRow}>
           <input
+            ref={resumeRef}
             id="career-resume"
             name="resume"
             type="file"
@@ -436,39 +465,59 @@ export default function CareersForm() {
             className="peer sr-only"
             onChange={handleResumeChange}
           />
-          <label
-            htmlFor="career-resume"
-            className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-[clamp(4px,0.4vw,8px)] border border-dashed px-4 py-[clamp(16px,1.8vw,32px)] text-center transition-colors",
-              "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black",
-              errors.resume ? "border-[#D92D20]" : "border-[#C9C9C5] hover:border-black",
-            )}
-          >
-            {/* Icon on the left of the text */}
-            <span className="flex items-center justify-center gap-[clamp(6px,0.6vw,10px)]">
-              <Image
-                src={CAREERS_CONTENT.resumeIcon}
-                alt=""
-                width={24}
-                height={24}
-                className="size-[clamp(16px,1.2vw,22px)] shrink-0 object-contain"
-              />
+
+          <div className="relative">
+            <label
+              htmlFor="career-resume"
+              className={cn(
+                "flex cursor-pointer flex-col items-center justify-center gap-[clamp(4px,0.4vw,8px)] border border-dashed px-4 py-[clamp(16px,1.8vw,32px)] text-center transition-colors",
+                "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black",
+                // Leave room for the dustbin so long file names never run under it
+                fileName && "px-[clamp(40px,3.2vw,56px)]",
+                errors.resume ? "border-[#D92D20]" : "border-[#C9C9C5] hover:border-black",
+              )}
+            >
+              {/* Icon on the left of the text */}
+              <span className="flex max-w-full items-center justify-center gap-[clamp(6px,0.6vw,10px)]">
+                <Image
+                  src={CAREERS_CONTENT.resumeIcon}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-[clamp(16px,1.2vw,22px)] shrink-0 object-contain"
+                />
+                <Typography
+                  as="span"
+                  variant="body"
+                  className="min-w-0 truncate font-55-roman leading-6 tracking-normal text-[#202020]"
+                >
+                  {fileName || CAREERS_CONTENT.resumeLabel}
+                </Typography>
+              </span>
               <Typography
                 as="span"
-                variant="body"
-                className="font-55-roman leading-6 tracking-normal text-[#202020]"
+                variant="caption-1"
+                className="font-45-light tracking-normal text-[#7C8B93] normal-case"
               >
-                {fileName || CAREERS_CONTENT.resumeLabel}
+                {CAREERS_CONTENT.resumeHint}
               </Typography>
-            </span>
-            <Typography
-              as="span"
-              variant="caption-1"
-              className="font-45-light tracking-normal text-[#7C8B93] normal-case"
-            >
-              {CAREERS_CONTENT.resumeHint}
-            </Typography>
-          </label>
+            </label>
+
+            {/* Red dustbin: shown only after a file is chosen */}
+            {fileName && (
+              <button
+                type="button"
+                onClick={handleResumeRemove}
+                aria-label={CAREERS_CONTENT.resumeRemoveLabel}
+                title={CAREERS_CONTENT.resumeRemoveLabel}
+                className="absolute right-[clamp(10px,1vw,16px)] top-1/2 flex -translate-y-1/2 items-center justify-center p-1 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D92D20]"
+                style={{ color: CONTACT_ERROR_COLOR }}
+              >
+                <TrashIcon />
+              </button>
+            )}
+          </div>
+
           {errors.resume && (
             <Typography
               as="p"
