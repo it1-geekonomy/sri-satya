@@ -339,6 +339,8 @@ describe('ProjectsService', () => {
         category: true,
         clientName: true,
         sector: true,
+        location: true,
+        bannerImageUrl: true,
       });
       assert.deepEqual(res.data, [
         {
@@ -348,6 +350,8 @@ describe('ProjectsService', () => {
           category: row.category,
           clientName: row.clientName,
           sector: 'Infrastructure',
+          location: row.location,
+          bannerImageUrl: row.bannerImageUrl,
         },
       ]);
     });

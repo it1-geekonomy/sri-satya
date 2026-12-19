@@ -12,3 +12,15 @@ export type BlogSummary = {
   shortDescription: string;
   cardImageUrl: string;
 };
+
+/** Backend `Blog` item from GET /api/blogs/public (only the fields we use). */
+export type BlogApiItem = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  blogDate: string;
+  shortDescription: string | null;
+  bannerImageUrl: string | null;
+  contentImageUrl: string | null;
+};

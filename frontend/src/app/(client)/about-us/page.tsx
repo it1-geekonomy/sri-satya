@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function AboutUsPage() {
   return (
     <>
-      <PageBanner image={ABOUT_BANNER.image} title={ABOUT_BANNER.title} />
+      <PageBanner image={ABOUT_BANNER.image} mobileImage={ABOUT_BANNER.mobileImage} title={ABOUT_BANNER.title} />
       <WhoWeAre />
       <PurposeValues />
       <LeadershipTeam />
