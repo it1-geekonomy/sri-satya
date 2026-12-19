@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function BlogsPage() {
   return (
     <>
-      <PageBanner image={BLOGS_BANNER.image} title={BLOGS_BANNER.title} />
+      <PageBanner image={BLOGS_BANNER.image} mobileImage={BLOGS_BANNER.mobileImage} title={BLOGS_BANNER.title} />
       <BlogsSection />
       <CTAsection />
     </>

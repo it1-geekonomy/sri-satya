@@ -2,13 +2,14 @@
  * Static content for the About Us page (Figma "Final UI" → About us).
  * Text is written as it is typed in Figma; the Figma "Case" setting
  * (Title / Uppercase / Lowercase) is applied with a class in each component.
+ * Images are served from the Cloudflare R2 CDN (uploaded via /api/website-images).
  */
-
-const img = (file: string) => `/images/about us/${file}`;
 
 export const ABOUT_BANNER = {
   title: "ABOUT US",
-  image: "/images/banners/about-us.png",
+  image: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664227469-ppkgz-rectangle-1-5-.webp",
+  /** Below 640px. */
+  mobileImage: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664330138-5gbvr-rectangle-1-6-.webp",
 } as const;
 
 export const WHO_WE_ARE = {
@@ -20,9 +21,9 @@ export const WHO_WE_ARE = {
   ],
   /** One photo split into three panels: left, centre (taller), right. */
   collage: {
-    left: { src: img("Rectangle 25.png"), width: 222, height: 472 },
-    center: { src: img("Rectangle 17.png"), width: 270, height: 572 },
-    right: { src: img("Rectangle 26.png"), width: 222, height: 472 },
+    left: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663371449-kalpm-rectangle-25-16-.webp", width: 222, height: 472 },
+    center: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663464927-ztdws-rectangle-17-1-.webp", width: 270, height: 572 },
+    right: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663528261-805ag-rectangle-26-2-.webp", width: 222, height: 472 },
     alt: "Engineer in a hard hat reviewing building plans at a construction site",
   },
 } as const;
@@ -33,17 +34,17 @@ export const PURPOSE_VALUES = {
     {
       title: "OUR VISION",
       text: "To become a trusted leader in the construction industry by creating exceptional, sustainable, and enduring structures that shape communities, inspire progress, and contribute to a better tomorrow.",
-      image: { src: img("Rectangle 25 (1).png"), alt: "Tower crane over a building under construction at sunset" },
+      image: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663709560-0qnpc-rectangle-25-17-.webp", alt: "Tower crane over a building under construction at sunset" },
     },
     {
       title: "OUR MISSION",
       text: "To deliver high-quality construction projects through engineering excellence, innovative practices, and disciplined execution while maintaining the highest standards of craftsmanship, safety, and client satisfaction.",
-      image: { src: img("Rectangle 26 (1).png"), alt: "Two site engineers in safety vests reviewing a multi-storey building" },
+      image: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663855559-i8e9k-rectangle-26-3-.webp", alt: "Two site engineers in safety vests reviewing a multi-storey building" },
     },
     {
       title: "OUR VALUES",
       text: "We believe in building lasting relationships through integrity, transparency, quality, and commitment. Every project reflects our dedication to excellence, responsible practices, and creating structures that stand the test of time.",
-      image: { src: img("Rectangle 27 (1).png"), alt: "White safety helmet and rolled blueprints on a construction site" },
+      image: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663917026-dpamu-rectangle-27-2-.webp", alt: "White safety helmet and rolled blueprints on a construction site" },
     },
   ],
 } as const;

@@ -2,8 +2,9 @@
 
 export const PROJECTS_BANNER = {
   title: "Our Projects",
-  image: "/images/banners/our-projects.png",
-  mobileImage: "/images/banners/our-projects-mobile.png",
+  image: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664516392-9y6cq-rectangle-1-7-.webp",
+  /** Below 640px. */
+  mobileImage: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664566343-n8393-rectangle-1-8-.webp",
 } as const;
 
 export const PROJECTS_SECTION = {

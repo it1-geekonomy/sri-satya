@@ -9,7 +9,9 @@ const card = (slug: string) => `/images/blogs/${slug}/card.png`;
 
 export const BLOGS_BANNER = {
   title: "Blogs",
-  image: "/images/banners/blogs.png",
+  image: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664624230-8mdog-rectangle-1-9-.webp",
+  /** Below 640px. */
+  mobileImage: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664692255-6o8am-rectangle-1-10-.webp",
 } as const;
 
 /** How many cards show at first, and how many more each "Load more" click adds. */
