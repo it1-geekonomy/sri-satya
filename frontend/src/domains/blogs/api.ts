@@ -82,7 +82,7 @@ export async function getBlogDetail(
     blog: {
       slug: result.slug,
       title: result.title,
-      subtitle: result.shortDescription ?? "",
+      subtitle: "", // Short Description is for the blog card only; the details page starts with Content Before Image
       // Figma: the detail banner is the same photo as the blog card (CMS "Banner Image"). Upload it large (≈1920px wide).
       heroImage: result.bannerImageUrl ?? BLOGS_BANNER.image,
       heroImageAlt: "",
