@@ -35,8 +35,34 @@ export async function getBlogsPage(
   };
 }
 
+/** How many cards "Explore Insights" shows (Figma: 3). */
+const RELATED_COUNT = 3;
+
 /**
- * One published blog by slug + up to 3 related blogs: /api/blogs/public/:slug.
+ * Explore Insights cards: the backend's same-category blogs first; if fewer than 3,
+ * fill up with the latest published blogs (Figma mixes categories). Never the current blog, never twice.
+ */
+async function getRelatedBlogs(current: BlogDetailApiItem): Promise<BlogSummary[]> {
+  const sameCategory = (current.related?.data ?? []).map(toBlogSummary);
+  const cards = sameCategory.filter((blog): blog is BlogSummary => blog !== null);
+  if (cards.length >= RELATED_COUNT) return cards.slice(0, RELATED_COUNT);
+
+  // Only when needed: one extra call for the newest blogs (a few spare, in case some have no image or are already shown).
+  const latest = await getPublicPage<BlogApiItem>(`/blogs/public?page=1&limit=${RELATED_COUNT + 5}`);
+  const used = new Set([current.slug, ...cards.map((blog) => blog.slug)]);
+  for (const item of latest?.data ?? []) {
+    if (cards.length >= RELATED_COUNT) break;
+    const card = toBlogSummary(item);
+    if (card && !used.has(card.slug)) {
+      cards.push(card);
+      used.add(card.slug);
+    }
+  }
+  return cards;
+}
+
+/**
+ * One published blog by slug + up to 3 Explore Insights blogs: /api/blogs/public/:slug.
  * "not-found" if there is no published blog with that slug, null if the API is down. Browser only.
  */
 export async function getBlogDetail(
@@ -62,8 +88,6 @@ export async function getBlogDetail(
       heroImageAlt: "",
       content,
     },
-    related: (result.related?.data ?? [])
-      .map(toBlogSummary)
-      .filter((blog): blog is BlogSummary => blog !== null),
+    related: await getRelatedBlogs(result),
   };
 }
