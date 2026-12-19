@@ -1,9 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev",
+        pathname: "/website/**",
+      },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -34,8 +34,8 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       "Industrial Buildings, Structural Works And Associated Building Services, Delivered With A Focus On Quality, Safety And Disciplined Execution.",
     tags: ["Industrial Buildings", "Structural Works"],
     images: [
-      { src: "/ourserviceshome/service1.png", alt: "Steel-framed industrial building under construction" },
-      { src: "/ourserviceshome/service11.png", alt: "Engineers reviewing plans on an industrial site" },
+      { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663984325-dhgfb-service-photography.webp",alt: "Steel-framed industrial building under construction" },
+      { src:   "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664459194-gzmpu-rectangle-19-1-.webp", alt: "Engineers reviewing plans on an industrial site" },
     ],
     cta: { label: "Discover More", href: "/services/industrial-construction" },
   },
@@ -47,8 +47,8 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       "Residential Structures, Shell And Core Civil Works, And Clubhouse Construction, Delivered With A Focus On Quality, Safety And Disciplined Execution.",
     tags: ["Residential Structures", "Shell & Core Works"],
     images: [
-      { src: "/ourserviceshome/service2.png", alt: "Multi-storey residential building under construction" },
-      { src: "/ourserviceshome/service11.png", alt: "Civil works on a residential site" },
+      { src:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664065014-a4jvc-service-photography-1-.webp", alt: "Multi-storey residential building under construction" },
+      { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664098691-ea2yj-rectangle-20.webp", alt: "Civil works on a residential site" },
     ],
     cta: { label: "Discover More", href: "/services/residential-construction" },
   },
@@ -60,8 +60,8 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       "Site Formation, Road Construction, Cross-Drainage, Stormwater Drainage And Rainwater Harvesting, Delivered With A Focus On Quality, Safety And Disciplined Execution.",
     tags: ["Site Formation", "Road Construction"],
     images: [
-      { src: "/ourserviceshome/service3.png", alt: "Road construction on a development site" },
-      { src: "/ourserviceshome/service11.png", alt: "Stormwater drainage works" },
+      { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664234766-b9r4m-service-photography-2-1-.webp", alt: "Road construction on a development site" },
+      { src:"https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664163812-50vfi-rectangle-21.webp", alt: "Stormwater drainage works" },
     ],
     cta: { label: "Discover More", href: "/services/infrastructure-development" },
   },
@@ -73,8 +73,8 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
       "Electrical Works, Water Supply, Underground Drainage (UGD), HVAC And Related Building Services, Delivered With A Focus On Quality, Safety And Disciplined Execution.",
     tags: ["Electrical Works", "Water Supply"],
     images: [
-      { src: "/ourserviceshome/service4.png", alt: "Electrical and utility installation work" },
-      { src: "/ourserviceshome/service11.png", alt: "HVAC and water supply services in a building" },
+      { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664286242-hav2v-service-photography-4-.webp",alt: "Electrical and utility installation work" },
+      { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664346002-0jce3-rectangle-22-1-.webp", alt: "HVAC and water supply services in a building" },
     ],
     cta: { label: "Discover More", href: "/services/building-services-utilities" },
   },
