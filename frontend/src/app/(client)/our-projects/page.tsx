@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import CTAsection from "@/shared/components/CTAsection";
 import { PageBanner } from "@/shared/components/page-banner/PageBanner";
-import { ProjectsGrid } from "@/domains/projects/components/ProjectsGrid";
-import { PROJECTS, PROJECTS_BANNER, PROJECTS_SECTION } from "@/domains/projects/data";
+import { ProjectsSection } from "@/domains/projects/components/ProjectsSection";
+import { PROJECTS_BANNER } from "@/domains/projects/data";
 
 export const metadata: Metadata = {
   title: "Our Projects",
@@ -14,7 +14,7 @@ export default function OurProjectsPage() {
   return (
     <>
       <PageBanner image={PROJECTS_BANNER.image} mobileImage={PROJECTS_BANNER.mobileImage} title={PROJECTS_BANNER.title} />
-      <ProjectsGrid eyebrow={PROJECTS_SECTION.eyebrow} projects={PROJECTS} />
+      <ProjectsSection />
       <CTAsection />
     </>
   );

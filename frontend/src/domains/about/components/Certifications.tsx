@@ -1,20 +1,23 @@
+"use client";
+
 import { Typography } from "@/lib/Typography";
 import { Container } from "@/shared/components/container/Container";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
 import { CERTIFICATIONS } from "../data";
 import { getCertificates } from "../api";
+import { useApiData } from "@/lib/useApiData";
 import { CertificateGallery } from "./CertificateGallery";
 
 /**
  * Figma: About us → "Certifications" (Frame 215, 1920px): text 533 wide, gap 96, 4 certificates 264×367 (gap 22.6),
  * right edge 48px from the screen. Smaller screens: same layout, cards shrink; below xl the text goes on top.
  * Images come from the CMS (admin → Certifications). Row / carousel and the click-to-enlarge view: see CertificateGallery.
- * The section is hidden when no certificate is published.
+ * Loaded in the browser. Hidden while loading and when no certificate is published.
  */
-export async function Certifications() {
+export function Certifications() {
   const { eyebrow, title, text } = CERTIFICATIONS;
-  const certificates = await getCertificates();
-  if (certificates.length === 0) return null;
+  const certificates = useApiData(getCertificates);
+  if (!certificates?.length) return null;
 
   return (
     <section aria-labelledby="certifications-title" className="bg-[#ffffff]">

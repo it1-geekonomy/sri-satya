@@ -32,6 +32,8 @@ const PUBLIC_PROJECT_LIST_SELECT = {
   category: true,
   clientName: true,
   sector: true,
+  location: true,
+  bannerImageUrl: true,
 } as const;
 
 function slugify(value: string): string {
@@ -329,6 +331,8 @@ export class ProjectsService {
             category: item.category,
             clientName: item.clientName ?? null,
             sector: item.sector ?? null,
+            location: item.location ?? null,
+            bannerImageUrl: item.bannerImageUrl ?? null,
           }))
         : items.map((item) => this.serialize(item as Project)),
       total,

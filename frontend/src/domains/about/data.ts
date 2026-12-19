@@ -54,17 +54,9 @@ export const LEADERSHIP = {
   // Members come from the CMS (admin → Teams) — see ../api.ts
 } as const;
 
-/** width/height = Figma logo size (for next/image). className = logo height inside the 103px Figma row (e.g. 87/103 ≈ h-5/6). */
 export const CLIENTS = {
   title: "Our Clients",
-  logos: [
-    { name: "Public Works Department, Karnataka", src: img("cat-1744866970 1.png"), width: 102, height: 102, className: "h-full" },
-    { name: "NCC Limited", src: img("cdnlogo.com_ncc-limited-logo 1.png"), width: 232, height: 87, className: "h-5/6" },
-    { name: "Department of Health & Family Welfare, Karnataka", src: img("news-3-1-health-department 1.png"), width: 143, height: 81, className: "h-4/5" },
-    { name: "Shriram Properties", src: img("116473.Shriram 1.png"), width: 157, height: 85, className: "h-5/6" },
-    { name: "Foxconn", src: img("foxconn-logo-vector 1.png"), width: 302, height: 70, className: "h-2/3" },
-    { name: "Jampana", src: img("Jampana Logo 1.png"), width: 110, height: 103, className: "h-full" },
-  ],
+  // Logos come from the CMS (admin → Clients) — see ./api.ts
 } as const;
 
 export const CERTIFICATIONS = {

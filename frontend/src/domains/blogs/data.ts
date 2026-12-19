@@ -1,8 +1,8 @@
 import type { BlogSummary } from "./types";
 
 /**
- * Static content for the Blogs listing (Figma "Final UI" → Blogs).
- * Temporary — will be replaced by GET /api/blogs/public.
+ * Static content for the Blogs listing page (Figma "Final UI" → Blogs).
+ * The listing's cards now come from the CMS (admin → Blogs) — see ./api.ts.
  * Card photos live in /public/images/blogs/<slug>/card.png (inner-page images go in the same folder).
  */
 const card = (slug: string) => `/images/blogs/${slug}/card.png`;
@@ -65,7 +65,11 @@ const TOMORROW: BlogSummary = {
   cardImageUrl: card("building-tomorrow"),
 };
 
-/** Same order as Figma. Figma repeats some posts, so repeats get a "-2" / "-3" slug (each card needs a unique key). */
+/**
+ * NOT used by the listing anymore (it reads the CMS). Kept only because the blog detail page's
+ * "related blogs" (shared/constants/blogslug.ts) still reads it — remove once that page uses the API too.
+ *
+ * Same order as Figma. Figma repeats some posts, so repeats get a "-2" / "-3" slug (each card needs a unique key). */
 export const BLOGS: BlogSummary[] = [
   CONFIDENCE,
   BLUEPRINT,

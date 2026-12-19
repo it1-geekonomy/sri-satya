@@ -20,14 +20,17 @@ export function ProjectCard({ project }: ProjectCardProps) {
       href={`/our-projects/${slug}`}
       className="group flex h-full flex-col border border-[#00000070] bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
     >
-      <div className="relative aspect-2/1 overflow-hidden">
-        <Image
-          src={cardImageUrl}
-          alt=""
-          fill
-          sizes="(min-width: 768px) 45vw, 100vw"
-          className="object-cover transition-transform duration-1000 ease-out group-hover:scale-108 motion-reduce:transition-none"
-        />
+      {/* Card photo, or a grey placeholder while the API does not send an image yet. */}
+      <div className="relative aspect-2/1 overflow-hidden bg-[#ebebeb]">
+        {cardImageUrl && (
+          <Image
+            src={cardImageUrl}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 45vw, 100vw"
+            className="object-cover transition-transform duration-1000 ease-out group-hover:scale-108 motion-reduce:transition-none"
+          />
+        )}
       </div>
 
       {/* Title uses the full card width; only the client/location row shares its line with the button.
@@ -52,7 +55,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 client name:
               </Typography>
               <Typography variant="caption-1" as="dd" className="font-65-medium tracking-[0.06em] text-[#1c1c1c]">
-                {clientName}
+                {clientName ?? "—"}
               </Typography>
             </div>
             <div className="min-w-0 break-words">
@@ -60,7 +63,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 location:
               </Typography>
               <Typography variant="caption-1" as="dd" className="font-65-medium tracking-[0.06em] text-[#1c1c1c]">
-                {location}
+                {location ?? "—"}
               </Typography>
             </div>
           </dl>

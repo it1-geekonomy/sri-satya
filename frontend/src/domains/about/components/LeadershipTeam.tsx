@@ -1,18 +1,21 @@
+"use client";
+
 import { Typography } from "@/lib/Typography";
 import { Container } from "@/shared/components/container/Container";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
 import { LeaderCards } from "./LeaderCards";
 import { LEADERSHIP } from "../data";
 import { getLeaders } from "../api";
+import { useApiData } from "@/lib/useApiData";
 
 /**
  * Figma: About us → "Meet our leadership team" (Frame 201). Cards 397×450, gap 28.
- * Members come from the CMS (admin → Teams). The section is hidden when there are none.
+ * Members come from the CMS (admin → Teams), loaded in the browser. Hidden while loading and when there are none.
  */
-export async function LeadershipTeam() {
+export function LeadershipTeam() {
   const { eyebrow, title } = LEADERSHIP;
-  const members = await getLeaders();
-  if (members.length === 0) return null;
+  const members = useApiData(getLeaders);
+  if (!members?.length) return null;
 
   return (
     <section aria-labelledby="leadership-title" className="bg-[#0f0303]">

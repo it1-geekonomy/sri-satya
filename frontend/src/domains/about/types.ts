@@ -26,3 +26,10 @@ export type CertificationApiItem = {
   id: string;
   certificateImageUrl: string;
 };
+
+/** Backend `Client` item from GET /api/clients/published (only the fields we use). */
+export type ClientApiItem = {
+  id: string;
+  name: string;
+  logoUrl: string;
+};
