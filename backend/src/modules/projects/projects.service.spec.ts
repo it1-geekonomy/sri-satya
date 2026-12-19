@@ -313,17 +313,43 @@ describe('ProjectsService', () => {
     });
 
     it('forces published status and deletedAt=null in findAllPublished', async () => {
-      prismaMock.$transaction.mock.mockImplementationOnce(async () => [[], 0]);
+      const row = makeProjectRow({
+        status: PrismaContentStatus.published,
+        sector: 'Infrastructure',
+      });
+      prismaMock.$transaction.mock.mockImplementationOnce(async () => [
+        [row],
+        1,
+      ]);
 
-      await service.findAllPublished({ status: ContentStatus.DRAFT });
+      const res = await service.findAllPublished({ status: ContentStatus.DRAFT });
 
       const arg = prismaMock.project.findMany.mock.calls[0].arguments[0] as {
         where: Record<string, unknown>;
+        select: Record<string, unknown>;
       };
       assert.deepEqual(arg.where, {
         status: PrismaContentStatus.published,
         deletedAt: null,
       });
+      assert.deepEqual(arg.select, {
+        id: true,
+        title: true,
+        slug: true,
+        category: true,
+        clientName: true,
+        sector: true,
+      });
+      assert.deepEqual(res.data, [
+        {
+          id: row.id,
+          title: row.title,
+          slug: row.slug,
+          category: row.category,
+          clientName: row.clientName,
+          sector: 'Infrastructure',
+        },
+      ]);
     });
   });
 
