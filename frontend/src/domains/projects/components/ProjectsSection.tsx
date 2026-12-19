@@ -1,14 +1,33 @@
 "use client";
 
-import { getProjects } from "../api";
-import { useApiData } from "@/lib/useApiData";
-import { PROJECTS_SECTION } from "../data";
+import { usePagedList } from "@/lib/usePagedList";
+import { getProjectsPage } from "../api";
+import { PROJECTS_PAGE_SIZE, PROJECTS_SECTION } from "../data";
+import type { ProjectSummary } from "../types";
 import { ProjectsGrid } from "./ProjectsGrid";
 
-/** Our Projects "WORK" section: loads the published projects from the CMS in the browser. Hidden while loading and when none is published. */
-export function ProjectsSection() {
-  const projects = useApiData(getProjects);
-  if (!projects?.length) return null;
+const loadProjects = (page: number) => getProjectsPage(page, PROJECTS_PAGE_SIZE);
+const projectKey = (project: ProjectSummary) => project.slug;
 
-  return <ProjectsGrid eyebrow={PROJECTS_SECTION.eyebrow} projects={projects} />;
+/**
+ * Our Projects "WORK" section: loads the CMS projects 8 at a time (each page = one API call).
+ * First 8 + "Load more" → after one click, the next pages load by themselves while scrolling.
+ * Hidden while the first page loads, when no project is published, or if the first load fails.
+ */
+export function ProjectsSection() {
+  const list = usePagedList(loadProjects, projectKey);
+  if (list.items.length === 0) return null;
+
+  return (
+    <ProjectsGrid
+      eyebrow={PROJECTS_SECTION.eyebrow}
+      projects={list.items}
+      hasMore={list.hasMore}
+      loading={list.loading}
+      failed={list.failed}
+      autoLoad={list.autoLoad}
+      onLoadMore={list.loadMore}
+      onRetry={list.retry}
+    />
+  );
 }

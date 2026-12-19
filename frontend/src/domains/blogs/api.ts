@@ -1,27 +1,33 @@
-import { getPublic } from "@/lib/api";
+import { getPublicPage, type PageMeta } from "@/lib/api";
 import type { BlogApiItem, BlogSummary } from "./types";
 
+/** Backend blog → card. Card photo = banner image (the CMS has no separate card image), else the content image. */
+function toBlogSummary(blog: BlogApiItem): BlogSummary | null {
+  const image = blog.bannerImageUrl ?? blog.contentImageUrl;
+  if (!image) return null; // the card needs a photo
+  return {
+    slug: blog.slug,
+    title: blog.title,
+    category: blog.category,
+    blogDate: blog.blogDate,
+    shortDescription: blog.shortDescription ?? "",
+    cardImageUrl: image,
+  };
+}
+
 /**
- * Published blogs from the CMS (admin → Blogs), newest first (the backend sorts by blog date).
- * The endpoint is paginated (default 20), so we ask for its maximum of 100; "Load more" then shows them 9 at a time.
- * Card photo = the blog's banner image (the CMS has no separate card image), falling back to the content image.
- * Blogs with no image at all are left out, because the card needs one.
- * Empty list if the API is down.
+ * One page of published blogs from the CMS (admin → Blogs), newest first (the backend sorts by blog date).
+ * Each "Load more" / auto-load asks for the next page: /api/blogs/public?page=N&limit=9.
+ * null if the API is down.
  */
-export async function getBlogs(): Promise<BlogSummary[]> {
-  const blogs = await getPublic<BlogApiItem[]>("/blogs/public?limit=100");
-  return (blogs ?? []).flatMap((blog) => {
-    const image = blog.bannerImageUrl ?? blog.contentImageUrl;
-    if (!image) return [];
-    return [
-      {
-        slug: blog.slug,
-        title: blog.title,
-        category: blog.category,
-        blogDate: blog.blogDate,
-        shortDescription: blog.shortDescription ?? "",
-        cardImageUrl: image,
-      },
-    ];
-  });
+export async function getBlogsPage(
+  page: number,
+  limit: number,
+): Promise<{ items: BlogSummary[]; meta: PageMeta } | null> {
+  const result = await getPublicPage<BlogApiItem>(`/blogs/public?page=${page}&limit=${limit}`);
+  if (!result) return null;
+  return {
+    items: result.data.map(toBlogSummary).filter((blog): blog is BlogSummary => blog !== null),
+    meta: result.meta,
+  };
 }

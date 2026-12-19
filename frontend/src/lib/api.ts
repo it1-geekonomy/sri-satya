@@ -18,3 +18,27 @@ export async function getPublic<T>(path: string): Promise<T | null> {
     return null;
   }
 }
+
+/** Page info the backend sends with paginated lists. */
+export type PageMeta = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
+/**
+ * GET one page of a paginated public list: returns its `data` and `meta` (page, totalPages…).
+ * Returns null if the API is down or answers with an error.
+ */
+export async function getPublicPage<T>(path: string): Promise<{ data: T[]; meta: PageMeta } | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: T[]; meta?: PageMeta };
+    if (!json.data || !json.meta) return null;
+    return { data: json.data, meta: json.meta };
+  } catch {
+    return null;
+  }
+}
