@@ -23,13 +23,13 @@ export const CONTACT_DETAILS = [
 ] as const;
 
 export const CONTACT_SOCIAL_LINKS = [
-  { name: "Instagram", href: "#", icon: "/contact/I.png" },
+  { name: "Instagram", href: "#", icon:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664677029-gpumc-group-54.webp" },
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/",
-    icon: "/contact/L.png",
+    icon: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664715812-q8fz2-group-53.webp",
   },
-  { name: "Facebook", href: "#", icon: "/contact/F.png" },
+  { name: "Facebook", href: "#", icon:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664742531-gpej1-group-52.webp"},
 ] as const;
 
 export const CONTACT_FORM_FIELDS = [
@@ -103,11 +103,12 @@ export const CAREERS_CONTENT = {
   customPositionPlaceholder: "Type your position",
   showPositionsLabel: "Show positions",
   resumeLabel: "Attach Resume *",
-  resumeIcon: "/contact/resume.png",
+  resumeIcon: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664893551-zbqpz-57-resume.webp",
   resumeHint: "Upload your resume (PDF, DOC) - Max 5 MB",
   resumeAccept: ".pdf,.doc,.docx",
   submit: "Submit application",
   success: "Thank you! Your application has been received.",
+  resumeRemoveLabel: "Remove resume",
   errors: {
     position: "Please select a position.",
     customPosition: "Please enter your position.",

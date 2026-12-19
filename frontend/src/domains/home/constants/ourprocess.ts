@@ -10,7 +10,7 @@ export type HomeProcessStep = {
 export const HOME_PROCESS_CONTENT = {
   label: "Our Process",
   image: {
-    src: "/ourprocess/ourprocess.png",
+    src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663311324-bjfpt-rectangle-24.webp",
     alt: "Two engineers reviewing construction drawings on site",
   },
 } as const;

@@ -1,15 +1,11 @@
+// Home banner part of: src/domains/home/constants/home.ts
+
 export const HOME_BANNER_AUTOPLAY_MS = 3000;
 
-/** Natural size of the banner PNGs (Figma 1920×880). Reserves space and sets the aspect ratio. */
+/** Natural size of the banner images (Figma 1920×880). Reserves space and sets the aspect ratio. */
 export const HOME_BANNER_IMAGE_SIZE = { width: 1920, height: 880 } as const;
 
-export const HOME_BANNER_SLIDES = [
-  { src: "/homebanner/home1.png" },
-  { src: "/homebanner/home2.png" },
-  { src: "/homebanner/home3.png" },
-  { src: "/homebanner/home4.png" },
-] as const;
-
+/** Static slides (images in /public/homebanner). Used by the static HomeBanner. */
 export const HOME_BANNER_CONTENT = {
   label: "Construction | Infrastructure | A Better Tomorrow",
   headingLines: ["Building the", "Foundations of"],
