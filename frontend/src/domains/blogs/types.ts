@@ -24,3 +24,10 @@ export type BlogApiItem = {
   bannerImageUrl: string | null;
   contentImageUrl: string | null;
 };
+
+/** Backend blog from GET /api/blogs/public/:slug: the full article plus related blogs (same category). */
+export type BlogDetailApiItem = BlogApiItem & {
+  contentBeforeImage: string | null;
+  contentAfterImage: string | null;
+  related?: { data: BlogApiItem[] };
+};

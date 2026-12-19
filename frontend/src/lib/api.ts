@@ -42,3 +42,19 @@ export async function getPublicPage<T>(path: string): Promise<{ data: T[]; meta:
     return null;
   }
 }
+
+/** Result of loading one item: the item, "not-found" (404 → show the Not found page), or null (API down). */
+export type PublicItem<T> = T | "not-found" | null;
+
+/** GET one public item, e.g. /blogs/public/my-slug. */
+export async function getPublicItem<T>(path: string): Promise<PublicItem<T>> {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`);
+    if (res.status === 404) return "not-found";
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: T };
+    return json.data ?? null;
+  } catch {
+    return null;
+  }
+}
