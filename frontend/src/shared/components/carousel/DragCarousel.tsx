@@ -32,8 +32,8 @@ type DragCarouselProps = {
  */
 export function DragCarousel({ children, label, slideClassName, gutter = 7, tone = "light", className }: DragCarouselProps) {
   const listRef = useRef<HTMLUListElement>(null);
-  const drag = useRef({ startX: 0, startScroll: 0, pending: false });
-  const [dragging, setDragging] = useState(false);
+  // Drag state lives in a ref (not React state) so it changes instantly, without waiting for a re-render.
+  const drag = useRef({ startX: 0, startScroll: 0, pending: false, active: false });
   // Bars show how far through the row you are: count = min(stop positions, MAX_BARS); `active` = the current one.
   const [dots, setDots] = useState({ count: 0, active: 0 });
   const slides = Children.toArray(children);
@@ -74,7 +74,7 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
   const startDrag = (event: PointerEvent<HTMLUListElement>) => {
     const list = listRef.current;
     if (!canScroll || event.pointerType !== "mouse" || event.button !== 0 || !list) return;
-    drag.current = { startX: event.clientX, startScroll: list.scrollLeft, pending: true };
+    drag.current = { startX: event.clientX, startScroll: list.scrollLeft, pending: true, active: false };
   };
 
   const moveDrag = (event: PointerEvent<HTMLUListElement>) => {
@@ -88,25 +88,35 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     const distance = event.clientX - drag.current.startX;
     if (drag.current.pending && Math.abs(distance) > 5) {
       drag.current.pending = false;
+      drag.current.active = true;
       list.setPointerCapture(event.pointerId);
-      setDragging(true);
+      // Snap off + grabbing cursor right now (CSS reads this attribute), so snap can't pull the row back mid-drag.
+      list.dataset.dragging = "true";
     }
-    if (dragging) list.scrollLeft = drag.current.startScroll - distance;
+    if (drag.current.active) list.scrollLeft = drag.current.startScroll - distance;
   };
 
   // Let go: glide to the nearest slide so none is left half cut.
   const endDrag = (event: PointerEvent<HTMLUListElement>) => {
     const list = listRef.current;
     drag.current.pending = false;
-    if (!dragging || !list) return;
+    if (!drag.current.active || !list) return;
+    drag.current.active = false;
     if (list.hasPointerCapture(event.pointerId)) list.releasePointerCapture(event.pointerId);
-    setDragging(false);
 
-    const items = Array.from(list.children) as HTMLElement[];
-    const nearest = items.reduce((best, item) =>
-      Math.abs(item.offsetLeft - list.scrollLeft) < Math.abs(best.offsetLeft - list.scrollLeft) ? item : best,
-    );
-    list.scrollTo({ left: nearest.offsetLeft, behavior: behavior() });
+    // Nearest slide = scroll position ÷ one slide's width (all slides are the same width).
+    const slideWidth = (list.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const target = slideWidth ? Math.min(Math.round(list.scrollLeft / slideWidth) * slideWidth, maxScroll) : list.scrollLeft;
+
+    // Keep snap off until the glide has finished, otherwise snap and the glide fight and it jerks.
+    const snapBackOn = () => {
+      list.dataset.dragging = "false";
+      list.removeEventListener("scrollend", snapBackOn);
+    };
+    list.addEventListener("scrollend", snapBackOn);
+    window.setTimeout(snapBackOn, 600); // fallback for browsers without "scrollend"
+    list.scrollTo({ left: target, behavior: behavior() });
   };
 
   const dotColours =
@@ -120,12 +130,14 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
         ref={listRef}
         tabIndex={canScroll ? 0 : undefined}
         aria-label={`${label} — drag or swipe to see more`}
-        data-dragging={dragging}
+        data-dragging="false"
         data-scrollable={canScroll}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        // Stop the browser's own "drag the picture" ghost image, which cancels our drag.
+        onDragStart={(event) => event.preventDefault()}
         onScroll={measure}
         className={cn(
           "flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:data-[scrollable=true]:cursor-grab data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none focus-visible:outline-2 focus-visible:outline-offset-4",
