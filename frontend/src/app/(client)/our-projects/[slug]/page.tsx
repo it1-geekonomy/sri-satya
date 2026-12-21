@@ -2,11 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  getProjectBySlug,
-  getRelatedProjects,
-  projects,
-} from "@/shared/constants/ourprojectslug";
-import {
   fetchPublishedProjectBySlug,
   fetchPublishedProjects,
 } from "@/domains/projects/api";
@@ -33,8 +28,7 @@ type ProjectPageProps = {
 };
 
 async function resolveProject(slug: string) {
-  const apiProject = await fetchPublishedProjectBySlug(slug);
-  return apiProject ?? getProjectBySlug(slug);
+  return fetchPublishedProjectBySlug(slug);
 }
 
 async function requireProject(slug: string) {
@@ -45,12 +39,6 @@ async function requireProject(slug: string) {
   }
 
   return project;
-}
-
-export function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
 }
 
 export async function generateMetadata({
@@ -82,8 +70,7 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
     fetchPublishedProjects(),
   ]);
 
-  const apiRelated = apiProjects.filter((item) => item.slug !== project.slug);
-  const relatedProjects = apiRelated.length > 0 ? apiRelated : getRelatedProjects(project);
+  const relatedProjects = apiProjects.filter((item) => item.slug !== project.slug);
 
   const hasDynamicOverview =
     (project.sections && project.sections.length > 0) ||
