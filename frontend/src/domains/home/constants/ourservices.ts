@@ -68,7 +68,7 @@ export const HOME_SERVICES_LIST: readonly HomeService[] = [
   {
     id: "building-services-utilities",
     title: "Building Services & Utilities",
-    summary: "Electrical Works, Water Supply, Underground Drainage (UGD), HVAC And Related Building Services.",
+    summary: "Electrical works, water supply, underground drainage (UGD), HVAC and related building services, 11 KV Sub station, External Electrical works, LT/ HT Panels, fire fighting, Public addressing System, Fire alarm System, Medical Gas Pipe Line works, CCTV, Telephone.",
     description:
       "Electrical Works, Water Supply, Underground Drainage (UGD), HVAC And Related Building Services, Delivered With A Focus On Quality, Safety And Disciplined Execution.",
     tags: ["Electrical Works", "Water Supply"],
