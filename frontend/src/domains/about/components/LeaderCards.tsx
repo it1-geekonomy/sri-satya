@@ -10,16 +10,15 @@ type LeaderCardsProps = {
   members: Leader[];
 };
 
-/** Up to this many members show as a grid (as in Figma); more become a carousel. */
-const GRID_MAX = 3;
-
 /**
  * Leadership photos: black & white, colour + slight zoom when active.
  * Mouse (laptop/desktop): active on hover (CSS only).
  * Touch (phone/tablet, no hover): tap a card to make it active; tap it again, another card, or anywhere else to reset.
  *
- * 1–3 members: grid. 4+ members: carousel (drag, swipe or pill dots).
- * Columns follow the row's own width (@container): < 24rem (iPhone) 1 · ≥ 24rem 2 · ≥ 48rem (desktop) 3.
+ * Always a carousel (any number of members): swipe / drag + thin bars when the cards don't fit;
+ * when they all fit (e.g. 3 on desktop) it is a plain row with no bars and no drag.
+ * Cards per view follow the row's own width (@container): < 32rem 1 · ≥ 32rem 2 · ≥ 48rem (desktop) 3.
+ * (2 per view only from 32rem, so names fit on one line — below that the cards were too narrow.)
  */
 export function LeaderCards({ members }: LeaderCardsProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -45,14 +44,14 @@ export function LeaderCards({ members }: LeaderCardsProps) {
       key={member.id}
       data-active={activeId === member.id}
       onPointerUp={handleTap(member.id)}
-      className="group relative aspect-7/8 overflow-hidden"
+      className="group relative mx-8 aspect-7/8 overflow-hidden @md:mx-16 @lg:mx-0"
     >
       <Image
         src={member.image}
         alt={`${member.name}, ${member.role}`}
         fill
         draggable={false}
-        sizes="(min-width: 1536px) 21vw, (min-width: 1024px) 30vw, (min-width: 480px) 50vw, 100vw"
+        sizes="(min-width: 1536px) 21vw, (min-width: 1024px) 30vw, (min-width: 552px) 50vw, 100vw"
         className="object-cover grayscale transition duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0 group-data-[active=true]:scale-105 group-data-[active=true]:grayscale-0 motion-reduce:transition-none"
       />
       {/* Dark fade behind name/role so the white text is readable.
@@ -74,22 +73,9 @@ export function LeaderCards({ members }: LeaderCardsProps) {
 
   return (
     <div ref={boxRef} className="@container mt-6 md:mt-8 lg:mt-12 2xl:mt-17 2xl:px-54">
-      {members.length > GRID_MAX ? (
-        <DragCarousel
-          label="Leadership team"
-          slideClassName="basis-full @sm:basis-1/2 @3xl:basis-1/3"
-          gutter={7}
-          tone="light"
-        >
-          {cards}
-        </DragCarousel>
-      ) : (
-        <ul className="grid gap-7 @sm:grid-cols-2 @3xl:grid-cols-3">
-          {cards.map((card) => (
-            <li key={card.key}>{card}</li>
-          ))}
-        </ul>
-      )}
+      <DragCarousel label="Leadership team" slideClassName="basis-full @lg:basis-1/2 @3xl:basis-1/3" gutter={7} tone="light">
+        {cards}
+      </DragCarousel>
     </div>
   );
 }

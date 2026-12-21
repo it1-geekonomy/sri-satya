@@ -19,7 +19,7 @@ export function WhoWeAre() {
               id="who-we-are-title"
               variant="heading-5"
               as="h2"
-              className="text-center md:text-left 2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
+              className="2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
             >
               {title}
             </Typography>
