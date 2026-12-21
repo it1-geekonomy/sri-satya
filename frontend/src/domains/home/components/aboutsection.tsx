@@ -11,7 +11,6 @@ import {
   HOME_ABOUT_PAD_X,
   HOME_ABOUT_RULER,
   HOME_ABOUT_RULER_COLOR,
-  HOME_ABOUT_VIEWERS,
 } from "@/domains/home/constants/aboutus";
 import { useHomeStats } from "@/domains/home/hooks/useHomeStats";
 import type { HomeStat } from "@/lib/api/homeStats";
@@ -37,7 +36,6 @@ function Icon({ path, className }: IconProps & { path: string }) {
 }
 
 const ArrowIcon = (props: IconProps) => <Icon path="M4 12h16M14 6l6 6-6 6" {...props} />;
-const PlusIcon = (props: IconProps) => <Icon path="M12 5v14M5 12h14" {...props} />;
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /** Counts from 0 to `target` once the element is scrolled into view. Jumps straight to `target` if the user prefers reduced motion. */
@@ -116,36 +114,6 @@ function Stat({ stat }: { stat: HomeStat }) {
 
       <Typography as="p" variant="body-2" className="mt-[clamp(4px,0.6vw,12px)] font-45-light text-white font-thin">
         {stat.label}
-      </Typography>
-    </div>
-  );
-}
-
-function Viewers({ className = "" }: { className?: string }) {
-  const size = "size-[clamp(24px,1.9vw,36px)]";
-  const overlap = "-ml-[clamp(6px,0.6vw,12px)] first:ml-0";
-
-  return (
-    <div className={`flex items-center gap-[clamp(8px,0.8vw,16px)] ${className}`}>
-      <div className="flex items-center">
-        {HOME_ABOUT_VIEWERS.map((viewer) => (
-          <span
-            key={viewer.src}
-            className={`relative block ${size} ${overlap} overflow-hidden rounded-full ring-2 ring-[var(--about-bg)]`}
-          >
-            <Image src={viewer.src} alt="" fill sizes="36px" className="object-cover" />
-          </span>
-        ))}
-        <span
-          aria-hidden="true"
-          className={`flex ${size} ${overlap} items-center justify-center rounded-full bg-white/30 text-white ring-2 ring-[var(--about-bg)]`}
-        >
-          <PlusIcon className="size-1/2" />
-        </span>
-      </div>
-
-      <Typography as="p" variant="body-4" className="font-55-roman text-white font-light tracking-[1.1]">
-        {HOME_ABOUT_CONTENT.reviews}
       </Typography>
     </div>
   );
@@ -278,14 +246,10 @@ export default function HomeAbout() {
               </Typography>
             </div>
 
-            <div className="flex flex-col items-start gap-[clamp(10px,1.4vw,28px)]">
-              <Viewers className="max-sm:self-center" />
-
-              {/* Left-aligned at every breakpoint (no max-sm overrides) */}
-              <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin">
-                {HOME_ABOUT_CONTENT.summary}
-              </Typography>
-            </div>
+            {/* Left-aligned at every breakpoint (no max-sm overrides) */}
+            <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin">
+              {HOME_ABOUT_CONTENT.summary}
+            </Typography>
           </div>
 
           {/* Photos
