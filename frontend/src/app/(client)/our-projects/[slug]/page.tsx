@@ -8,13 +8,6 @@ import {
 import ProjectInfo from "@/app/(client)/our-projects/[slug]/ProjectInfo";
 import ProjectSections from "@/app/(client)/our-projects/[slug]/ProjectSections";
 import ProjectOverview from "@/app/(client)/our-projects/[slug]/ProjectOverview";
-import ArchitecturalDesign from "@/app/(client)/our-projects/[slug]/ArchitecturalDesign";
-import ProjectDetails from "@/app/(client)/our-projects/[slug]/ProjectDetails";
-import ProjectListing from "@/app/(client)/our-projects/[slug]/ProjectListing";
-import KeyHighlights from "@/app/(client)/our-projects/[slug]/KeyHighlights";
-import ScopeOfWork from "@/app/(client)/our-projects/[slug]/ScopeOfWork";
-import EngineeringExecution from "@/app/(client)/our-projects/[slug]/EngineeringExecution";
-import ProjectInsights from "@/app/(client)/our-projects/[slug]/ProjectInsights";
 import ProjectGallery from "@/app/(client)/our-projects/[slug]/ProjectGallery";
 import RelatedProjectsHeading from "@/app/(client)/our-projects/[slug]/RelatedProjectsHeading";
 import CTAsection from "@/shared/components/CTAsection";
@@ -94,22 +87,7 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
         image={project.heroImage}
         alt={project.heroImageAlt}
       />
-      {project.structuredSections ? (
-        <>
-          <ProjectOverview
-            title={project.title}
-            metaItems={project.structuredSections.metaItems}
-            paragraphs={project.structuredSections.overviewParagraphs}
-          />
-          <ProjectDetails items={project.structuredSections.projectDetails} />
-          <KeyHighlights items={project.structuredSections.keyHighlights} />
-          <ArchitecturalDesign description={project.structuredSections.architecturalDesign} />
-          <ScopeOfWork description={project.structuredSections.scopeOfWork} />
-          <EngineeringExecution description={project.structuredSections.engineeringExecution} />
-          <ProjectInsights items={project.structuredSections.projectInsights} />
-          <ProjectListing description={project.structuredSections.projectListing} />
-        </>
-      ) : hasDynamicOverview ? (
+      {hasDynamicOverview ? (
         <>
           <ProjectOverview
             title={project.title}
