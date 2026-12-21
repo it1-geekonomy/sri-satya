@@ -9,6 +9,8 @@ type Status = "loading" | "idle" | "error";
  * Loads a paginated CMS list in the browser, page by page (each page = one API call, visible in Network).
  * 1. Page 1 loads on open.  2. `loadMore()` (the "Load more" click) loads the next page and turns on `autoLoad`.
  * 3. With `autoLoad` on, the list footer calls `loadMore()` itself when scrolled near the end.
+ * 4. Optional `autoPagesPerClick`: after that many pages load by scrolling, `autoLoad` turns off again, so the
+ *    "Load more" button returns and the user can reach the content below the list. Default: no limit.
  * Stops on the backend's last page; never loads two pages at once; skips items already shown.
  *
  * `loadPage` and `getKey` must be defined outside the component (stable), e.g.
@@ -17,13 +19,16 @@ type Status = "loading" | "idle" | "error";
 export function usePagedList<T>(
   loadPage: (page: number) => Promise<{ items: T[]; meta: PageMeta } | null>,
   getKey: (item: T) => string,
+  options: { autoPagesPerClick?: number } = {},
 ) {
+  const autoPagesPerClick = options.autoPagesPerClick ?? Infinity;
   const [items, setItems] = useState<T[]>([]);
   const [page, setPage] = useState(0); // last page loaded
   const [totalPages, setTotalPages] = useState(0);
   const [status, setStatus] = useState<Status>("loading");
   const [autoLoad, setAutoLoad] = useState(false);
   const busy = useRef(false);
+  const autoPagesLeft = useRef(0); // pages that may still load by scrolling since the last click
 
   const load = useCallback(
     async (next: number) => {
@@ -61,7 +66,15 @@ export function usePagedList<T>(
     failed: status === "error",
     autoLoad,
     loadMore: () => {
-      setAutoLoad(true);
+      if (autoLoad) {
+        // Loaded by scrolling: count it; at the limit, stop and show the button again.
+        autoPagesLeft.current -= 1;
+        if (autoPagesLeft.current <= 0) setAutoLoad(false);
+      } else {
+        // "Load more" click: start a new run of scroll-loading.
+        autoPagesLeft.current = autoPagesPerClick;
+        if (autoPagesPerClick > 0) setAutoLoad(true);
+      }
       load(page + 1);
     },
     retry: () => load(page + 1),

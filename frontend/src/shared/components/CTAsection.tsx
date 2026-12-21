@@ -5,6 +5,10 @@ import { CTA_BANNER } from "@/shared/constants/cta";
 
 const HEADING_ID = "cta-banner-heading";
 
+/** Background used below 640px (sm). From 640px up, CTA_BANNER.image is used. */
+const CTA_MOBILE_IMAGE_SRC =
+  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797828127290-rq8bp-rectangle-39.webp";
+
 function ArrowIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -28,15 +32,24 @@ export default function CtaSection() {
   return (
     <section
       aria-labelledby={HEADING_ID}
-      className="relative isolate flex min-h-[clamp(520px,47.7vw,912px)] items-center justify-center overflow-hidden bg-[#090204] text-white"
+      className="relative isolate flex min-h-[380px] items-center sm:min-h-[clamp(520px,47.7vw,912px)] justify-center overflow-hidden bg-[#090204] text-white"
     >
-      {/* Background: keep the engineer (right side) in frame on narrow screens */}
+      {/* Background (< 640px): dedicated mobile image, already framed with the engineer in view */}
+      <Image
+        src={CTA_MOBILE_IMAGE_SRC}
+        alt=""
+        fill
+        sizes="100vw"
+        className="-z-20 object-cover object-center sm:hidden"
+      />
+
+      {/* Background (≥ 640px): keep the engineer (right side) in frame on narrower screens */}
       <Image
         src={image.src}
         alt=""
         fill
         sizes="100vw"
-        className="-z-20 object-cover object-[72%_center] md:object-center"
+        className="-z-20 hidden object-cover object-[72%_center] sm:block md:object-center"
       />
 
       {/* Fade to the footer colour so the banner merges into the next section */}
@@ -45,7 +58,7 @@ export default function CtaSection() {
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[clamp(96px,16vw,240px)] bg-[linear-gradient(to_bottom,transparent,#090204)]"
       />
 
-      <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center px-[clamp(20px,8.036vw_-_34.3px,120px)] py-[clamp(72px,8vw,140px)] text-center">
+      <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center px-[clamp(20px,8.036vw_-_34.3px,120px)] py-12 text-center sm:py-[clamp(72px,8vw,140px)]">
         {/* Label — Helvetica Neue LT Std 75 Bold · letter spacing 40% (Figma) */}
         <Typography
           as="p"

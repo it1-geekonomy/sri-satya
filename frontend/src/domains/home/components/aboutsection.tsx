@@ -252,17 +252,20 @@ export default function HomeAbout() {
           {/* Text column */}
           <div className="col-span-2 flex flex-col justify-between gap-[clamp(24px,3.5vw,64px)] lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="flex flex-col items-start">
-              <Typography as="h2" variant="heading-5" className="font-55-roman text-white font-regular tracking-[1.1] max-sm:w-full max-sm:text-center">
-                {HOME_ABOUT_CONTENT.heading}
-              </Typography>
+              {/* Heading, description and summary are all plain left-aligned at full width at every breakpoint. */}
+              <div className="max-sm:w-full">
+                <Typography as="h2" variant="heading-5" className="font-55-roman text-white font-regular tracking-[1.1]">
+                  {HOME_ABOUT_CONTENT.heading}
+                </Typography>
 
-              <Typography
-                as="p"
-                variant="body-3"
-                className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin max-sm:w-full max-sm:text-center"
-              >
-                {HOME_ABOUT_CONTENT.description} 
-              </Typography>
+                <Typography
+                  as="p"
+                  variant="body-3"
+                  className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin"
+                >
+                  {HOME_ABOUT_CONTENT.description}
+                </Typography>
+              </div>
 
               <Typography
                 as={Link}
@@ -278,20 +281,23 @@ export default function HomeAbout() {
             <div className="flex flex-col items-start gap-[clamp(10px,1.4vw,28px)]">
               <Viewers className="max-sm:self-center" />
 
-              <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin max-sm:w-full max-sm:text-center">
+              {/* Left-aligned at every breakpoint (no max-sm overrides) */}
+              <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin">
                 {HOME_ABOUT_CONTENT.summary}
               </Typography>
             </div>
           </div>
 
-          {/* Photos */}
+          {/* Photos
+              < 1024px : 75% of each column, pushed towards the centre line so the pair sits centred side by side
+              ≥ 1024px : original desktop placement */}
           <Photo
             {...HOME_ABOUT_IMAGES.primary}
-            className="lg:col-start-1 lg:row-start-2 lg:aspect-[164/172] lg:self-end"
+            className="w-3/4 justify-self-end lg:w-full lg:justify-self-auto lg:col-start-1 lg:row-start-2 lg:aspect-[164/172] lg:self-end"
           />
           <Photo
             {...HOME_ABOUT_IMAGES.secondary}
-            className="lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:aspect-[163/232] lg:self-center"
+            className="w-3/4 justify-self-start lg:w-full lg:justify-self-auto lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:aspect-[163/232] lg:self-center"
           />
         </div>
 
