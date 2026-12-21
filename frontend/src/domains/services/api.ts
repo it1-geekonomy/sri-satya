@@ -1,5 +1,5 @@
+import type { Metadata } from "next";
 import { API_BASE_URL } from "@/lib/api";
-import { services, type Service, type ServiceSlug } from "./data";
 
 export type ApiServiceDropdownItem = {
   slug: string;
@@ -44,14 +44,12 @@ export type ResolvedServiceDetail = {
   slug: string;
   title: readonly string[];
   summary?: string;
-  imageUrl: string;
+  imageUrl: string | null;
   imageAlt: string;
   overview: readonly string[];
   scope: readonly ApiServiceScopeItem[];
   related: readonly RelatedServiceCard[];
 };
-
-const FALLBACK_SERVICE_IMAGE = "/images/services/industrial-construction.webp";
 
 function decodeHtmlEntities(text: string): string {
   return text
@@ -85,10 +83,6 @@ export function htmlToParagraphs(html: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-function isStaticServiceSlug(slug: string): slug is ServiceSlug {
-  return Object.prototype.hasOwnProperty.call(services, slug);
-}
-
 function toTitleLines(title: string): readonly string[] {
   const lines = title
     .split(/\r?\n/)
@@ -97,40 +91,12 @@ function toTitleLines(title: string): readonly string[] {
   return lines.length > 0 ? lines : [title.trim()];
 }
 
-export function getStaticServiceDetail(slug: string): ResolvedServiceDetail | null {
-  if (!isStaticServiceSlug(slug)) return null;
-  const service: Service = services[slug];
-  const related = (Object.entries(services) as [ServiceSlug, Service][])
-    .filter(([otherSlug]) => otherSlug !== slug)
-    .map(([otherSlug, other]) => ({
-      slug: otherSlug,
-      titleLines: other.cardTitle ?? other.title,
-    }));
-
-  return {
-    slug,
-    title: service.title,
-    summary: service.summary,
-    imageUrl: `/images/services/${slug}.webp`,
-    imageAlt: service.imageAlt,
-    overview: service.overview,
-    scope: service.scope,
-    related,
-  };
-}
-
 export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDetail {
-  const staticFallback = getStaticServiceDetail(api.slug);
   const contentParagraphs = htmlToParagraphs(api.content);
   const shortParagraphs = splitParagraphs(api.shortDescription);
-  const overview =
-    contentParagraphs.length > 0
-      ? contentParagraphs
-      : shortParagraphs.length > 0
-        ? shortParagraphs
-        : staticFallback?.overview ?? [];
+  const overview = contentParagraphs.length > 0 ? contentParagraphs : shortParagraphs;
 
-  const scopeFromApi = Array.isArray(api.scopeItems)
+  const scope = Array.isArray(api.scopeItems)
     ? api.scopeItems
         .filter(
           (item): item is ApiServiceScopeItem =>
@@ -145,40 +111,21 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
         }))
     : [];
 
-  const scope = scopeFromApi.length > 0 ? scopeFromApi : (staticFallback?.scope ?? []);
-
   const related: readonly RelatedServiceCard[] = Array.isArray(api.related)
-    ? api.related.map((item) => {
-        const relatedStatic: Service | null = isStaticServiceSlug(item.slug) ? services[item.slug] : null;
-        const rawTitle = (item.title || item.serviceName).trim();
-        const matchesStaticTitle =
-          relatedStatic && rawTitle.toLowerCase() === relatedStatic.title.join(" ").toLowerCase();
-        return {
-          slug: item.slug,
-          titleLines: matchesStaticTitle
-            ? (relatedStatic.cardTitle ?? relatedStatic.title)
-            : toTitleLines(rawTitle),
-        };
-      })
-    : staticFallback?.related ?? [];
+    ? api.related.map((item) => ({
+        slug: item.slug,
+        titleLines: toTitleLines(item.title || item.serviceName),
+      }))
+    : [];
 
-  const imageUrl =
-    api.serviceImageUrl?.trim() ||
-    staticFallback?.imageUrl ||
-    FALLBACK_SERVICE_IMAGE;
-
-  const rawPageTitle = (api.title || api.serviceName).trim();
-  const title =
-    staticFallback && rawPageTitle.toLowerCase() === staticFallback.title.join(" ").toLowerCase()
-      ? staticFallback.title
-      : toTitleLines(rawPageTitle);
+  const titleText = (api.title || api.serviceName).trim();
 
   return {
     slug: api.slug,
-    title,
-    summary: api.shortDescription?.trim() || staticFallback?.summary,
-    imageUrl,
-    imageAlt: api.title?.trim() || api.serviceName?.trim() || staticFallback?.imageAlt || "Service image",
+    title: toTitleLines(titleText),
+    summary: api.shortDescription?.trim() || undefined,
+    imageUrl: api.serviceImageUrl?.trim() || null,
+    imageAlt: titleText || "Service image",
     overview,
     scope,
     related,
@@ -204,9 +151,16 @@ export async function fetchPublishedServiceBySlug(slug: string): Promise<Resolve
   }
 }
 
-export async function resolveServiceBySlug(slug: string): Promise<ResolvedServiceDetail | null> {
-  const apiService = await fetchPublishedServiceBySlug(slug);
-  return apiService ?? getStaticServiceDetail(slug);
+export async function getServicePageMetadata(slug: string): Promise<Metadata> {
+  const service = await fetchPublishedServiceBySlug(slug);
+  if (!service) {
+    return { title: "Service Not Found" };
+  }
+
+  return {
+    title: service.title.join(" "),
+    description: service.summary || service.overview[0],
+  };
 }
 
 export async function fetchPublicServicesDropdown(): Promise<ApiServiceDropdownItem[]> {

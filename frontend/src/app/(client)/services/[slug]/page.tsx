@@ -1,32 +1,31 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import ServiceDetailPage from "@/domains/services/components/ServiceDetailPage";
-import { resolveServiceBySlug } from "@/domains/services/api";
-import { services } from "@/domains/services/data";
+import { getServicePageMetadata } from "@/domains/services/api";
+
+// Wait for the service content without a loading screen.
+export const instant = false;
 
 type ServicePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return Object.keys(services).map((slug) => ({ slug }));
-}
-
 export async function generateMetadata({
   params,
 }: ServicePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const service = await resolveServiceBySlug(slug);
-  if (!service) {
-    return { title: "Service Not Found" };
-  }
-
-  return {
-    title: service.title.join(" "),
-    description: service.summary || service.overview[0],
-  };
+  return getServicePageMetadata(slug);
 }
 
-export default async function DynamicServicePage({ params }: ServicePageProps) {
+async function ServiceRouteContent({ params }: ServicePageProps) {
   const { slug } = await params;
   return <ServiceDetailPage slug={slug} />;
+}
+
+export default function DynamicServicePage({ params }: ServicePageProps) {
+  return (
+    <Suspense fallback={null}>
+      <ServiceRouteContent params={params} />
+    </Suspense>
+  );
 }
