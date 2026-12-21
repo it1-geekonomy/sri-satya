@@ -1,9 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // All images on the Cloudflare R2 CDN: static website images (/website/…)
+    // and CMS uploads (/teams/, /certifications/, /clients/, /projects/, /blogs/ …).
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev",
+      },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

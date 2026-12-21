@@ -3,7 +3,7 @@ import { PageBanner } from "@/shared/components/page-banner/PageBanner";
 
 const CONTACT_BANNER = {
   title: "CONTACT US",
-  image: "/contact/contactbanner.png",
+  image: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663857691-ymdbh-rectangle-1-1-.webp",
 } as const;
 
 export const metadata: Metadata = {

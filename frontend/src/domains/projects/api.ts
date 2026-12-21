@@ -1,5 +1,6 @@
-import { getApiBaseUrl } from "@/shared/lib/api";
+import { API_BASE_URL, getPublicPage, type PageMeta } from "@/lib/api";
 import { p, type Project, type ProjectSectionItem } from "@/shared/constants/ourprojecttypes";
+import type { ProjectApiItem, ProjectSummary } from "./types";
 
 export type ApiProject = {
   id: string;
@@ -18,6 +19,32 @@ export type ApiProject = {
 };
 
 const FALLBACK_BANNER = "/images/ourprojects/banner-resort.png";
+
+/** Backend project → card. Card photo = the project's banner image. */
+function toProjectSummary(project: ProjectApiItem): ProjectSummary {
+  return {
+    slug: project.slug,
+    title: project.title,
+    category: project.category,
+    clientName: project.clientName,
+    location: project.location ?? null,
+    cardImageUrl: project.bannerImageUrl ?? null,
+  };
+}
+
+/**
+ * One page of published projects from the CMS (admin → Projects), newest first (the backend sorts them).
+ * Each "Load more" / auto-load asks for the next page: /api/projects/public?page=N&limit=8.
+ * null if the API is down.
+ */
+export async function getProjectsPage(
+  page: number,
+  limit: number,
+): Promise<{ items: ProjectSummary[]; meta: PageMeta } | null> {
+  const result = await getPublicPage<ProjectApiItem>(`/projects/public?page=${page}&limit=${limit}`);
+  if (!result) return null;
+  return { items: result.data.map(toProjectSummary), meta: result.meta };
+}
 
 export function splitParagraphs(text: string | null | undefined): string[] {
   return (text ?? "")
@@ -39,7 +66,7 @@ export function mapApiProjectToProject(api: ApiProject): Project {
     category: api.category,
     sector: api.sector ?? undefined,
     completionStatus: api.completionStatus ?? undefined,
-    clientName: api.clientName?.trim() || api.sector?.trim() || api.category,
+    clientName: api.clientName?.trim() || "—",
     location: api.location?.trim() || "",
     services: api.serviceScope?.trim() || api.category,
     heroImage: api.bannerImageUrl?.trim() || FALLBACK_BANNER,
@@ -53,7 +80,7 @@ export function mapApiProjectToProject(api: ApiProject): Project {
 export async function fetchPublishedProjectBySlug(slug: string): Promise<Project | null> {
   try {
     const response = await fetch(
-      `${getApiBaseUrl()}/projects/public/${encodeURIComponent(slug)}`,
+      `${API_BASE_URL}/projects/public/${encodeURIComponent(slug)}`,
       { cache: "no-store" },
     );
     if (!response.ok) return null;
@@ -71,7 +98,7 @@ export async function fetchPublishedProjectBySlug(slug: string): Promise<Project
 
 export async function fetchPublishedProjects(): Promise<Project[]> {
   try {
-    const response = await fetch(`${getApiBaseUrl()}/projects/public?limit=50`, {
+    const response = await fetch(`${API_BASE_URL}/projects/public?limit=50`, {
       cache: "no-store",
     });
     if (!response.ok) return [];

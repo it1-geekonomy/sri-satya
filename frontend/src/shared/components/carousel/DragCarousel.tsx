@@ -1,0 +1,182 @@
+"use client";
+
+import { Children, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+/** Space between slides (Tailwind scale). Done with padding, not `gap`, so e.g. 3 × 1/3 slides fit exactly. */
+const GUTTERS = {
+  6: { list: "-mx-3", slide: "px-3" },
+  7: { list: "-mx-3.5", slide: "px-3.5" },
+} as const;
+
+/** The line indicator never shows more bars than this, however many slides there are. */
+const MAX_BARS = 4;
+
+type DragCarouselProps = {
+  /** One child per slide. */
+  children: ReactNode;
+  /** Screen-reader name of the row, e.g. "Leadership team". */
+  label: string;
+  /** Slide width per breakpoint, e.g. "basis-full sm:basis-1/2 lg:basis-1/3". */
+  slideClassName: string;
+  gutter?: keyof typeof GUTTERS;
+  /** `light` = white bars (dark sections), `dark` = dark bars (light sections). */
+  tone?: "light" | "dark";
+  className?: string;
+};
+
+/**
+ * One row of slides that moves sideways:
+ * - mouse: drag (grab cursor) · touch: swipe · indicator below: thin lines, active one long and solid (click to jump) · keyboard ← → when focused.
+ * Slides snap into place; dots hide when everything already fits; respects "reduce motion".
+ */
+export function DragCarousel({ children, label, slideClassName, gutter = 7, tone = "light", className }: DragCarouselProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  // Drag state lives in a ref (not React state) so it changes instantly, without waiting for a re-render.
+  const drag = useRef({ startX: 0, startScroll: 0, pending: false, active: false });
+  // Bars show how far through the row you are: count = min(stop positions, MAX_BARS); `active` = the current one.
+  const [dots, setDots] = useState({ count: 0, active: 0 });
+  const slides = Children.toArray(children);
+  // Everything already fits (e.g. 4 certificates on desktop) → no dots, no drag cursor.
+  const canScroll = dots.count > 1;
+
+  const measure = () => {
+    const list = listRef.current;
+    const slideWidth = (list?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+    if (!list || !slideWidth) return;
+    const visible = Math.max(1, Math.round(list.clientWidth / slideWidth));
+    const positions = Math.max(0, list.children.length - visible + 1);
+    const count = Math.min(positions, MAX_BARS);
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const progress = maxScroll > 0 ? list.scrollLeft / maxScroll : 0; // 0 = start, 1 = end
+    setDots({ count, active: Math.round(progress * Math.max(count - 1, 0)) });
+  };
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [slides.length]);
+
+  const behavior = (): ScrollBehavior =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+  // Bar click: jump to that part of the row (snap then lines it up on a slide).
+  const scrollToDot = (index: number) => {
+    const list = listRef.current;
+    if (!list || dots.count < 2) return;
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    list.scrollTo({ left: (index / (dots.count - 1)) * maxScroll, behavior: behavior() });
+  };
+
+  // Mouse drag. Touch already scrolls natively, so it is left to the browser.
+  // The drag only starts after the mouse moves a few px, so a plain click still reaches buttons inside slides.
+  const startDrag = (event: PointerEvent<HTMLUListElement>) => {
+    const list = listRef.current;
+    if (!canScroll || event.pointerType !== "mouse" || event.button !== 0 || !list) return;
+    drag.current = { startX: event.clientX, startScroll: list.scrollLeft, pending: true, active: false };
+  };
+
+  const moveDrag = (event: PointerEvent<HTMLUListElement>) => {
+    const list = listRef.current;
+    if (!list) return;
+    // Button released outside the row → cancel a drag that never started.
+    if (drag.current.pending && (event.buttons & 1) === 0) {
+      drag.current.pending = false;
+      return;
+    }
+    const distance = event.clientX - drag.current.startX;
+    if (drag.current.pending && Math.abs(distance) > 5) {
+      drag.current.pending = false;
+      drag.current.active = true;
+      list.setPointerCapture(event.pointerId);
+      // Snap off + grabbing cursor right now (CSS reads this attribute), so snap can't pull the row back mid-drag.
+      list.dataset.dragging = "true";
+    }
+    if (drag.current.active) list.scrollLeft = drag.current.startScroll - distance;
+  };
+
+  // Let go: glide to the nearest slide so none is left half cut.
+  const endDrag = (event: PointerEvent<HTMLUListElement>) => {
+    const list = listRef.current;
+    drag.current.pending = false;
+    if (!drag.current.active || !list) return;
+    drag.current.active = false;
+    if (list.hasPointerCapture(event.pointerId)) list.releasePointerCapture(event.pointerId);
+
+    // Nearest slide = scroll position ÷ one slide's width (all slides are the same width).
+    const slideWidth = (list.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const target = slideWidth ? Math.min(Math.round(list.scrollLeft / slideWidth) * slideWidth, maxScroll) : list.scrollLeft;
+
+    // Keep snap off until the glide has finished, otherwise snap and the glide fight and it jerks.
+    const snapBackOn = () => {
+      list.dataset.dragging = "false";
+      list.removeEventListener("scrollend", snapBackOn);
+    };
+    list.addEventListener("scrollend", snapBackOn);
+    window.setTimeout(snapBackOn, 600); // fallback for browsers without "scrollend"
+    list.scrollTo({ left: target, behavior: behavior() });
+  };
+
+  const dotColours =
+    tone === "light"
+      ? { idle: "bg-[#ffffff4d]", active: "bg-[#ffffff]", focus: "focus-visible:outline-[#ffffff]" }
+      : { idle: "bg-[#0000004d]", active: "bg-[#6b1720]", focus: "focus-visible:outline-[#000000]" };
+
+  return (
+    <div className={className}>
+      <ul
+        ref={listRef}
+        tabIndex={canScroll ? 0 : undefined}
+        aria-label={`${label} — drag or swipe to see more`}
+        data-dragging="false"
+        data-scrollable={canScroll}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        // Stop the browser's own "drag the picture" ghost image, which cancels our drag.
+        onDragStart={(event) => event.preventDefault()}
+        onScroll={measure}
+        className={cn(
+          "flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:data-[scrollable=true]:cursor-grab data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none focus-visible:outline-2 focus-visible:outline-offset-4",
+          GUTTERS[gutter].list,
+        )}
+      >
+        {slides.map((slide, index) => (
+          <li key={index} className={cn("shrink-0 snap-start", GUTTERS[gutter].slide, slideClassName)}>
+            {slide}
+          </li>
+        ))}
+      </ul>
+
+      {/* Thin lines — active = long and solid, others = short and faded. Each has a bigger invisible tap area. Hidden when nothing scrolls. */}
+      {canScroll && (
+        <div role="group" aria-label={`${label} — choose a position`} className="mt-4 flex items-center justify-center lg:mt-6">
+          {Array.from({ length: dots.count }, (_, index) => {
+            const active = index === dots.active;
+            return (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Go to part ${index + 1} of ${dots.count}`}
+                aria-current={active ? "true" : undefined}
+                onClick={() => scrollToDot(index)}
+                className={cn("group flex items-center px-0.5 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-0", dotColours.focus)}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "block transition-all duration-300 motion-reduce:transition-none",
+                    active ? cn("h-0.5 w-8", dotColours.active) : cn("h-0.5 w-4 group-hover:opacity-70", dotColours.idle),
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
