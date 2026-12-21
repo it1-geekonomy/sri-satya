@@ -83,10 +83,12 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
 
   return (
     <article className="flex w-full flex-1 flex-col bg-white">
-      <PageBanner
-        image={project.heroImage}
-        alt={project.heroImageAlt}
-      />
+      {project.heroImage && (
+        <PageBanner
+          image={project.heroImage}
+          alt={project.heroImageAlt}
+        />
+      )}
       {hasDynamicOverview ? (
         <>
           <ProjectOverview

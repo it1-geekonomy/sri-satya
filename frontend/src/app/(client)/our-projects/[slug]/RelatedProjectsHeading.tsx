@@ -42,7 +42,7 @@ export default function RelatedProjectsHeading({
                 category: project.services ?? "Construction",
                 clientName: project.clientName,
                 location: project.location,
-                cardImageUrl: project.heroImage,
+                cardImageUrl: project.heroImage || null,
               }}
             />
           ))}
