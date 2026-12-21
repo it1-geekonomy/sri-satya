@@ -11,10 +11,10 @@ import {
   HOME_ABOUT_PAD_X,
   HOME_ABOUT_RULER,
   HOME_ABOUT_RULER_COLOR,
-  HOME_ABOUT_STATS,
   HOME_ABOUT_VIEWERS,
-  type HomeAboutStat,
 } from "@/domains/home/constants/aboutus";
+import { useHomeStats } from "@/domains/home/hooks/useHomeStats";
+import type { HomeStat } from "@/lib/api/homeStats";
 
 
 type IconProps = { className?: string };
@@ -96,24 +96,26 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-function Stat({ value, minDigits, suffix, label }: HomeAboutStat) {
-  const { ref, count } = useCountUp<HTMLDivElement>(value, HOME_ABOUT_COUNT_DURATION_MS);
-  const format = (n: number) => `${String(n).padStart(minDigits, "0")}${suffix}`;
+function Stat({ stat }: { stat: HomeStat }) {
+  // Text that can't be counted (e.g. "24/7") has value = null and is shown exactly as typed in the CMS.
+  const { ref, count } = useCountUp<HTMLDivElement>(stat.value ?? 0, HOME_ABOUT_COUNT_DURATION_MS);
+  const format = (n: number) => `${stat.prefix}${String(n).padStart(stat.minDigits, "0")}${stat.suffix}`;
+  const finalText = stat.value === null ? stat.raw : format(stat.value);
 
   return (
     <div ref={ref}>
       <Typography as="p" variant="heading-1" className="font-55-roman text-white">
         {/* Screen readers get the final value; the animated one is hidden from them. */}
-        <span className="sr-only">{format(value)}</span>
+        <span className="sr-only">{finalText}</span>
         <span aria-hidden="true" className="inline-grid tabular-nums">
           {/* Invisible final value reserves the width, so nothing shifts while counting. */}
-          <span className="invisible col-start-1 row-start-1">{format(value)}</span>
-          <span className="col-start-1 row-start-1">{format(count)}</span>
+          <span className="invisible col-start-1 row-start-1">{finalText}</span>
+          <span className="col-start-1 row-start-1">{stat.value === null ? stat.raw : format(count)}</span>
         </span>
       </Typography>
 
       <Typography as="p" variant="body-2" className="mt-[clamp(4px,0.6vw,12px)] font-45-light text-white font-thin">
-        {label}
+        {stat.label}
       </Typography>
     </div>
   );
@@ -229,6 +231,9 @@ function Ruler({ className = "" }: { className?: string }) {
 
 
 export default function HomeAbout() {
+  // Stats come only from the CMS. Nothing is shown while loading, if none are published, or if the request fails.
+  const { stats } = useHomeStats();
+
   return (
     <section
       aria-label="About Sri Satya Constructions"
@@ -290,12 +295,14 @@ export default function HomeAbout() {
           />
         </div>
 
-        {/* Stats */}
-        <div className="mt-[clamp(40px,9.5vw,184px)] grid grid-cols-2 justify-items-center gap-x-6 gap-y-[clamp(24px,4vw,48px)] text-center lg:flex lg:justify-between lg:justify-items-stretch lg:text-left">
-          {HOME_ABOUT_STATS.map((stat) => (
-            <Stat key={stat.label} {...stat} />
-          ))}
-        </div>
+        {/* Stats (from the CMS) */}
+        {stats.length > 0 && (
+          <div className="mt-[clamp(40px,9.5vw,184px)] grid grid-cols-2 justify-items-center gap-x-6 gap-y-[clamp(24px,4vw,48px)] text-center lg:flex lg:justify-between lg:justify-items-stretch lg:text-left">
+            {stats.map((stat) => (
+              <Stat key={stat.id} stat={stat} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Ruler lines (white, 18%), animated as an up/down wave */}

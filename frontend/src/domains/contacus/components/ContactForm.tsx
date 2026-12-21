@@ -11,10 +11,12 @@ import { Typography } from "@/lib/Typography";
 import { cn } from "@/lib/cn";
 import {
   CONTACT_CONTENT,
+  CONTACT_ERROR_COLOR,
   CONTACT_FORM_FIELDS,
   CONTACT_SUCCESS_COLOR,
   CONTACT_TABS,
 } from "@/domains/contacus/constants/contact";
+import { ApiError, collectLeadFields, submitLead } from "@/lib/api/leadsContact";
 import FormField from "./FormField";
 import CareersForm from "./careersform";
 
@@ -57,6 +59,8 @@ function validate(field: Field, value: string): string | undefined {
 
 function ContactFields() {
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
   // Hide the success message after a few seconds
@@ -76,12 +80,15 @@ function ContactFields() {
     const { value } = event.target;
     const id: FieldId = field.id;
     setSuccess(false);
+    setSubmitError("");
     setErrors((prev) => (prev[id] ? { ...prev, [id]: validate(field, value) } : prev));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
+    if (submitting) return;
+
+    const form = event.currentTarget; // capture before any await
     const nextErrors: Errors = {};
 
     CONTACT_FORM_FIELDS.forEach((field) => {
@@ -92,11 +99,30 @@ function ContactFields() {
     });
 
     setErrors(nextErrors);
-    const valid = Object.keys(nextErrors).length === 0;
-    setSuccess(valid);
+    setSubmitError("");
+    setSuccess(false);
+    if (Object.keys(nextErrors).length > 0) return;
 
-    // No API yet: nothing is sent or saved
-    if (valid) form.reset();
+    const { fullName, email, phone, message } = collectLeadFields(form, CONTACT_FORM_FIELDS);
+
+    setSubmitting(true);
+    try {
+      await submitLead({
+        fullName,
+        email,
+        phone: phone || undefined,
+        message,
+        inquiryType: "enquiry",
+      });
+      form.reset();
+      setSuccess(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof ApiError ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -138,12 +164,29 @@ function ContactFields() {
             as="button"
             variant="body-4"
             type="submit"
-            className="inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black"
+            disabled={submitting}
+            aria-busy={submitting}
+            className={cn(
+              "inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black",
+              "disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
-            {content.submit}
+            {submitting ? "Sending..." : content.submit}
             <span aria-hidden="true">&rarr;</span>
           </Typography>
         </div>
+
+        {submitError && (
+          <Typography
+            as="p"
+            variant="body-4"
+            role="alert"
+            className={cn("font-45-light tracking-normal", fullRow)}
+            style={{ color: CONTACT_ERROR_COLOR }}
+          >
+            {submitError}
+          </Typography>
+        )}
 
         {success && (
           <Typography

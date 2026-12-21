@@ -25,6 +25,17 @@ export type ProjectUploadFiles = {
 const nullableTrim = (value?: string): string | null | undefined =>
   value === undefined ? undefined : value.trim() || null;
 
+const PUBLIC_PROJECT_LIST_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  category: true,
+  clientName: true,
+  sector: true,
+  location: true,
+  bannerImageUrl: true,
+} as const;
+
 function slugify(value: string): string {
   return (
     value
@@ -103,6 +114,8 @@ export class ProjectsService {
     return this.listProjects(
       { status: PrismaContentStatus.published, deletedAt: null },
       query,
+      [{ createdAt: 'desc' }],
+      PUBLIC_PROJECT_LIST_SELECT,
     );
   }
 
@@ -278,6 +291,7 @@ export class ProjectsService {
     baseWhere: Prisma.ProjectWhereInput,
     query: QueryProjectsDto,
     orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ createdAt: 'desc' }],
+    select?: Prisma.ProjectSelect,
   ) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -303,12 +317,24 @@ export class ProjectsService {
         orderBy,
         skip: (page - 1) * limit,
         take: limit,
+        ...(select ? { select } : {}),
       }),
       this.prisma.project.count({ where }),
     ]);
 
     return buildPaginatedResult(
-      items.map((item) => this.serialize(item)),
+      select
+        ? items.map((item) => ({
+            id: item.id,
+            title: item.title,
+            slug: item.slug,
+            category: item.category,
+            clientName: item.clientName ?? null,
+            sector: item.sector ?? null,
+            location: item.location ?? null,
+            bannerImageUrl: item.bannerImageUrl ?? null,
+          }))
+        : items.map((item) => this.serialize(item as Project)),
       total,
       page,
       limit,

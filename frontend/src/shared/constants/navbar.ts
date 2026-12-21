@@ -19,7 +19,7 @@ export const CTA: NavItem = {
 };
 
 export const LOGO = {
-  src: "/navLOGO.png",
+  src:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663549287-bxvem-ssc-final-logo-3.webp",
   alt: "Sri Satya Constructions",
   width: 170,
   height: 48,
