@@ -6,10 +6,10 @@ import { Typography } from "@/lib/Typography";
 import CtaSection from "@/shared/components/CTAsection";
 import { Container } from "@/shared/components/container/Container";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
-import { resolveServiceBySlug } from "../api";
+import { fetchPublishedServiceBySlug } from "../api";
 
 async function ServiceDetailContent({ slug }: { slug: string }) {
-  const service = await resolveServiceBySlug(slug);
+  const service = await fetchPublishedServiceBySlug(slug);
   if (!service) {
     notFound();
   }
@@ -25,7 +25,7 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
               <Typography as="p" variant="label-2" className="flex items-center gap-3 font-55-roman leading-6 tracking-[0.09em] text-[#6b1720]">
                 <span aria-hidden="true" className="size-3 bg-current" /> SERVICE
               </Typography>
-              <Typography as="h1" id="service-title" variant="display-1" className="mt-5">
+              <Typography as="h1" id="service-title" variant="display-1" className="mt-5 max-w-[13em]">
                 {service.title.map((line, index) => (
                   <span className="block" key={`${line}-${index}`}>{line} </span>
                 ))}
@@ -37,15 +37,17 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
               </Typography>
             )}
           </header>
-          <Image
-            src={service.imageUrl}
-            alt={service.imageAlt}
-            width={3360}
-            height={1180}
-            preload
-            unoptimized
-            className="mt-[clamp(1.5rem,2.2vw,2.625rem)] h-auto w-full max-sm:aspect-4/3 max-sm:object-cover"
-          />
+          {service.imageUrl && (
+            <Image
+              src={service.imageUrl}
+              alt={service.imageAlt}
+              width={3360}
+              height={1180}
+              preload
+              unoptimized
+              className="mt-[clamp(1.5rem,2.2vw,2.625rem)] h-auto w-full max-sm:aspect-4/3 max-sm:object-cover"
+            />
+          )}
           <div className="grid gap-12 pt-[clamp(3.5rem,5.73vw,6.875rem)] pb-[clamp(3.5rem,5.84vw,7rem)] lg:grid-cols-[44.05%_46.9%] lg:justify-between">
             <section aria-labelledby="service-overview" className="flex flex-col items-start gap-[clamp(1.125rem,1.36vw,1.625rem)]">
               <SectionEyebrow textCase="uppercase">Overview</SectionEyebrow>
