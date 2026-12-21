@@ -1,14 +1,20 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Typography } from "@/lib/Typography";
 import CtaSection from "@/shared/components/CTAsection";
 import { Container } from "@/shared/components/container/Container";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
-import { services, type Service, type ServiceSlug } from "../data";
+import { resolveServiceBySlug } from "../api";
 
-export default function ServiceDetailPage({ slug }: { slug: ServiceSlug }) {
-  const service: Service = services[slug];
-  const entries = Object.entries<Service>(services);
+async function ServiceDetailContent({ slug }: { slug: string }) {
+  const service = await resolveServiceBySlug(slug);
+  if (!service) {
+    notFound();
+  }
+
+  const related = service.related;
 
   return (
     <>
@@ -20,7 +26,9 @@ export default function ServiceDetailPage({ slug }: { slug: ServiceSlug }) {
                 <span aria-hidden="true" className="size-3 bg-current" /> SERVICE
               </Typography>
               <Typography as="h1" id="service-title" variant="display-1" className="mt-5">
-                {service.title.map(line => <span className="block" key={line}>{line} </span>)}
+                {service.title.map((line, index) => (
+                  <span className="block" key={`${line}-${index}`}>{line} </span>
+                ))}
               </Typography>
             </div>
             {service.summary && (
@@ -30,7 +38,7 @@ export default function ServiceDetailPage({ slug }: { slug: ServiceSlug }) {
             )}
           </header>
           <Image
-            src={`/images/services/${slug}.webp`}
+            src={service.imageUrl}
             alt={service.imageAlt}
             width={3360}
             height={1180}
@@ -42,50 +50,64 @@ export default function ServiceDetailPage({ slug }: { slug: ServiceSlug }) {
             <section aria-labelledby="service-overview" className="flex flex-col items-start gap-[clamp(1.125rem,1.36vw,1.625rem)]">
               <SectionEyebrow textCase="uppercase">Overview</SectionEyebrow>
               <Typography as="h2" id="service-overview" variant="heading-3">About the service</Typography>
-              {service.overview.map(copy => (
-                <Typography key={copy} variant="body-1" className="text-[#393431]">{copy}</Typography>
+              {service.overview.map((copy, index) => (
+                <Typography key={`${index}-${copy.slice(0, 24)}`} variant="body-1" className="text-[#393431]">{copy}</Typography>
               ))}
             </section>
-            <section aria-labelledby="service-scope" className="flex flex-col gap-6">
-              <SectionEyebrow textCase="uppercase">Service scope</SectionEyebrow>
-              <Typography as="h2" id="service-scope" variant="heading-3">What’s included</Typography>
-              <ol className="divide-y divide-[#d9d1ce] border-y border-[#d9d1ce]">
-                {service.scope.map((item, index) => (
-                  <li key={item.title} className="flex gap-4 py-[1.1875rem] lg:gap-6">
-                    <Typography as="span" variant="label-2" aria-hidden="true" className="w-7 shrink-0 font-55-roman leading-[1.6875rem] tracking-[0.03em] text-[#6b1720] lg:w-11">
-                      {String(index + 1).padStart(2, "0")}
-                    </Typography>
-                    <div>
-                      <Typography as="h3" variant="body-1" className="font-55-roman leading-[1.32]">{item.title}</Typography>
-                      <Typography variant="body-2" className="mt-[0.1875rem] leading-[1.55] tracking-normal text-[#514944]">{item.description}</Typography>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            {service.scope.length > 0 && (
+              <section aria-labelledby="service-scope" className="flex flex-col gap-6">
+                <SectionEyebrow textCase="uppercase">Service scope</SectionEyebrow>
+                <Typography as="h2" id="service-scope" variant="heading-3">What’s included</Typography>
+                <ol className="divide-y divide-[#d9d1ce] border-y border-[#d9d1ce]">
+                  {service.scope.map((item, index) => (
+                    <li key={`${item.title}-${index}`} className="flex gap-4 py-[1.1875rem] lg:gap-6">
+                      <Typography as="span" variant="label-2" aria-hidden="true" className="w-7 shrink-0 font-55-roman leading-[1.6875rem] tracking-[0.03em] text-[#6b1720] lg:w-11">
+                        {String(index + 1).padStart(2, "0")}
+                      </Typography>
+                      <div>
+                        <Typography as="h3" variant="body-1" className="font-55-roman leading-[1.32]">{item.title}</Typography>
+                        <Typography variant="body-2" className="mt-[0.1875rem] leading-[1.55] tracking-normal text-[#514944]">{item.description}</Typography>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </div>
         </Container>
-        <section aria-labelledby="related-services" className={`bg-[#f6f3f1] ${slug === "industrial-construction" ? "lg:my-[0.3125rem]" : ""}`}>
-          <Container className="mx-auto max-w-[120rem] py-[clamp(3rem,4vw,4.75rem)]">
-            <SectionEyebrow textCase="uppercase">Explore more</SectionEyebrow>
-            <Typography as="h2" id="related-services" variant="heading-3" className="mt-3">Related services</Typography>
-            <div className="mt-9 grid gap-6 md:grid-cols-3">
-              {entries.map(([relatedSlug, related], index) => relatedSlug !== slug && (
-                <Link key={relatedSlug} href={`/services/${relatedSlug}`} className="border border-[#d9d1ce] bg-white px-[1.625rem] py-6 hover:border-[#6b1720] focus-visible:outline-2 focus-visible:outline-[#6b1720]">
-                  <Typography as="span" variant="label-2" className="flex items-center justify-between font-55-roman tracking-[0.06em] text-[#6b1720]">
-                    {String(index + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}
-                    <Image src="/images/services/explore-arrow.svg" width={29} height={32} alt="" />
-                  </Typography>
-                  <Typography as="span" variant="heading-5" className="mt-[1.375rem] block tracking-[-0.015em]">
-                    {(related.cardTitle ?? related.title).map(line => <span className="block" key={line}>{line} </span>)}
-                  </Typography>
-                </Link>
-              ))}
-            </div>
-          </Container>
-        </section>
+        {related.length > 0 && (
+          <section aria-labelledby="related-services" className={`bg-[#f6f3f1] ${slug === "industrial-construction" ? "lg:my-[0.3125rem]" : ""}`}>
+            <Container className="mx-auto max-w-[120rem] py-[clamp(3rem,4vw,4.75rem)]">
+              <SectionEyebrow textCase="uppercase">Explore more</SectionEyebrow>
+              <Typography as="h2" id="related-services" variant="heading-3" className="mt-3">Related services</Typography>
+              <div className="mt-9 grid gap-6 md:grid-cols-3">
+                {related.map((item, index) => (
+                  <Link key={item.slug} href={`/services/${item.slug}`} className="border border-[#d9d1ce] bg-white px-[1.625rem] py-6 hover:border-[#6b1720] focus-visible:outline-2 focus-visible:outline-[#6b1720]">
+                    <Typography as="span" variant="label-2" className="flex items-center justify-between font-55-roman tracking-[0.06em] text-[#6b1720]">
+                      {String(index + 1).padStart(2, "0")} / {String(related.length).padStart(2, "0")}
+                      <Image src="/images/services/explore-arrow.svg" width={29} height={32} alt="" />
+                    </Typography>
+                    <Typography as="span" variant="heading-5" className="mt-[1.375rem] block tracking-[-0.015em]">
+                      {item.titleLines.map((line, lineIndex) => (
+                        <span className="block" key={`${line}-${lineIndex}`}>{line} </span>
+                      ))}
+                    </Typography>
+                  </Link>
+                ))}
+              </div>
+            </Container>
+          </section>
+        )}
       </article>
       <CtaSection />
     </>
+  );
+}
+
+export default function ServiceDetailPage({ slug }: { slug: string }) {
+  return (
+    <Suspense fallback={null}>
+      <ServiceDetailContent slug={slug} />
+    </Suspense>
   );
 }

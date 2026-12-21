@@ -6,7 +6,6 @@ import {
   DESKTOP_MEDIA_QUERY,
   MOBILE_MENU_ID,
   NAV_LINKS,
-  SERVICE_ITEMS,
   getStaggerDelay,
   isActiveRoute,
   isServicesItem,
@@ -90,10 +89,18 @@ type MobileServicesItemProps = {
   menuOpen: boolean;
   onNavigate: () => void;
   className: string;
+  serviceItems: readonly NavItem[];
 };
 
 /** "Services" is not a link here, the whole row only opens / closes the list. */
-function MobileServicesItem({ item, pathname, menuOpen, onNavigate, className }: MobileServicesItemProps) {
+function MobileServicesItem({
+  item,
+  pathname,
+  menuOpen,
+  onNavigate,
+  className,
+  serviceItems,
+}: MobileServicesItemProps) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
 
@@ -102,7 +109,9 @@ function MobileServicesItem({ item, pathname, menuOpen, onNavigate, className }:
   if (!menuOpen && expanded) setExpanded(false);
 
   // Dot / bold label show while the person is on any service page.
-  const active = SERVICE_ITEMS.some((child) => isActiveRoute(pathname, child.href));
+  const active =
+    isActiveRoute(pathname, "/services") ||
+    serviceItems.some((child) => isActiveRoute(pathname, child.href));
 
   return (
     <li className={className}>
@@ -128,7 +137,7 @@ function MobileServicesItem({ item, pathname, menuOpen, onNavigate, className }:
       >
         <div className="min-h-0 overflow-hidden">
           <ul className="mb-4 ml-1 flex flex-col border-l-2 border-[#772427]/30">
-            {SERVICE_ITEMS.map((child) => (
+            {serviceItems.map((child) => (
               <li key={child.href}>
                 <NavLink
                   {...child}
@@ -153,9 +162,10 @@ type MobileMenuProps = {
   open: boolean;
   pathname: string;
   onNavigate: () => void;
+  serviceItems: readonly NavItem[];
 };
 
-export function MobileMenu({ open, pathname, onNavigate }: MobileMenuProps) {
+export function MobileMenu({ open, pathname, onNavigate, serviceItems }: MobileMenuProps) {
   const itemState = open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0";
 
   return (
@@ -183,6 +193,7 @@ export function MobileMenu({ open, pathname, onNavigate }: MobileMenuProps) {
                     menuOpen={open}
                     onNavigate={onNavigate}
                     className={itemClass}
+                    serviceItems={serviceItems}
                   />
                 );
               }
