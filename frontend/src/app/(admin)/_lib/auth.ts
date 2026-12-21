@@ -1,3 +1,7 @@
+import { getApiBaseUrl } from "@/shared/lib/api";
+
+export { getApiBaseUrl };
+
 export type AdminUser = {
   id: string;
   fullName: string;
@@ -13,12 +17,6 @@ export type LoginResponseData = {
 
 const TOKEN_STORAGE_KEY = "sri_satya_admin_token";
 const USER_STORAGE_KEY = "sri_satya_admin_user";
-
-export function getApiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-  return "http://localhost:6061/api";
-}
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;

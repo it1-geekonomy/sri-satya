@@ -1,11 +1,13 @@
 import type { Project } from "@/shared/constants/ourprojecttypes";
 import foxconnElephantProject from "../../data/projects/foxconn-elephant-project";
+import prakruthiResorts from "../../data/projects/prakruthi-resorts";
 import sampleCommercialCampus from "../../data/projects/sample-commercial-campus";
 import sampleIndustrialFacility from "../../data/projects/sample-industrial-facility";
 import sampleProject from "../../data/projects/sample-project";
 
 const projectData = {
   "foxconn-elephant-project": foxconnElephantProject,
+  "prakruthi-resorts": prakruthiResorts,
   "sample-industrial-facility": sampleIndustrialFacility,
   "sample-commercial-campus": sampleCommercialCampus,
   "sample-project": sampleProject,
