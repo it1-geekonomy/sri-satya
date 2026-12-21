@@ -1,13 +1,21 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Typography } from "@/lib/Typography";
 import {
-  HOME_PROJECTS,
   HOME_PROJECTS_CONTENT,
   HOME_PROJECTS_CTA,
   HOME_PROJECTS_PAD_X,
-  type HomeProject,
 } from "@/domains/home/constants/ourprojects";
+import { useHomeProjects } from "@/domains/home/hooks/useHomeProjects";
+import { HOME_PROJECTS_VISIBLE, type HomeProjectCard } from "@/lib/api/homeProjects";
+
+const EMPTY_MESSAGE = "New projects will be published here soon.";
+
+// Project detail pages live under the same path as the "all projects" button, e.g. /our-projects/<slug>
+const projectHref = (slug: string) => `${HOME_PROJECTS_CTA.button.href.replace(/\/$/, "")}/${slug}`;
 
 function ArrowIcon({ className }: { className?: string }) {
   return (
@@ -32,7 +40,7 @@ function Meta({ label, value }: { label: string; value: string }) {
       <Typography as="p" variant="body" className="font-55-roman text-[#676767] uppercase">
         {label}
       </Typography>
-      <Typography as="p" variant="body" className="mt-[clamp(2px,0.3vw,6px)] font-55-roman text-[#1C1C1C] uppercase font-medium">
+      <Typography as="p" variant="body" className="mt-[clamp(2px,0.3vw,6px)] font-55-roman text-[#1C1C1C] uppercase font-medium break-words">
         {value}
       </Typography>
     </div>
@@ -44,57 +52,63 @@ function ProjectCardContent({
   project,
   showReadMore = true,
 }: {
-  project: HomeProject;
+  project: HomeProjectCard;
   showReadMore?: boolean;
 }) {
+  const { imageSrc, title, category, clientName, location, slug } = project;
+
   return (
-    <div className="flex h-full flex-col md:grid md:grid-cols-[0.8fr_1fr] lg:grid-cols-[0.6fr_1fr]">
+    <div className="flex min-w-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:col-start-1 lg:row-start-1 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)]">
       {/* Image: centered in the right column, slightly smaller than the column */}
-      <div className="relative order-1 min-h-[160px] flex-1 md:order-2 md:min-h-0">
+      <div className="relative order-1 min-h-[160px] min-w-0 flex-1 overflow-hidden md:order-2 md:min-h-0">
         <div className="absolute inset-0 flex items-center justify-center p-[clamp(12px,2.4vw,48px)]">
           <div className="relative aspect-[4/3] max-h-full w-full max-w-[100%] md:max-w-[95%] lg:max-w-[92%]">
-            <Image
-              src={project.image.src}
-              alt={project.image.alt}
-              fill
-              sizes="(min-width: 1024px) 45vw, (min-width: 768px) 55vw, 90vw"
-              className="object-cover"
-            />
+            {imageSrc ? (
+              <Image
+                src={imageSrc}
+                alt={title}
+                fill
+                sizes="(min-width: 1024px) 45vw, (min-width: 768px) 55vw, 90vw"
+                // Images from the CMS are full URLs (R2 / CDN), so they skip the Next image optimizer
+                unoptimized={/^https?:\/\//i.test(imageSrc)}
+                className="object-cover"
+              />
+            ) : (
+              <div aria-hidden="true" className="absolute inset-0 bg-[#EBEBEB]" />
+            )}
           </div>
         </div>
       </div>
 
       {/* Info */}
-      <div className="order-2 flex shrink-0 flex-col gap-[clamp(20px,3vw,40px)] p-[clamp(16px,2.4vw,48px)] pt-0 md:order-1 md:justify-between md:border-r md:border-black md:pt-[clamp(16px,2.4vw,48px)]">
+      <div className="order-2 flex min-w-0 shrink-0 flex-col gap-[clamp(20px,3vw,40px)] p-[clamp(16px,2.4vw,48px)] pt-0 md:order-1 md:justify-between md:border-r md:border-black md:pt-[clamp(16px,2.4vw,48px)]">
         <div className="flex flex-col items-start gap-[clamp(12px,1.6vw,32px)]">
-          <Typography
-            as="p"
-            variant="body"
-            className="bg-[#EBEBEB] px-[clamp(8px,0.9vw,16px)] py-[clamp(6px,0.6vw,10px)] font-55-roman text-black uppercase"
-          >
-            {project.category}
-          </Typography>
+          {category && (
+            <Typography
+              as="p"
+              variant="body"
+              className="bg-[#EBEBEB] px-[clamp(8px,0.9vw,16px)] py-[clamp(6px,0.6vw,10px)] font-55-roman text-black uppercase break-words"
+            >
+              {category}
+            </Typography>
+          )}
 
-          <Typography as="h3" variant="heading-4" className="font-55-roman text-black uppercase">
-            {project.title.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
+          <Typography as="h3" variant="heading-4" className="font-55-roman text-black uppercase break-words">
+            <span className="block">{title}</span>
           </Typography>
         </div>
 
         <div className="flex flex-col gap-[clamp(16px,2vw,32px)]">
           <div className="flex flex-wrap gap-x-[clamp(24px,4vw,72px)] gap-y-3">
-            <Meta label={HOME_PROJECTS_CONTENT.clientLabel} value={project.clientName} />
-            <Meta label={HOME_PROJECTS_CONTENT.locationLabel} value={project.location} />
+            {clientName && <Meta label={HOME_PROJECTS_CONTENT.clientLabel} value={clientName} />}
+            {location && <Meta label={HOME_PROJECTS_CONTENT.locationLabel} value={location} />}
           </div>
 
           {showReadMore && (
             <Typography
               as={Link}
               variant="body-4"
-              href={project.href}
+              href={projectHref(slug)}
               className="group inline-flex w-fit items-center gap-[clamp(6px,0.6vw,10px)] border border-[#000000] bg-transparent px-[clamp(10px,1vw,16px)] py-[clamp(6px,0.6vw,10px)] font-55-roman text-[#000000] uppercase transition-colors duration-200 hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
             >
               Read more
@@ -107,26 +121,71 @@ function ProjectCardContent({
   );
 }
 
+/*
+  CARD SIZE
+  The sizes below are MINIMUMS, so a card is never cut off and its content never sticks out of the border:
+  - < 768px  : at least one screen high (max 620px), grows with its content
+  - 768-1023 : at least 400px, grows with its content
+  - >= 1024  : a grid with one cell. An invisible spacer (ratio 1180 x 580) holds the minimum height and the
+               card content sits on top of it, so a long title, client or location makes the card taller.
+*/
 const CARD_BASE =
-  "sticky top-[var(--projects-top)] h-[min(calc(100svh_-_var(--projects-top)_-_24px),620px)] overflow-hidden bg-white " +
-  "md:h-auto md:max-h-[calc(100svh_-_var(--projects-top)_-_16px)] " +
-  "lg:aspect-[1180/500] " +
-  "[@media(max-height:500px)]:static [@media(max-height:500px)]:h-auto";
-function ProjectCard({ project }: { project: HomeProject }) {
+  "flex flex-col min-h-[min(calc(100svh_-_var(--projects-top)_-_24px),620px)] bg-white " +
+  "md:min-h-[400px] " +
+  "lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)] lg:before:col-start-1 lg:before:row-start-1 lg:before:block lg:before:w-full lg:before:aspect-[1180/580] lg:before:content-['']";
+
+// Stacking effect: the card sticks to the top while the next one slides over it.
+const STICKY = "sticky top-[var(--projects-top)] [@media(max-height:500px)]:relative";
+
+/**
+ * A card can only stack (stick) if it fits on the screen. A card taller than the screen would have its
+ * lower part hidden under the next card, so it scrolls normally instead.
+ */
+function useStickyWhenItFits<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [fits, setFits] = useState(true);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    // 40px = sticky top offset (max 32px) + a little air
+    const check = () => setFits(element.offsetHeight <= window.innerHeight - 40);
+    check();
+
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    window.addEventListener("resize", check);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+
+  return { ref, position: fits ? STICKY : "relative" };
+}
+
+function ProjectCard({ project }: { project: HomeProjectCard }) {
+  const { ref, position } = useStickyWhenItFits<HTMLElement>();
+
   return (
-    <article className={`${CARD_BASE} border border-black`}>
+    <article ref={ref} className={`${CARD_BASE} ${position} border border-black`}>
       <ProjectCardContent project={project} />
     </article>
   );
 }
 
-/** Last card: same layout and size, blurred and without a border, with a short text and a button on top. */
-function CtaCard() {
-  const { project, description, button } = HOME_PROJECTS_CTA;
+/** Last card: same layout and size, blurred and without a border, with a short text and a button on top.
+ *  The blurred picture behind it is the last of the shown CMS projects. */
+function CtaCard({ project }: { project: HomeProjectCard }) {
+  const { description, button } = HOME_PROJECTS_CTA;
+  const { ref, position } = useStickyWhenItFits<HTMLElement>();
 
   return (
-    <article className={CARD_BASE}>
-      <div aria-hidden="true" inert className="h-full scale-[1.02] blur-[clamp(6px,0.7vw,12px)] select-none">
+    // overflow-hidden here only trims the blurred picture, the text on top always fits
+    <article ref={ref} className={`${CARD_BASE} ${position} overflow-hidden`}>
+      <div aria-hidden="true" inert className="flex flex-1 scale-[1.02] flex-col blur-[clamp(6px,0.7vw,12px)] select-none lg:col-start-1 lg:row-start-1">
         <ProjectCardContent project={project} showReadMore={false} />
       </div>
 
@@ -149,7 +208,36 @@ function CtaCard() {
   );
 }
 
+/** Loading / empty state: one calm box where the cards will be, so the page does not jump. */
+function ProjectsPlaceholder({ loading }: { loading: boolean }) {
+  return (
+    <div
+      aria-busy={loading}
+      className={`flex min-h-[clamp(240px,34vw,500px)] items-center justify-center border border-[#E0E0DD] bg-[#F4F4F2] px-6 text-center ${
+        loading ? "motion-safe:animate-pulse" : ""
+      }`}
+    >
+      {!loading && (
+        <Typography as="p" variant="body-2" role="status" className="font-45-light text-[#626260]">
+          {EMPTY_MESSAGE}
+        </Typography>
+      )}
+    </div>
+  );
+}
+
 export default function HomeOurProjects() {
+  // Projects come only from the CMS: nothing from the constants is shown.
+  const { projects, status } = useHomeProjects();
+
+  // At most 5 cards: up to 4 full cards + the last blurred card.
+  //  1 project   -> that project as the full card, and the same one blurred
+  //  2+ projects -> the last shown project is the blurred card, the ones before it are full cards
+  //                 (2 projects: 1 full + 1 blurred, 3: 2 + 1, ... 5 or more: 4 + 1)
+  const shown = projects.slice(0, HOME_PROJECTS_VISIBLE + 1);
+  const blurredProject = shown[shown.length - 1];
+  const fullProjects = shown.length === 1 ? shown : shown.slice(0, -1);
+
   return (
     <section
       aria-label={HOME_PROJECTS_CONTENT.ariaLabel}
@@ -171,10 +259,18 @@ export default function HomeOurProjects() {
 
       {/* Card stack: data-no-anim keeps PageTransition away, so the sticky cards stay untouched */}
       <div data-no-anim className="flex flex-col gap-[clamp(24px,4vw,64px)]">
-        {HOME_PROJECTS.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
-        <CtaCard />
+        {status === "loading" ? (
+          <ProjectsPlaceholder loading />
+        ) : projects.length === 0 ? (
+          <ProjectsPlaceholder loading={false} />
+        ) : (
+          <>
+            {fullProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+            <CtaCard project={blurredProject} />
+          </>
+        )}
       </div>
     </section>
   );

@@ -79,7 +79,8 @@ function ServiceRow({ service, number, open, onOpen, onToggle }: ServiceRowProps
         Header: number · title · short summary · arrow
         < 1024px  : number | title | arrow, summary on its own line below the title
         1024–1279 : number | title | summary | arrow (summary column a little wider)
-        ≥ 1280px  : same, title limited to ~74% of its column so it wraps like the design
+        ≥ 1280px  : same grid as before (title limited to ~74% of its column so it wraps like the design);
+                    the summary grows leftward into the empty space (xl:-ml-[8vw]) so it needs fewer lines
       */}
       <h3>
         <button
@@ -108,7 +109,7 @@ function ServiceRow({ service, number, open, onOpen, onToggle }: ServiceRowProps
           <Typography
             as="span"
             variant="body-2"
-            className={`col-span-2 col-start-2 row-start-2 font-45-light text-black transition-opacity duration-300 motion-reduce:transition-none lg:col-span-1 lg:col-start-3 lg:row-start-1 ${
+            className={`col-span-2 col-start-2 row-start-2 font-45-light text-black transition-opacity duration-300 motion-reduce:transition-none lg:col-span-1 lg:col-start-3 lg:row-start-1 xl:-ml-[8vw] ${
               open ? "opacity-0 max-lg:hidden" : "opacity-100"
             }`}
           >
@@ -231,7 +232,8 @@ export default function HomeServices() {
             ))}
           </Typography>
 
-          <Typography as="p" variant="body-2" className="mt-[clamp(12px,1.5vw,30px)] font-45-light text-gray-400 max-sm:text-center">
+          {/* Left-aligned at every breakpoint (no max-sm:text-center) */}
+          <Typography as="p" variant="body-2" className="mt-[clamp(12px,1.5vw,30px)] font-45-light text-gray-400">
             {HOME_SERVICES_CONTENT.description}
           </Typography>
         </div>
