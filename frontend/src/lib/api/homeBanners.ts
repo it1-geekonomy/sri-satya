@@ -1,4 +1,4 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:6061").replace(/\/$/, "");
+import { API_BASE_URL, resolveApiAssetUrl } from "@/lib/api";
 
 export interface HomeBannerSlide {
   id: string;
@@ -18,12 +18,11 @@ interface HomeBannerApiItem {
 
 /** Turns "/uploads/a.jpg" into "http://localhost:6061/uploads/a.jpg". Absolute URLs (R2 / CDN) are kept. */
 function resolveUrl(url: string): string {
-  if (/^(https?:)?\/\//i.test(url) || url.startsWith("data:")) return url;
-  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  return resolveApiAssetUrl(url);
 }
 
 export async function fetchHomeBanners(signal?: AbortSignal): Promise<HomeBannerSlide[]> {
-  const res = await fetch(`${API_BASE_URL}/api/home-banners/public`, {
+  const res = await fetch(`${API_BASE_URL}/home-banners/public`, {
     method: "GET",
     headers: { accept: "application/json" },
     cache: "no-store",

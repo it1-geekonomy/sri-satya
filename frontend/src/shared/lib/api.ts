@@ -1,5 +1,7 @@
+import { API_BASE_URL } from "@/lib/api";
+
+export { API_BASE_URL, getApiOrigin, resolveApiAssetUrl } from "@/lib/api";
+
 export function getApiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-  return "http://localhost:6061/api";
+  return API_BASE_URL;
 }
