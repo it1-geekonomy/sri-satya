@@ -12,7 +12,15 @@ export const metadata: Metadata = {
 /** Admin shell — kept separate from the public website. */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f8f7] px-5">
+          <p className="text-sm tracking-[0.04em] text-[#626260]">
+            Loading admin...
+          </p>
+        </div>
+      }
+    >
       <AdminShell>{children}</AdminShell>
     </Suspense>
   );

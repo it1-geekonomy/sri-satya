@@ -13,13 +13,31 @@ export function CmsCreateView({ moduleKey }: { moduleKey: CmsModuleKey }) {
   return <CmsForm config={CMS_MODULES[moduleKey]} mode="create" />;
 }
 
-export function CmsDetailViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
-  const params = useParams<{ id: string }>();
-  return <CmsDetailView moduleKey={moduleKey} id={params.id} />;
+function resolveRecordId(id: string | string[] | undefined): string {
+  if (Array.isArray(id)) return id[0] ?? "";
+  return typeof id === "string" ? id : "";
 }
 
-export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
+export function CmsDetailViewPage({
+  moduleKey,
+  id,
+}: {
+  moduleKey: CmsModuleKey;
+  id?: string;
+}) {
   const params = useParams<{ id: string }>();
+  return <CmsDetailView moduleKey={moduleKey} id={id || resolveRecordId(params.id)} />;
+}
+
+export function CmsEditViewPage({
+  moduleKey,
+  id,
+}: {
+  moduleKey: CmsModuleKey;
+  id?: string;
+}) {
+  const params = useParams<{ id: string }>();
+  const recordId = id || resolveRecordId(params.id);
   const config = CMS_MODULES[moduleKey];
   const [record, setRecord] = useState<CmsRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,10 +45,22 @@ export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
 
   useEffect(() => {
     let cancelled = false;
-    const token = getStoredToken();
-    if (!token) return;
+    setLoading(true);
+    setRecord(null);
+    setError(null);
 
-    cmsGetById(config.endpoint, params.id, token)
+    if (!recordId) {
+      return;
+    }
+
+    const token = getStoredToken();
+    if (!token) {
+      setLoading(false);
+      setError("Record not found.");
+      return;
+    }
+
+    cmsGetById(config.endpoint, recordId, token)
       .then((data) => {
         if (cancelled) return;
         setRecord(data);
@@ -47,7 +77,7 @@ export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
     return () => {
       cancelled = true;
     };
-  }, [config.endpoint, params.id]);
+  }, [config.endpoint, recordId]);
 
   if (loading) {
     return (
@@ -55,7 +85,7 @@ export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
         <CmsPageHeader
           moduleKey={moduleKey}
           segment="edit"
-          recordId={params.id}
+          recordId={recordId}
         />
         <p className="font-45-light text-sm text-[#626260]">
           Loading {config.singularTitle.toLowerCase()}...
@@ -70,7 +100,7 @@ export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
         <CmsPageHeader
           moduleKey={moduleKey}
           segment="edit"
-          recordId={params.id}
+          recordId={recordId}
         />
         <div
           role="alert"
@@ -82,5 +112,12 @@ export function CmsEditViewPage({ moduleKey }: { moduleKey: CmsModuleKey }) {
     );
   }
 
-  return <CmsForm config={config} mode="edit" initialRecord={record} />;
+  return (
+    <CmsForm
+      key={`${record.id}:${String(record.updatedAt ?? "")}`}
+      config={config}
+      mode="edit"
+      initialRecord={record}
+    />
+  );
 }

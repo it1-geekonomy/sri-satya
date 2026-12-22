@@ -120,7 +120,16 @@ export function CategoryManagerModal({
     setBusy(true);
     setError(null);
     try {
-      await cmsUpdate(endpoint, id, { name: trimmed }, token, false);
+      const current = items.find((row) => row.id === id);
+      if (current && current.name.trim() === trimmed) {
+        setError("No changes found.");
+        return;
+      }
+      const updated = await cmsUpdate(endpoint, id, { name: trimmed }, token, false);
+      if (updated.noChanges) {
+        setError("No changes found.");
+        return;
+      }
       setEditingId(null);
       setEditingName("");
       await loadCategories();
