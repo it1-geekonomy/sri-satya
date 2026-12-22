@@ -21,6 +21,7 @@ export type BlogApiItem = {
   category: string;
   blogDate: string;
   shortDescription: string | null;
+  cardImageUrl: string | null;
   bannerImageUrl: string | null;
   contentImageUrl: string | null;
 };

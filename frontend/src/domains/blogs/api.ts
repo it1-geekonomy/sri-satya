@@ -4,9 +4,9 @@ import type { Blog } from "@/shared/constants/blogtypes";
 import { BLOGS_BANNER } from "./data";
 import type { BlogApiItem, BlogDetailApiItem, BlogSummary } from "./types";
 
-/** Backend blog → card. Card photo = banner image (the CMS has no separate card image), else the content image. */
+/** Backend blog → card. Prefer the CMS card image, then banner, then content image. */
 function toBlogSummary(blog: BlogApiItem): BlogSummary | null {
-  const image = blog.bannerImageUrl ?? blog.contentImageUrl;
+  const image = blog.cardImageUrl ?? blog.bannerImageUrl ?? blog.contentImageUrl;
   if (!image) return null; // the card needs a photo
   return {
     slug: blog.slug,

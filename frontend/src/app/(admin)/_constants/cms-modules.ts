@@ -383,7 +383,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsSearch: true,
     categoryEndpoint: "/blog-categories",
     columns: [
-      { key: "bannerImageUrl", label: "Banner", kind: "image" },
+      { key: "cardImageUrl", label: "Card", kind: "image" },
       { key: "title", label: "Title", kind: "text" },
       { key: "category", label: "Category", kind: "text" },
       { key: "blogDate", label: "Date", kind: "date" },
@@ -434,6 +434,15 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Short Description",
         type: "textarea",
         placeholder: "Brief summary for blog cards...",
+      },
+      {
+        name: "cardImage",
+        label: "Card Image",
+        type: "file",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        previewKey: "cardImageUrl",
+        helperText: "Thumbnail shown on blog cards. WebP, AVIF, JPEG, or PNG.",
       },
       {
         name: "bannerImage",
