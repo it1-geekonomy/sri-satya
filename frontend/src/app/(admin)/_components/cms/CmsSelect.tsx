@@ -65,7 +65,7 @@ export function CmsSelect({
           if (!disabled) setOpen((v) => !v);
         }}
         className={cn(
-          "flex h-9 w-full items-center justify-between gap-2 border border-[#d6d6d2] bg-white px-3 text-left font-45-light text-sm text-[#202020] transition-colors sm:h-10",
+          "flex h-9 w-full items-center justify-between gap-2 border border-[#d6d6d2] bg-white px-3 text-left font-45-light text-base text-[#202020] transition-colors sm:h-10",
           "focus:border-[#202020] focus:outline-none",
           disabled && "cursor-not-allowed opacity-60",
           open && "border-[#202020]",
@@ -103,7 +103,7 @@ export function CmsSelect({
                 <button
                   type="button"
                   className={cn(
-                    "flex w-full cursor-pointer items-center px-3 py-2 text-left font-45-light text-sm transition-colors",
+                    "flex w-full cursor-pointer items-center px-3 py-2 text-left font-45-light text-base transition-colors",
                     active
                       ? "bg-[#6b1720] text-white"
                       : "text-[#202020] hover:bg-[#fafaf9]",

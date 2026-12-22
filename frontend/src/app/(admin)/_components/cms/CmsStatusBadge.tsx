@@ -14,7 +14,7 @@ export function CmsStatusBadge({ status }: { status: unknown }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center border px-2 py-0.5 font-55-roman text-[11px] tracking-[0.06em] uppercase",
+        "inline-flex items-center border px-2 py-0.5 font-55-roman text-xs tracking-[0.04em] uppercase",
         tone,
       )}
     >

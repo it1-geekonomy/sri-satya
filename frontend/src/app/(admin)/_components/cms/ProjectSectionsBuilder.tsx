@@ -73,7 +73,7 @@ export function ProjectSectionsBuilder({
           className="space-y-3 border border-[#e5e5e2] bg-[#fafaf9] p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e5e2] pb-2.5">
-            <span className="font-55-roman text-xs tracking-[0.08em] text-[#6b1720] uppercase">
+            <span className="font-55-roman text-sm tracking-[0.06em] text-[#6b1720] uppercase">
               {sec.type === "text"
                 ? "Text Section"
                 : sec.type === "table"
@@ -85,7 +85,7 @@ export function ProjectSectionsBuilder({
                 type="button"
                 disabled={disabled || idx === 0}
                 onClick={() => moveSection(idx, -1)}
-                className="cursor-pointer border border-[#d6d6d2] bg-white px-2 py-0.5 font-55-roman text-[11px] text-[#202020] disabled:opacity-40"
+                className="cursor-pointer border border-[#d6d6d2] bg-white px-2 py-0.5 font-55-roman text-sm text-[#202020] disabled:opacity-40"
               >
                 ↑
               </button>
@@ -93,7 +93,7 @@ export function ProjectSectionsBuilder({
                 type="button"
                 disabled={disabled || idx === sections.length - 1}
                 onClick={() => moveSection(idx, 1)}
-                className="cursor-pointer border border-[#d6d6d2] bg-white px-2 py-0.5 font-55-roman text-[11px] text-[#202020] disabled:opacity-40"
+                className="cursor-pointer border border-[#d6d6d2] bg-white px-2 py-0.5 font-55-roman text-sm text-[#202020] disabled:opacity-40"
               >
                 ↓
               </button>
@@ -101,7 +101,7 @@ export function ProjectSectionsBuilder({
                 type="button"
                 disabled={disabled}
                 onClick={() => removeSection(idx)}
-                className="cursor-pointer border border-[#d6d6d2] bg-white px-2 py-0.5 font-55-roman text-[11px] text-[#6b1720]"
+                className="cursor-pointer border border-[#d6d6d2] bg-white px-2 py-0.5 font-55-roman text-sm text-[#6b1720]"
               >
                 Remove
               </button>
@@ -120,7 +120,7 @@ export function ProjectSectionsBuilder({
                   ? "Table Title (e.g. Project Details or Scope of Work)"
                   : "Highlights Title (e.g. Key Highlights)"
             }
-            className="h-10 w-full border border-[#d6d6d2] bg-white px-3 font-55-roman text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+            className="h-10 w-full border border-[#d6d6d2] bg-white px-3 font-55-roman text-base text-[#202020] focus:border-[#202020] focus:outline-none"
           />
 
           {sec.type === "text" && (
@@ -130,7 +130,7 @@ export function ProjectSectionsBuilder({
               value={sec.content}
               onChange={(e) => updateSection(idx, { ...sec, content: e.target.value })}
               placeholder="Write section paragraphs..."
-              className="w-full border border-[#d6d6d2] bg-white p-3 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+              className="w-full border border-[#d6d6d2] bg-white p-3 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
             />
           )}
 
@@ -149,7 +149,7 @@ export function ProjectSectionsBuilder({
                       updateSection(idx, { ...sec, rows });
                     }}
                     placeholder="Label (e.g. Hospital Capacity)"
-                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
                   />
                   <input
                     type="text"
@@ -162,7 +162,7 @@ export function ProjectSectionsBuilder({
                       updateSection(idx, { ...sec, rows });
                     }}
                     placeholder="Value (e.g. 250 Beds)"
-                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -171,7 +171,7 @@ export function ProjectSectionsBuilder({
                       const rows = sec.rows.filter((_, i) => i !== rIdx);
                       updateSection(idx, { ...sec, rows });
                     }}
-                    className="h-9 cursor-pointer border border-[#d6d6d2] bg-white px-2.5 font-55-roman text-xs text-[#6b1720]"
+                    className="h-9 cursor-pointer border border-[#d6d6d2] bg-white px-2.5 font-55-roman text-sm text-[#6b1720]"
                   >
                     ×
                   </button>
@@ -186,7 +186,7 @@ export function ProjectSectionsBuilder({
                     rows: [...sec.rows, { label: "", value: "" }],
                   })
                 }
-                className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-1.5 font-55-roman text-xs text-[#202020] uppercase hover:border-[#202020]"
+                className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase hover:border-[#202020]"
               >
                 + Add Row
               </button>
@@ -208,7 +208,7 @@ export function ProjectSectionsBuilder({
                       updateSection(idx, { ...sec, items });
                     }}
                     placeholder="Value (e.g. ₹110.25 Cr)"
-                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
                   />
                   <input
                     type="text"
@@ -221,7 +221,7 @@ export function ProjectSectionsBuilder({
                       updateSection(idx, { ...sec, items });
                     }}
                     placeholder="Label (e.g. Project value)"
-                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+                    className="h-9 flex-1 border border-[#d6d6d2] bg-white px-2.5 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -230,7 +230,7 @@ export function ProjectSectionsBuilder({
                       const items = sec.items.filter((_, i) => i !== iIdx);
                       updateSection(idx, { ...sec, items });
                     }}
-                    className="h-9 cursor-pointer border border-[#d6d6d2] bg-white px-2.5 font-55-roman text-xs text-[#6b1720]"
+                    className="h-9 cursor-pointer border border-[#d6d6d2] bg-white px-2.5 font-55-roman text-sm text-[#6b1720]"
                   >
                     ×
                   </button>
@@ -245,7 +245,7 @@ export function ProjectSectionsBuilder({
                     items: [...sec.items, { value: "", label: "" }],
                   })
                 }
-                className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-1.5 font-55-roman text-xs text-[#202020] uppercase hover:border-[#202020]"
+                className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase hover:border-[#202020]"
               >
                 + Add Highlight
               </button>
@@ -259,7 +259,7 @@ export function ProjectSectionsBuilder({
           type="button"
           disabled={disabled}
           onClick={() => addSection("table")}
-          className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-2 font-55-roman text-xs text-[#202020] uppercase transition-colors hover:border-[#202020]"
+          className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-2 font-55-roman text-sm text-[#202020] uppercase transition-colors hover:border-[#202020]"
         >
           + Add Details / Scope Table
         </button>
@@ -267,7 +267,7 @@ export function ProjectSectionsBuilder({
           type="button"
           disabled={disabled}
           onClick={() => addSection("highlights")}
-          className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-2 font-55-roman text-xs text-[#202020] uppercase transition-colors hover:border-[#202020]"
+          className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-2 font-55-roman text-sm text-[#202020] uppercase transition-colors hover:border-[#202020]"
         >
           + Add Key Highlights
         </button>
@@ -275,7 +275,7 @@ export function ProjectSectionsBuilder({
           type="button"
           disabled={disabled}
           onClick={() => addSection("text")}
-          className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-2 font-55-roman text-xs text-[#202020] uppercase transition-colors hover:border-[#202020]"
+          className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-2 font-55-roman text-sm text-[#202020] uppercase transition-colors hover:border-[#202020]"
         >
           + Add Text Section
         </button>

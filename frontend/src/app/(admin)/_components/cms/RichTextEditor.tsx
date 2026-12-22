@@ -40,7 +40,7 @@ function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-xs px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+        "inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-xs px-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40",
         active
           ? "bg-[#6b1720] text-white"
           : "text-[#202020] hover:bg-[#e8e8e3]",
@@ -86,7 +86,7 @@ export function RichTextEditor({
       attributes: {
         id,
         class:
-          "min-h-[200px] max-h-[440px] overflow-y-auto p-3 font-45-light text-sm leading-relaxed text-[#202020] focus:outline-none [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-[#8e8e8e] [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_a]:text-[#6b1720] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#6b1720] [&_blockquote]:pl-3 [&_blockquote]:italic [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:font-55-roman [&_h2]:text-lg [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:font-55-roman [&_h3]:text-base [&_h4]:mt-2 [&_h4]:mb-1 [&_h4]:font-55-roman [&_h4]:text-sm [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5",
+          "min-h-[200px] max-h-[440px] overflow-y-auto p-3 font-45-light text-base leading-relaxed text-[#202020] focus:outline-none [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-[#8e8e8e] [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_a]:text-[#6b1720] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#6b1720] [&_blockquote]:pl-3 [&_blockquote]:italic [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:font-55-roman [&_h2]:text-lg [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:font-55-roman [&_h3]:text-base [&_h4]:mt-2 [&_h4]:mb-1 [&_h4]:font-55-roman [&_h4]:text-sm [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5",
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -293,7 +293,7 @@ export function RichTextEditor({
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className="block w-full resize-y bg-white p-3 font-mono text-xs leading-relaxed text-[#202020] placeholder:text-[#8e8e8e] focus:outline-none"
+          className="block w-full resize-y bg-white p-3 font-mono text-sm leading-relaxed text-[#202020] placeholder:text-[#8e8e8e] focus:outline-none"
         />
       ) : (
         <EditorContent editor={editor} />
