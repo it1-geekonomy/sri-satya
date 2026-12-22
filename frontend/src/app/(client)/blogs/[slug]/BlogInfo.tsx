@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Typography } from "@/lib/Typography";
 import type { Blog } from "@/shared/constants/blogtypes";
 
@@ -36,14 +37,17 @@ export default function BlogInfo({ blog }: { blog: Blog }) {
 
             if (item.type === "image") {
               return (
-                <img
-                  key={key}
-                  src={item.src}
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto max-h-150 w-full object-contain object-center"
-                />
+                // Fixed box in the Figma shape (≈ 1672 × 537; taller on phones), so any upload fills the same space.
+                // object-cover fills it; object-top keeps the top if the upload has a different shape.
+                <div key={key} className="relative aspect-16/9 w-full overflow-hidden md:aspect-28/9">
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes="(min-width: 1280px) calc(100vw - 224px), (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 96px), calc(100vw - 48px)"
+                    className="object-cover object-top"
+                  />
+                </div>
               );
             }
 
