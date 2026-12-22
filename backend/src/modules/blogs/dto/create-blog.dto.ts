@@ -8,6 +8,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { OptionalNullableString } from '../../../common/dto/dto-transforms';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
 const trimValue = ({ value }: { value: unknown }) =>
@@ -56,25 +57,24 @@ export class CreateBlogDto {
 
   @ApiPropertyOptional({
     example: 'Highlights from our free annual health checkup drive.',
+    nullable: true,
   })
-  @Transform(trimValue)
-  @IsOptional()
-  @IsString()
-  shortDescription?: string;
+  @OptionalNullableString()
+  shortDescription?: string | null;
 
   @ApiPropertyOptional({
     example: '<p>Article body before the content image...</p>',
+    nullable: true,
   })
-  @IsOptional()
-  @IsString()
-  contentBeforeImage?: string;
+  @OptionalNullableString()
+  contentBeforeImage?: string | null;
 
   @ApiPropertyOptional({
     example: '<p>Article body after the content image...</p>',
+    nullable: true,
   })
-  @IsOptional()
-  @IsString()
-  contentAfterImage?: string;
+  @OptionalNullableString()
+  contentAfterImage?: string | null;
 
   @ApiPropertyOptional({
     enum: ContentStatus,

@@ -12,15 +12,14 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import {
+  emptyToUndefined,
+  OptionalNullableString,
+} from '../../../common/dto/dto-transforms';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
 const trimValue = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
-
-const emptyToUndefined = ({ value }: { value: unknown }) => {
-  if (value === '' || value === null || value === undefined) return undefined;
-  return typeof value === 'string' ? value.trim() || undefined : value;
-};
 
 export class ServiceScopeItemDto {
   @ApiProperty({ example: 'Factory and industrial buildings', maxLength: 255 })
@@ -129,20 +128,18 @@ export class CreateServiceDto {
   @ApiPropertyOptional({
     example:
       'Industrial buildings, structural works and associated building services.',
+    nullable: true,
   })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  shortDescription?: string;
+  @OptionalNullableString()
+  shortDescription?: string | null;
 
   @ApiPropertyOptional({
     example:
       'Industrial projects bring together large structures, building systems and the needs of daily operations.',
+    nullable: true,
   })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  content?: string;
+  @OptionalNullableString()
+  content?: string | null;
 
   @ApiPropertyOptional({
     type: [ServiceScopeItemDto],

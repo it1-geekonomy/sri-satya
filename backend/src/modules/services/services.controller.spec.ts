@@ -13,6 +13,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { ContentStatus } from '../../common/enums/content-status.enum';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateServiceDto } from './dto/create-service.dto';
+import { UpdateServiceDto } from './dto/update-service.dto';
 import { ServicesController } from './services.controller';
 import { ServicesService } from './services.service';
 
@@ -294,5 +295,23 @@ describe('Services DTO Validation', () => {
         ),
       BadRequestException,
     );
+  });
+
+  it('clears nullable UpdateServiceDto fields when null, empty, or "null" is passed', async () => {
+    const dto = await pipe.transform(
+      { shortDescription: null, content: 'null', title: undefined },
+      { type: 'body', metatype: UpdateServiceDto },
+    );
+
+    assert.equal(dto.shortDescription, null);
+    assert.equal(dto.content, null);
+    assert.equal(dto.title, undefined);
+
+    const emptyDto = await pipe.transform(
+      { shortDescription: '   ', content: '' },
+      { type: 'body', metatype: UpdateServiceDto },
+    );
+    assert.equal(emptyDto.shortDescription, null);
+    assert.equal(emptyDto.content, null);
   });
 });

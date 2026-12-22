@@ -379,6 +379,25 @@ describe('ServicesService', () => {
         'cdn.delete:https://cdn.example.com/services/1-industrial.webp',
       ]);
     });
+
+    it('clears nullable fields like shortDescription and content when null is passed', async () => {
+      prismaMock.service.findFirst.mock.mockImplementation(
+        async () => baseService,
+      );
+
+      await service.update(baseService.id, {
+        shortDescription: null,
+        content: 'null',
+      });
+
+      const updateArg = prismaMock.service.update.mock.calls[0]
+        .arguments[0] as {
+        data: Record<string, unknown>;
+      };
+      assert.equal(updateArg.data.shortDescription, null);
+      assert.equal(updateArg.data.content, null);
+      assert.equal(updateArg.data.title, undefined);
+    });
   });
 
   describe('remove & restore', () => {
