@@ -107,7 +107,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         type: "file",
         requiredOnCreate: true,
         previewKey: "bannerImageUrl",
-        helperText: "WebP, AVIF, JPEG, or PNG (max 20MB).",
+        helperText:
+          "Recommended 1920 × 880 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "displayOrder",
@@ -267,6 +268,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Banner Image",
         type: "file",
         previewKey: "bannerImageUrl",
+        helperText:
+          "Recommended 1920 × 646 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "sections",
@@ -280,7 +283,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Gallery Images",
         type: "multifile",
         previewKey: "galleryImages",
-        helperText: "Select up to 20 gallery images.",
+        helperText:
+          "Recommended 1400 × 900 px. WebP, AVIF, JPEG, or PNG",
       },
     ],
   },
@@ -340,7 +344,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Service Image",
         type: "file",
         previewKey: "serviceImageUrl",
-        helperText: "WebP, AVIF, JPEG, or PNG (max 20MB).",
+        helperText:
+          "Recommended 1680 × 590 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "content",
@@ -442,13 +447,16 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         requiredOnCreate: true,
         requiredOnEdit: true,
         previewKey: "cardImageUrl",
-        helperText: "Thumbnail shown on blog cards. WebP, AVIF, JPEG, or PNG.",
+        helperText:
+          "Recommended 1000 × 770 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "bannerImage",
         label: "Banner Image",
         type: "file",
         previewKey: "bannerImageUrl",
+        helperText:
+          "Recommended 1920 × 646 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "contentBeforeImage",
@@ -461,6 +469,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Content Image",
         type: "file",
         previewKey: "contentImageUrl",
+        helperText:
+          "Recommended 1600 px wide. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "contentAfterImage",
@@ -509,6 +519,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         type: "file",
         requiredOnCreate: true,
         previewKey: "logoUrl",
+        helperText:
+          "Recommended 400 × 200 px. WebP, AVIF, JPEG, or PNG",
       },
     ],
   },
@@ -535,6 +547,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         type: "file",
         requiredOnCreate: true,
         previewKey: "certificateImageUrl",
+        helperText:
+          "Recommended 528 × 734 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "displayOrder",
@@ -606,6 +620,8 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         type: "file",
         requiredOnCreate: true,
         previewKey: "teamImageUrl",
+        helperText:
+          "Recommended 794 × 900 px. WebP, AVIF, JPEG, or PNG",
       },
     ],
   },

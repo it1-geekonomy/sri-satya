@@ -231,7 +231,7 @@ export function AdminSidebarContent({
         aria-label={isCollapsedRail ? item.label : undefined}
         title={isCollapsedRail ? item.label : undefined}
         className={cn(
-          "flex items-center font-55-roman text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
+          "flex items-center font-55-roman text-base whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
           isCollapsedRail
             ? "size-10 justify-center rounded-lg"
             : "h-10 w-full justify-start gap-2.5 rounded-sm px-3",
@@ -248,7 +248,7 @@ export function AdminSidebarContent({
           )}
         />
         {isCollapsedRail ? null : (
-          <span className={cn("font-55-roman text-sm", FADE, hidden)}>{item.label}</span>
+          <span className={cn("font-55-roman text-base", FADE, hidden)}>{item.label}</span>
         )}
       </Link>
     );
@@ -325,7 +325,7 @@ export function AdminSidebarContent({
                 >
                   <p
                     className={cn(
-                      "font-55-roman text-[11px] leading-4 tracking-[0.16em] whitespace-nowrap text-[#8e8e8e] uppercase",
+                      "font-55-roman text-xs leading-4 tracking-[0.14em] whitespace-nowrap text-[#626260] uppercase",
                       FADE,
                       hidden,
                     )}
@@ -397,7 +397,7 @@ export function AdminSidebarContent({
           {isCollapsedRail ? null : (
             <div className={cn("min-w-0", FADE, hidden)}>
               <p className="truncate font-55-roman text-sm text-[#202020]">{user.fullName}</p>
-              <p className="truncate font-45-light text-xs text-[#626260]">{user.email}</p>
+              <p className="truncate font-45-light text-sm text-[#4a4a48]">{user.email}</p>
             </div>
           )}
         </div>
@@ -411,7 +411,7 @@ export function AdminSidebarContent({
           aria-label="Sign out"
           title={isCollapsedRail ? "Sign out" : undefined}
           className={cn(
-            "mt-3 flex cursor-pointer items-center gap-2.5 border border-[#202020] bg-transparent font-55-roman text-xs tracking-[0.04em] whitespace-nowrap text-[#202020] uppercase transition-colors hover:bg-[#202020] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
+            "mt-3 flex cursor-pointer items-center gap-2.5 border border-[#202020] bg-transparent font-55-roman text-sm tracking-[0.04em] whitespace-nowrap text-[#202020] uppercase transition-colors hover:bg-[#202020] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
             insetX,
             isCollapsedRail
               ? "size-10 justify-center rounded-lg border-[#d6d6d2] hover:border-[#202020]"

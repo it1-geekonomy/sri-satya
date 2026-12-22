@@ -40,14 +40,14 @@ export function AdminCmsBreadcrumb({ items, className }: AdminCmsBreadcrumbProps
                 {item.href && !isLast ? (
                   <Link
                     href={item.href}
-                    className="whitespace-nowrap font-45-light text-sm leading-snug text-[#4a4a48] transition-colors hover:text-[#6b1720]"
+                    className="whitespace-nowrap font-55-roman text-base leading-snug text-[#4a4a48] transition-colors hover:text-[#6b1720]"
                   >
                     {item.label}
                   </Link>
                 ) : (
                   <span
                     className={cn(
-                      "whitespace-nowrap font-45-light text-sm leading-snug",
+                      "whitespace-nowrap font-55-roman text-base leading-snug",
                       isLast ? "text-[#8e8e8e]" : "text-[#4a4a48]",
                     )}
                     aria-current={isLast ? "page" : undefined}

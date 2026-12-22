@@ -17,6 +17,7 @@ import { formatDateInputValue } from "./CmsStatusBadge";
 import { useCmsDialog } from "./CmsDialogProvider";
 import { CmsSelect } from "./CmsSelect";
 import { CmsPageHeader } from "./CmsPageHeader";
+import { CmsImageLightbox } from "./CmsImageLightbox";
 import {
   CmsScopeItemsField,
   parseScopeItemsFromRecord,
@@ -30,6 +31,19 @@ type CmsFormProps = {
   mode: "create" | "edit";
   initialRecord?: CmsRecord;
 };
+
+const WIDE_CMS_FIELD_TYPES = new Set([
+  "file",
+  "multifile",
+  "richtext",
+  "textarea",
+  "sections",
+  "scopeList",
+]);
+
+function cmsFieldLayoutClass(type: CmsFieldConfig["type"]): string {
+  return WIDE_CMS_FIELD_TYPES.has(type) ? "min-w-0 lg:col-span-2" : "min-w-0";
+}
 
 function categoryQuickAddLabel(endpoint: string): string {
   if (endpoint === "/project-categories") return "+ Add Project Category";
@@ -160,6 +174,7 @@ function SingleFileDropzone({
   onRemoveExisting,
 }: SingleFileDropzoneProps) {
   const [dragging, setDragging] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const localPreviewUrl = useMemo(() => {
@@ -190,7 +205,7 @@ function SingleFileDropzone({
 
   return (
     <div>
-      <span className="block font-55-roman text-sm text-[#202020]">
+      <span className="block font-55-roman text-base text-[#202020]">
         {label}
         {required && " *"}
       </span>
@@ -225,17 +240,28 @@ function SingleFileDropzone({
 
         {previewUrl ? (
           <div className="flex w-full flex-col items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt={label}
-              className="max-h-48 w-auto border border-[#e5e5e2] bg-white object-contain"
-            />
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setPreviewOpen(true);
+              }}
+              className="cursor-zoom-in"
+              title="Click to preview"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewUrl}
+                alt={label}
+                className="max-h-64 w-auto max-w-full border border-[#e5e5e2] bg-white object-contain"
+              />
+            </button>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <span className="font-45-light text-xs text-[#4a4a48]">
+              <span className="font-55-roman text-sm text-[#4a4a48]">
                 {file ? file.name : "Current image"}
               </span>
-              <span className="border border-[#202020] bg-white px-3 py-1 font-55-roman text-[11px] tracking-[0.06em] text-[#202020] uppercase">
+              <span className="border border-[#202020] bg-white px-3 py-1.5 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase">
                 Change image
               </span>
               {canRemove && (
@@ -250,7 +276,7 @@ function SingleFileDropzone({
                       onRemoveExisting();
                     }
                   }}
-                  className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-1 font-55-roman text-[11px] tracking-[0.06em] text-[#6b1720] uppercase hover:border-[#6b1720]"
+                  className="cursor-pointer border border-[#d6d6d2] bg-white px-3 py-1.5 font-55-roman text-sm tracking-[0.04em] text-[#6b1720] uppercase hover:border-[#6b1720]"
                 >
                   Remove
                 </button>
@@ -260,19 +286,29 @@ function SingleFileDropzone({
         ) : (
           <div className="flex flex-col items-center gap-2 py-3">
             <UploadCloudIcon />
-            <p className="font-55-roman text-sm text-[#202020]">
-              Click to upload <span className="font-45-light text-[#626260]">or drag and drop</span>
+            <p className="font-55-roman text-base text-[#202020]">
+              Click to upload <span className="font-45-light text-[#4a4a48]">or drag and drop</span>
             </p>
-            <p className="font-45-light text-xs text-[#626260]">
-              {helperText ?? "WebP, AVIF, JPEG, or PNG (max 20MB)"}
+            <p className="font-55-roman text-sm text-[#4a4a48]">
+              {helperText ?? "WebP, AVIF, JPEG, or PNG"}
             </p>
           </div>
         )}
       </label>
 
-      {errorMsg && (
-        <p className="mt-1.5 font-45-light text-xs text-[#6b1720]">{errorMsg}</p>
+      {previewUrl && helperText && (
+        <p className="mt-1 font-55-roman text-sm text-[#4a4a48]">{helperText}</p>
       )}
+
+      {errorMsg && (
+        <p className="mt-1.5 font-55-roman text-sm text-[#6b1720]">{errorMsg}</p>
+      )}
+
+      <CmsImageLightbox
+        src={previewOpen ? previewUrl : null}
+        alt={label}
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }
@@ -301,6 +337,7 @@ function MultiFileDropzone({
   onRemoveExistingUrl,
 }: MultiFileDropzoneProps) {
   const [dragging, setDragging] = useState(false);
+  const [preview, setPreview] = useState<{ src: string; alt: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const localUrls = useMemo(
@@ -326,7 +363,7 @@ function MultiFileDropzone({
 
   return (
     <div>
-      <span className="block font-55-roman text-sm text-[#202020]">{label}</span>
+      <span className="block font-55-roman text-base text-[#202020]">{label}</span>
 
       <label
         htmlFor={id}
@@ -362,12 +399,12 @@ function MultiFileDropzone({
         />
 
         <UploadCloudIcon />
-        <p className="mt-2 font-55-roman text-sm text-[#202020]">
+        <p className="mt-2 font-55-roman text-base text-[#202020]">
           Click to upload images{" "}
-          <span className="font-45-light text-[#626260]">or drag and drop</span>
+          <span className="font-45-light text-[#4a4a48]">or drag and drop</span>
         </p>
-        <p className="mt-1 font-45-light text-xs text-[#626260]">
-          {helperText ?? "Select one or more image files."}
+        <p className="mt-1 font-55-roman text-sm text-[#4a4a48]">
+          {helperText ?? "WebP, AVIF, JPEG, or PNG"}
         </p>
       </label>
 
@@ -375,12 +412,19 @@ function MultiFileDropzone({
         <div className="mt-3 flex flex-wrap gap-3">
           {existingUrls.map((url, idx) => (
             <div key={`existing-${url}-${idx}`} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={url}
-                alt={`${label} ${idx + 1}`}
-                className="h-20 w-28 border border-[#e5e5e2] bg-white object-cover"
-              />
+              <button
+                type="button"
+                onClick={() => setPreview({ src: url, alt: `${label} ${idx + 1}` })}
+                className="block cursor-zoom-in"
+                title="Click to preview"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={url}
+                  alt={`${label} ${idx + 1}`}
+                  className="h-24 w-36 border border-[#e5e5e2] bg-white object-contain"
+                />
+              </button>
               <button
                 type="button"
                 disabled={disabled}
@@ -395,12 +439,19 @@ function MultiFileDropzone({
           ))}
           {localUrls.map((url, idx) => (
             <div key={`local-${url}-${idx}`} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={url}
-                alt={`New ${label} ${idx + 1}`}
-                className="h-20 w-28 border border-[#e5e5e2] bg-white object-cover"
-              />
+              <button
+                type="button"
+                onClick={() => setPreview({ src: url, alt: `New ${label} ${idx + 1}` })}
+                className="block cursor-zoom-in"
+                title="Click to preview"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={url}
+                  alt={`New ${label} ${idx + 1}`}
+                  className="h-24 w-36 border border-[#e5e5e2] bg-white object-contain"
+                />
+              </button>
               <button
                 type="button"
                 disabled={disabled}
@@ -418,6 +469,12 @@ function MultiFileDropzone({
           ))}
         </div>
       )}
+
+      <CmsImageLightbox
+        src={preview?.src ?? null}
+        alt={preview?.alt ?? label}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }
@@ -719,7 +776,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
         actions={
           <Link
             href={cancelHref}
-            className="inline-flex h-9 w-full max-w-[9rem] items-center justify-center border border-[#d6d6d2] px-3 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase transition-colors hover:border-[#202020] sm:h-10 sm:w-fit sm:max-w-none sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+            className="inline-flex h-9 w-full max-w-[9rem] items-center justify-center border border-[#d6d6d2] px-3 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase transition-colors hover:border-[#202020] sm:h-10 sm:w-fit sm:max-w-none sm:px-4"
           >
             Cancel
           </Link>
@@ -738,7 +795,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="max-w-3xl space-y-6 border border-[#e5e5e2] bg-white p-6 sm:p-8"
+        className="grid w-full grid-cols-1 gap-6 border border-[#e5e5e2] bg-white p-6 sm:p-8 lg:grid-cols-2"
       >
         {config.fields.map((field) => {
           const isRequired =
@@ -750,52 +807,54 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
 
           if (field.type === "file") {
             return (
-              <SingleFileDropzone
-                key={field.name}
-                id={`field-${field.name}`}
-                label={field.label}
-                required={isRequired}
-                helperText={field.helperText}
-                errorMsg={errorMsg}
-                disabled={submitting}
-                file={singleFiles[field.name]}
-                existingUrl={
-                  typeof existingPreview === "string" ? existingPreview : undefined
-                }
-                removedExisting={Boolean(removedExisting[field.name])}
-                onChange={(file) => {
-                  setSingleFiles((prev) => ({ ...prev, [field.name]: file }));
-                  if (file) {
-                    setRemovedExisting((prev) => ({ ...prev, [field.name]: false }));
+              <div key={field.name} className={cmsFieldLayoutClass(field.type)}>
+                <SingleFileDropzone
+                  id={`field-${field.name}`}
+                  label={field.label}
+                  required={isRequired}
+                  helperText={field.helperText}
+                  errorMsg={errorMsg}
+                  disabled={submitting}
+                  file={singleFiles[field.name]}
+                  existingUrl={
+                    typeof existingPreview === "string" ? existingPreview : undefined
                   }
-                  if (errorMsg) {
-                    setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
-                  }
-                }}
-                onRemoveExisting={() => {
-                  setRemovedExisting((prev) => ({ ...prev, [field.name]: true }));
-                }}
-              />
+                  removedExisting={Boolean(removedExisting[field.name])}
+                  onChange={(file) => {
+                    setSingleFiles((prev) => ({ ...prev, [field.name]: file }));
+                    if (file) {
+                      setRemovedExisting((prev) => ({ ...prev, [field.name]: false }));
+                    }
+                    if (errorMsg) {
+                      setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
+                    }
+                  }}
+                  onRemoveExisting={() => {
+                    setRemovedExisting((prev) => ({ ...prev, [field.name]: true }));
+                  }}
+                />
+              </div>
             );
           }
 
           if (field.type === "scopeList") {
             return (
-              <CmsScopeItemsField
-                key={field.name}
-                id={`field-${field.name}`}
-                label={field.label}
-                helperText={field.helperText}
-                errorMsg={errorMsg}
-                disabled={submitting}
-                rows={scopeLists[field.name] ?? []}
-                onChange={(rows) => {
-                  setScopeLists((prev) => ({ ...prev, [field.name]: rows }));
-                  if (errorMsg) {
-                    setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
-                  }
-                }}
-              />
+              <div key={field.name} className={cmsFieldLayoutClass(field.type)}>
+                <CmsScopeItemsField
+                  id={`field-${field.name}`}
+                  label={field.label}
+                  helperText={field.helperText}
+                  errorMsg={errorMsg}
+                  disabled={submitting}
+                  rows={scopeLists[field.name] ?? []}
+                  onChange={(rows) => {
+                    setScopeLists((prev) => ({ ...prev, [field.name]: rows }));
+                    if (errorMsg) {
+                      setFieldErrors((prev) => ({ ...prev, [field.name]: "" }));
+                    }
+                  }}
+                />
+              </div>
             );
           }
 
@@ -808,38 +867,39 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
               : [];
 
             return (
-              <MultiFileDropzone
-                key={field.name}
-                id={`field-${field.name}`}
-                label={field.label}
-                helperText={field.helperText}
-                disabled={submitting}
-                files={multiFiles[field.name] ?? []}
-                existingUrls={existingGallery}
-                onChange={(files) =>
-                  setMultiFiles((prev) => ({ ...prev, [field.name]: files }))
-                }
-                onRemoveFile={(idx) =>
-                  setMultiFiles((prev) => ({
-                    ...prev,
-                    [field.name]: (prev[field.name] ?? []).filter((_, i) => i !== idx),
-                  }))
-                }
-                onRemoveExistingUrl={(url) =>
-                  setRemovedGalleryUrls((prev) => ({
-                    ...prev,
-                    [field.name]: [...(prev[field.name] ?? []), url],
-                  }))
-                }
-              />
+              <div key={field.name} className={cmsFieldLayoutClass(field.type)}>
+                <MultiFileDropzone
+                  id={`field-${field.name}`}
+                  label={field.label}
+                  helperText={field.helperText}
+                  disabled={submitting}
+                  files={multiFiles[field.name] ?? []}
+                  existingUrls={existingGallery}
+                  onChange={(files) =>
+                    setMultiFiles((prev) => ({ ...prev, [field.name]: files }))
+                  }
+                  onRemoveFile={(idx) =>
+                    setMultiFiles((prev) => ({
+                      ...prev,
+                      [field.name]: (prev[field.name] ?? []).filter((_, i) => i !== idx),
+                    }))
+                  }
+                  onRemoveExistingUrl={(url) =>
+                    setRemovedGalleryUrls((prev) => ({
+                      ...prev,
+                      [field.name]: [...(prev[field.name] ?? []), url],
+                    }))
+                  }
+                />
+              </div>
             );
           }
 
           return (
-            <div key={field.name}>
+            <div key={field.name} className={cmsFieldLayoutClass(field.type)}>
               <label
                 htmlFor={`field-${field.name}`}
-                className="block font-55-roman text-sm text-[#202020]"
+                className="block font-55-roman text-base text-[#202020]"
               >
                 {field.label}
                 {isRequired && " *"}
@@ -896,7 +956,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                     }
                   }}
                   className={cn(
-                    "mt-2 w-full border border-[#d6d6d2] bg-white p-3 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
+                    "mt-2 w-full border border-[#d6d6d2] bg-white p-3 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
                     errorMsg && "border-[#6b1720]",
                   )}
                 />
@@ -949,14 +1009,14 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                               setQuickAddName(e.target.value);
                               if (quickAddError) setQuickAddError(null);
                             }}
-                            className="h-10 min-w-0 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] focus:border-[#202020] focus:outline-none"
+                            className="h-10 min-w-0 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
                           />
                           <div className="flex gap-2">
                             <button
                               type="button"
                               disabled={quickAddBusy || !quickAddName.trim()}
                               onClick={() => void handleQuickAddCategory(field)}
-                              className="inline-flex h-10 cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase hover:bg-[#531118] disabled:opacity-50"
+                              className="inline-flex h-10 cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-sm tracking-[0.04em] text-white uppercase hover:bg-[#531118] disabled:opacity-50"
                             >
                               {quickAddBusy ? "Adding…" : "Add"}
                             </button>
@@ -968,7 +1028,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                                 setQuickAddName("");
                                 setQuickAddError(null);
                               }}
-                              className="inline-flex h-10 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase hover:border-[#202020]"
+                              className="inline-flex h-10 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase hover:border-[#202020]"
                             >
                               Cancel
                             </button>
@@ -983,13 +1043,13 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                             setQuickAddName("");
                             setQuickAddError(null);
                           }}
-                          className="cursor-pointer font-55-roman text-xs text-[#6b1720] hover:underline disabled:opacity-50"
+                          className="cursor-pointer font-55-roman text-sm text-[#6b1720] hover:underline disabled:opacity-50"
                         >
                           {categoryQuickAddLabel(field.optionsEndpoint!)}
                         </button>
                       )}
                       {quickAddError && quickAddField === field.name ? (
-                        <p className="font-45-light text-xs text-[#6b1720]">{quickAddError}</p>
+                        <p className="font-55-roman text-sm text-[#6b1720]">{quickAddError}</p>
                       ) : null}
                     </div>
                   ) : null}
@@ -1025,29 +1085,29 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                     }
                   }}
                   className={cn(
-                    "mt-2 h-11 w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
+                    "mt-2 h-11 w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
                     errorMsg && "border-[#6b1720]",
                   )}
                 />
               )}
 
               {field.helperText && (
-                <p className="mt-1 font-45-light text-xs text-[#626260]">
+                <p className="mt-1 font-55-roman text-sm text-[#4a4a48]">
                   {field.helperText}
                 </p>
               )}
               {errorMsg && (
-                <p className="mt-1 font-45-light text-xs text-[#6b1720]">{errorMsg}</p>
+                <p className="mt-1 font-55-roman text-sm text-[#6b1720]">{errorMsg}</p>
               )}
             </div>
           );
         })}
 
-        <div className="flex flex-col items-center gap-2 pt-2 sm:flex-row sm:items-center sm:justify-start sm:gap-3">
+        <div className="flex flex-col items-center gap-2 pt-2 sm:flex-row sm:items-center sm:justify-start sm:gap-3 lg:col-span-2">
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex h-9 w-full max-w-[14rem] cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#531118] disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:max-w-none sm:px-6 sm:text-xs sm:tracking-[0.06em]"
+            className="inline-flex h-9 w-full max-w-[14rem] cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-sm tracking-[0.04em] text-white uppercase transition-colors hover:bg-[#531118] disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:max-w-none sm:px-6"
           >
             {submitting
               ? "Saving..."
@@ -1058,7 +1118,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
 
           <Link
             href={cancelHref}
-            className="inline-flex h-9 w-full max-w-[14rem] items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase transition-colors hover:border-[#202020] sm:h-10 sm:w-auto sm:max-w-none sm:px-5 sm:text-xs sm:tracking-[0.06em]"
+            className="inline-flex h-9 w-full max-w-[14rem] items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase transition-colors hover:border-[#202020] sm:h-10 sm:w-auto sm:max-w-none sm:px-5"
           >
             Cancel
           </Link>
