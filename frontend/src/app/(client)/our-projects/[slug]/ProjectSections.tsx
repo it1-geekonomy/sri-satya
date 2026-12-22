@@ -59,7 +59,7 @@ export default function ProjectSections({
             >
               <Typography
                 variant="body-1"
-                className="font-55-roman whitespace-pre-line text-[#554843]"
+                className="font-55-roman whitespace-pre-line text-left text-[#554843]"
               >
                 {section.content}
               </Typography>
