@@ -10,21 +10,27 @@ type PageBannerProps = {
   title?: string;
   /** Describe the photo only when it matters; default is decorative. */
   alt?: string;
+  /**
+   * Which part of the photo stays visible when it is cropped. Default `bottom` (page banners).
+   * `top` for CMS photos (e.g. blog details), so faces / helmets stay in view even if the upload has the wrong size.
+   */
+  focus?: "top" | "bottom";
 };
 
-const IMAGE_CLASSES = "-z-10 object-cover object-bottom";
+const FOCUS_CLASSES = { top: "object-top", bottom: "object-bottom" } as const;
+const imageClasses = (focus: keyof typeof FOCUS_CLASSES) => `-z-10 object-cover ${FOCUS_CLASSES[focus]}`;
 
 /**
  * Figma: page banner (Component 9). Full-width photo, optional white title in the middle.
  * The banner sits below the navbar, so it shows the lower part of the Figma photo (the top is under the navbar in Figma).
  */
-export function PageBanner({ image, mobileImage, title, alt = "" }: PageBannerProps) {
+export function PageBanner({ image, mobileImage, title, alt = "", focus = "bottom" }: PageBannerProps) {
   return (
     <section className="relative isolate flex h-56 items-center justify-center overflow-hidden sm:h-80 lg:h-110 2xl:h-138">
       {mobileImage ? (
-        <BannerPicture image={image} mobileImage={mobileImage} alt={alt} />
+        <BannerPicture image={image} mobileImage={mobileImage} alt={alt} className={imageClasses(focus)} />
       ) : (
-        <Image src={image} alt={alt} fill preload sizes="100vw" className={IMAGE_CLASSES} />
+        <Image src={image} alt={alt} fill preload sizes="100vw" className={imageClasses(focus)} />
       )}
 
       {title && (
@@ -40,7 +46,17 @@ export function PageBanner({ image, mobileImage, title, alt = "" }: PageBannerPr
  * Different photo for phones and for bigger screens (Next.js "art direction" pattern).
  * The browser downloads only the one that matches the screen; both are still optimised by Next.js.
  */
-function BannerPicture({ image, mobileImage, alt }: { image: string; mobileImage: string; alt: string }) {
+function BannerPicture({
+  image,
+  mobileImage,
+  alt,
+  className,
+}: {
+  image: string;
+  mobileImage: string;
+  alt: string;
+  className: string;
+}) {
   const common = { alt, fill: true, sizes: "100vw" } as const;
   const {
     props: { srcSet: desktopSrcSet },
@@ -53,7 +69,7 @@ function BannerPicture({ image, mobileImage, alt }: { image: string; mobileImage
     <picture>
       <source media="(min-width: 640px)" srcSet={desktopSrcSet} />
       <source media="(max-width: 639px)" srcSet={mobileSrcSet} />
-      <img {...imgProps} alt={alt} fetchPriority="high" loading="eager" className={IMAGE_CLASSES} />
+      <img {...imgProps} alt={alt} fetchPriority="high" loading="eager" className={className} />
     </picture>
   );
 }

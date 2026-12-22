@@ -8,14 +8,12 @@ export type ProjectSummary = {
   category: string;
   clientName: string | null;
   location: string | null;
-  /** Card photo (the project's banner image). null → the card shows a grey placeholder. */
+  /** Card photo (CMS "Card Image", else the banner image). null → the card shows a grey placeholder. */
   cardImageUrl: string | null;
 };
 
 /**
- * Backend `Project` item from GET /api/projects/public.
- * `location` and `bannerImageUrl` are not in the public list yet (backend asked to add them) —
- * once they are, the card shows them with no frontend change.
+ * Backend `Project` item from GET /api/projects/public (only the fields the listing card uses).
  */
 export type ProjectApiItem = {
   id: string;
@@ -24,5 +22,8 @@ export type ProjectApiItem = {
   category: string;
   clientName: string | null;
   location?: string | null;
+  /** CMS "Card Image" — the photo on the project card. */
+  cardImageUrl?: string | null;
+  /** CMS "Banner Image" — used on the card only for older projects without a card image. */
   bannerImageUrl?: string | null;
 };

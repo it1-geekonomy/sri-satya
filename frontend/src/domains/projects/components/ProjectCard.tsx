@@ -28,7 +28,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             alt=""
             fill
             sizes="(min-width: 768px) 45vw, 100vw"
-            className="object-cover transition-transform duration-1000 ease-out group-hover:scale-108 motion-reduce:transition-none"
+            className="object-cover object-top transition-transform duration-1000 ease-out group-hover:scale-108 motion-reduce:transition-none"
           />
         )}
       </div>
