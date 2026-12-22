@@ -454,6 +454,28 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
   const [quickAddBusy, setQuickAddBusy] = useState(false);
   const [quickAddError, setQuickAddError] = useState<string | null>(null);
 
+  const resetCreateFormState = () => {
+    setSlugManuallyEdited(false);
+    setTextValues(buildInitialTextValues(config.fields));
+    const nextScopeLists: Record<string, ScopeListRow[]> = {};
+    for (const field of config.fields) {
+      if (field.type !== "scopeList") continue;
+      nextScopeLists[field.name] = parseScopeItemsFromRecord(undefined);
+    }
+    setScopeLists(nextScopeLists);
+    setSingleFiles({});
+    setRemovedExisting({});
+    setMultiFiles({});
+    setRemovedGalleryUrls({});
+    setFieldErrors({});
+    setSubmitError(null);
+    setSubmitting(false);
+    setQuickAddField(null);
+    setQuickAddName("");
+    setQuickAddBusy(false);
+    setQuickAddError(null);
+  };
+
   useEffect(() => {
     const endpointFields = config.fields.filter((f) => Boolean(f.optionsEndpoint));
     if (endpointFields.length === 0) {
@@ -645,6 +667,8 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
           token,
           config.isMultipart,
         );
+    
+        resetCreateFormState();
         toast({
           message: `${config.singularTitle} created successfully.`,
           variant: "success",
