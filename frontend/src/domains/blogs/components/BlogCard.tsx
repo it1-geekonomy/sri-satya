@@ -27,7 +27,7 @@ export function BlogCard({ blog }: BlogCardProps) {
           alt=""
           fill
           sizes="(min-width: 1280px) 27vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-110 motion-reduce:transition-none"
+          className="object-cover object-top transition-transform duration-500 group-hover:scale-110 motion-reduce:transition-none"
         />
         <Typography variant="caption-3" as="span" className="absolute top-0 right-0 bg-[#772427] px-2 py-3 font-55-roman tracking-[0.04em] text-[#ffffff]">
           {category}

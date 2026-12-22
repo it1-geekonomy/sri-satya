@@ -21,7 +21,9 @@ export type BlogApiItem = {
   category: string;
   blogDate: string;
   shortDescription: string | null;
+  /** CMS "Card Image" — the photo on the blog card (listing + Explore Insights). */
   cardImageUrl: string | null;
+  /** CMS "Banner Image" — the wide photo at the top of the blog details page. */
   bannerImageUrl: string | null;
   contentImageUrl: string | null;
 };
