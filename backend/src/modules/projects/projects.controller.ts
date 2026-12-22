@@ -34,6 +34,7 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService, ProjectUploadFiles } from './projects.service';
 
 const PROJECT_UPLOAD_FIELDS = [
+  { name: 'cardImage', maxCount: 1 },
   { name: 'bannerImage', maxCount: 1 },
   { name: 'galleryImages', maxCount: 20 },
 ];
@@ -46,6 +47,7 @@ const PROJECT_FORM_PROPERTIES = {
   location: { type: 'string', example: 'Karnataka, India' },
   serviceScope: { type: 'string', example: 'EPC / Civil Infrastructure' },
   shortDescription: { type: 'string' },
+  cardImage: { type: 'string', format: 'binary' },
   bannerImage: { type: 'string', format: 'binary' },
   galleryImages: {
     type: 'array',
@@ -68,7 +70,7 @@ export class ProjectsController {
   @ApiOperation({ summary: 'List published projects (public)' })
   @ApiOkResponse({
     description:
-      'Paginated published projects with id, title, slug, category, clientName, sector, location, bannerImageUrl',
+      'Paginated published projects with id, title, slug, category, clientName, sector, location, cardImageUrl, bannerImageUrl',
   })
   findAllPublished(@Query() query: QueryProjectsDto) {
     return this.projectsService.findAllPublished(query);
@@ -94,7 +96,7 @@ export class ProjectsController {
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['title', 'category'],
+      required: ['title', 'category', 'cardImage'],
       properties: PROJECT_FORM_PROPERTIES,
     },
   })

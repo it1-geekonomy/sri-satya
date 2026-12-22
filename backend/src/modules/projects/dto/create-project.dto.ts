@@ -1,14 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
-  Min,
 } from 'class-validator';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
@@ -127,6 +125,15 @@ export class CreateProjectDto {
   @IsOptional()
   @IsString()
   shortDescription?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Card image URL (optional if uploading cardImage file via multipart/form-data)',
+  })
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  cardImageUrl?: string;
 
   @ApiPropertyOptional({
     description:
