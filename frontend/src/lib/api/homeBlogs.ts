@@ -1,6 +1,6 @@
 // Runs in the browser (called from the useHomeBlogs hook), so the request shows in the Network tab.
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:6061").replace(/\/$/, "");
+import { API_BASE_URL, resolveApiAssetUrl } from "@/lib/api";
 
 const PAGE_SIZE = 20; // API default limit
 const MAX_PAGES = 10; // safety cap: at most 200 blogs on the home page
@@ -43,8 +43,7 @@ function pickString(item: Raw, keys: readonly string[]): string {
 
 /** Turns "/uploads/a.jpg" into "http://localhost:6061/uploads/a.jpg". Absolute URLs (R2 / CDN) are kept. */
 function resolveUrl(url: string): string {
-  if (/^(https?:)?\/\//i.test(url) || url.startsWith("data:")) return url;
-  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  return resolveApiAssetUrl(url);
 }
 
 function pickImage(item: Raw): string | null {
@@ -94,7 +93,7 @@ function pickDescription(item: Raw): string {
 }
 
 async function fetchPage(page: number, signal?: AbortSignal): Promise<{ data?: unknown; meta?: { totalPages?: number } }> {
-  const res = await fetch(`${API_BASE_URL}/api/blogs/public?page=${page}&limit=${PAGE_SIZE}`, {
+  const res = await fetch(`${API_BASE_URL}/blogs/public?page=${page}&limit=${PAGE_SIZE}`, {
     method: "GET",
     headers: { accept: "application/json" },
     cache: "no-store",

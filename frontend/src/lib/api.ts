@@ -1,8 +1,30 @@
+const DEFAULT_API_ORIGIN = "http://localhost:6061";
+
+function stripTrailingSlashes(value: string): string {
+  return value.replace(/\/+$/, "");
+}
+
 /**
- * Backend API base URL, e.g. http://localhost:6061/api.
+ * Backend origin without `/api`, e.g. http://localhost:6061.
+ * Accepts NEXT_PUBLIC_API_URL with or without the `/api` suffix.
+ */
+export function getApiOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const base = stripTrailingSlashes(configured || DEFAULT_API_ORIGIN);
+  return base.replace(/\/api$/i, "") || DEFAULT_API_ORIGIN;
+}
+
+/**
+ * Backend API base URL, always ending with a single `/api`.
  * Set NEXT_PUBLIC_API_URL in .env.local for other environments.
  */
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:6061/api").replace(/\/+$/, "");
+export const API_BASE_URL = `${getApiOrigin()}/api`;
+
+/** Turns "/uploads/a.jpg" into "http://localhost:6061/uploads/a.jpg". Absolute URLs are kept. */
+export function resolveApiAssetUrl(url: string): string {
+  if (/^(https?:)?\/\//i.test(url) || url.startsWith("data:")) return url;
+  return `${getApiOrigin()}${url.startsWith("/") ? "" : "/"}${url}`;
+}
 
 /**
  * GET a public (no login) endpoint and return its `data` field.

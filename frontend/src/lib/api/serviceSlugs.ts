@@ -1,7 +1,7 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:6061").replace(/\/$/, "");
+import { API_BASE_URL } from "@/lib/api";
 
 // Same naming as the other public endpoints (blogs/public, projects/public). Change it here if yours differs.
-const SERVICES_ENDPOINT = "/api/services/public";
+const SERVICES_ENDPOINT = "/services/public";
 
 /** Only what the home page needs from a CMS service: its slug (and its title, to match it with a home row). */
 export interface CmsServiceSlug {
