@@ -11,6 +11,7 @@ import ProjectGallery from "@/app/(client)/our-projects/[slug]/ProjectGallery";
 import RelatedProjectsHeading from "@/app/(client)/our-projects/[slug]/RelatedProjectsHeading";
 import CTAsection from "@/shared/components/CTAsection";
 import { PageBanner } from "@/shared/components/page-banner/PageBanner";
+import { buildPageMetadata, PROJECT_SLUG_SEO } from "@/shared/constants/seo";
 
 // Wait for the project content without a loading screen.
 export const instant = false;
@@ -37,21 +38,21 @@ export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const path = `/our-projects/${slug}`;
+  const preset = PROJECT_SLUG_SEO[slug];
+  if (preset) {
+    return buildPageMetadata(path, preset.title, preset.description);
+  }
+
   const project = await resolveProject(slug);
   if (!project) {
-    return { title: "Project Not Found" };
+    return { title: "Project Not Found", alternates: { canonical: path } };
   }
-  const path = `/our-projects/${project.slug}`;
 
   return {
     title: project.title,
     description: `${project.title}. ${project.subtitle}`,
-    alternates: {
-      // Set SITE_URL to the production origin for absolute canonical URLs.
-      canonical: process.env.SITE_URL
-        ? new URL(path, process.env.SITE_URL).toString()
-        : path,
-    },
+    alternates: { canonical: `/our-projects/${project.slug}` },
   };
 }
 

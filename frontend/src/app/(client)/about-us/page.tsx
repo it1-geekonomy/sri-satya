@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata, STATIC_PAGE_SEO } from "@/shared/constants/seo";
 import { PageBanner } from "@/shared/components/page-banner/PageBanner";
 import { ABOUT_BANNER } from "@/domains/about/data";
 import { WhoWeAre } from "@/domains/about/components/WhoWeAre";
@@ -7,11 +8,11 @@ import { LeadershipTeam } from "@/domains/about/components/LeadershipTeam";
 import { OurClients } from "@/domains/about/components/OurClients";
 import { Certifications } from "@/domains/about/components/Certifications";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Sri Satya Constructions turns ambitious visions into enduring structures through quality construction, innovative engineering and thoughtful execution.",
-};
+export const metadata: Metadata = buildPageMetadata(
+  STATIC_PAGE_SEO.aboutUs.path,
+  STATIC_PAGE_SEO.aboutUs.title,
+  STATIC_PAGE_SEO.aboutUs.description,
+);
 
 export default function AboutUsPage() {
   return (

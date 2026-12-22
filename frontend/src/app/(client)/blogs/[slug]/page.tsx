@@ -7,11 +7,19 @@ import CtaSection from "@/shared/components/CTAsection";
 export const instant = false;
 
 // The blog's own title is set in the browser once it loads (see BlogDetail).
-export const metadata: Metadata = { title: "Blog" };
-
 type BlogPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: BlogPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: "Blog",
+    alternates: { canonical: `/blogs/${slug}` },
+  };
+}
 
 /**
  * Slugs built ahead of time (same as before). Any other slug, e.g. a new CMS blog, is rendered when someone opens it.
