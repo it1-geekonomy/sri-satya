@@ -115,8 +115,19 @@ export function CmsDetailView({
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setRecord(null);
+    setError(null);
+    if (!id) {
+      return;
+    }
+
     const token = getStoredToken();
-    if (!token) return;
+    if (!token) {
+      setLoading(false);
+      setError("Record not found.");
+      return;
+    }
 
     cmsGetById(config.endpoint, id, token)
       .then((data) => {

@@ -207,7 +207,7 @@ function buildFormData(values: Record<string, unknown>): FormData {
       for (const file of files) {
         formData.append(key, file);
       }
-      if (strings.length > 0 && files.length === 0) {
+      if (strings.length > 0) {
         formData.append(key, JSON.stringify(strings));
       } else if (files.length === 0) {
         formData.append(key, JSON.stringify(value));
@@ -258,13 +258,20 @@ export async function cmsCreate(
   return payload.data;
 }
 
+export type CmsUpdateResult = {
+  record: CmsRecord;
+  message: string;
+  updatedFields: string[];
+  noChanges: boolean;
+};
+
 export async function cmsUpdate(
   endpoint: string,
   id: string,
   values: Record<string, unknown>,
   token: string,
   isMultipart: boolean,
-): Promise<CmsRecord> {
+): Promise<CmsUpdateResult> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${token}`,
   };
@@ -285,15 +292,33 @@ export async function cmsUpdate(
 
   const payload = (await response.json().catch(() => null)) as {
     data?: CmsRecord;
+    message?: unknown;
+    updatedFields?: unknown;
   } | null;
 
   if (!response.ok || !payload?.data) {
     throw new Error(extractApiError(payload, "Failed to update record."));
   }
 
+  const updatedFields = Array.isArray(payload.updatedFields)
+    ? payload.updatedFields.filter((field): field is string => typeof field === "string")
+    : Object.keys(values);
+  const noChanges = updatedFields.length === 0;
+  const message =
+    typeof payload.message === "string" && payload.message.trim()
+      ? payload.message
+      : noChanges
+        ? "No changes found"
+        : "Updated successfully";
+
   writeRecordCache(endpoint, payload.data);
   invalidateListCachesForEndpoint(endpoint);
-  return payload.data;
+  return {
+    record: payload.data,
+    message,
+    updatedFields,
+    noChanges,
+  };
 }
 
 export async function cmsDelete(

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsCreate, cmsList, cmsUpdate, type CmsRecord } from "../../_lib/cms-api";
+import { cmsPatchToastMessage, pickChangedCmsFields } from "../../_lib/cms-patch";
 import type {
   CmsFieldConfig,
   CmsFieldOption,
@@ -533,6 +534,27 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
     setQuickAddError(null);
   };
 
+  const editRecordStamp =
+    mode === "edit" && initialRecord
+      ? `${initialRecord.id}:${String(initialRecord.updatedAt ?? "")}`
+      : "";
+
+  useEffect(() => {
+    if (mode !== "edit" || !initialRecord) return;
+    setTextValues(buildInitialTextValues(config.fields, initialRecord));
+    const nextScopeLists: Record<string, ScopeListRow[]> = {};
+    for (const field of config.fields) {
+      if (field.type !== "scopeList") continue;
+      nextScopeLists[field.name] = parseScopeItemsFromRecord(initialRecord[field.name]);
+    }
+    setScopeLists(nextScopeLists);
+    setSlugManuallyEdited(Boolean(initialRecord.slug));
+    setSingleFiles({});
+    setRemovedExisting({});
+    setMultiFiles({});
+    setRemovedGalleryUrls({});
+  }, [mode, editRecordStamp, initialRecord, config.fields]);
+
   useEffect(() => {
     const endpointFields = config.fields.filter((f) => Boolean(f.optionsEndpoint));
     if (endpointFields.length === 0) {
@@ -719,7 +741,8 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
         const raw = textValues[field.name] ?? "";
         if (field.type === "password" && !raw) continue;
 
-        if (!raw.trim()) continue;
+        if (mode === "create" && !raw.trim()) continue;
+        if (mode === "edit" && field.name === "resumeUrl") continue;
 
         payload[field.name] =
           field.type === "number" ? Number(raw) : raw.trim();
@@ -740,17 +763,40 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
         });
         router.replace(`${config.basePath}/${created.id}`);
       } else if (initialRecord) {
-        await cmsUpdate(
+        const changedPayload = pickChangedCmsFields(
+          payload,
+          initialRecord,
+          config,
+          scopeLists,
+        );
+        if (Object.keys(changedPayload).length === 0) {
+          toast({
+            message: "No changes found.",
+            variant: "info",
+          });
+          setSubmitting(false);
+          return;
+        }
+
+        const updated = await cmsUpdate(
           config.endpoint,
           initialRecord.id,
-          payload,
+          changedPayload,
           token,
           config.isMultipart,
         );
         toast({
-          message: `${config.singularTitle} updated successfully.`,
-          variant: "success",
+          message: cmsPatchToastMessage(
+            config,
+            updated.updatedFields,
+            `${config.singularTitle} updated successfully.`,
+          ),
+          variant: updated.noChanges ? "info" : "success",
         });
+        if (updated.noChanges) {
+          setSubmitting(false);
+          return;
+        }
         router.replace(`${config.basePath}/${initialRecord.id}`);
       }
     } catch (err) {
