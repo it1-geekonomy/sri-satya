@@ -5,7 +5,6 @@ import {
   fetchPublishedProjectBySlug,
   fetchPublishedProjects,
 } from "@/domains/projects/api";
-import ProjectInfo from "@/app/(client)/our-projects/[slug]/ProjectInfo";
 import ProjectSections from "@/app/(client)/our-projects/[slug]/ProjectSections";
 import ProjectOverview from "@/app/(client)/our-projects/[slug]/ProjectOverview";
 import ProjectGallery from "@/app/(client)/our-projects/[slug]/ProjectGallery";
@@ -65,11 +64,6 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
 
   const relatedProjects = apiProjects.filter((item) => item.slug !== project.slug);
 
-  const hasDynamicOverview =
-    (project.sections && project.sections.length > 0) ||
-    Boolean(project.sector?.trim()) ||
-    Boolean(project.completionStatus?.trim());
-
   const dynamicMetaItems = [
     project.location,
     project.sector,
@@ -87,20 +81,15 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
         <PageBanner
           image={project.heroImage}
           alt={project.heroImageAlt}
+          focus="top"
         />
       )}
-      {hasDynamicOverview ? (
-        <>
-          <ProjectOverview
-            title={project.title}
-            metaItems={dynamicMetaItems}
-            paragraphs={dynamicParagraphs}
-          />
-          <ProjectSections sections={project.sections} />
-        </>
-      ) : (
-        <ProjectInfo project={project} />
-      )}
+      <ProjectOverview
+        title={project.title}
+        metaItems={dynamicMetaItems}
+        paragraphs={dynamicParagraphs}
+      />
+      <ProjectSections sections={project.sections} />
       <ProjectGallery project={project} />
       <RelatedProjectsHeading projects={relatedProjects} />
       <CTAsection />
