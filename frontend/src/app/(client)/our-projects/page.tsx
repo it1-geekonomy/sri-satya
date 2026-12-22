@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { buildPageMetadata, STATIC_PAGE_SEO } from "@/shared/constants/seo";
 import CTAsection from "@/shared/components/CTAsection";
 import { PageBanner } from "@/shared/components/page-banner/PageBanner";
 import { ProjectsSection } from "@/domains/projects/components/ProjectsSection";
 import { PROJECTS_BANNER } from "@/domains/projects/data";
 
-export const metadata: Metadata = {
-  title: "Our Projects",
-  description:
-    "Industrial, infrastructure and residential projects delivered by Sri Satya Constructions across Karnataka.",
-};
+export const metadata: Metadata = buildPageMetadata(
+  STATIC_PAGE_SEO.ourProjects.path,
+  STATIC_PAGE_SEO.ourProjects.title,
+  STATIC_PAGE_SEO.ourProjects.description,
+);
 
 export default function OurProjectsPage() {
   return (
