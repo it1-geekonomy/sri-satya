@@ -20,19 +20,19 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
     <>
       <article aria-labelledby="service-title" className="bg-white font-55-roman text-[#151211]">
         <Container className="mx-auto max-w-[120rem] pt-[clamp(1.75rem,2.3vw,2.75rem)]">
-          <header className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <header className="flex flex-col justify-between gap-4 text-center md:gap-6 md:text-left lg:flex-row lg:items-end">
             <div>
-              <Typography as="p" variant="label-2" className="flex items-center gap-3 font-55-roman leading-6 tracking-[0.09em] text-[#6b1720]">
+              <Typography as="p" variant="label-2" className="flex items-center justify-center gap-3 font-55-roman leading-6 tracking-[0.09em] text-[#6b1720] md:justify-start">
                 <span aria-hidden="true" className="size-3 bg-current" /> SERVICE
               </Typography>
-              <Typography as="h1" id="service-title" variant="display-1" className="mt-5 max-w-[13em]">
+              <Typography as="h1" id="service-title" variant="display-1" className="mt-3 max-w-[13em] max-md:mx-auto md:mt-5">
                 {service.title.map((line, index) => (
                   <span className="block" key={`${line}-${index}`}>{line} </span>
                 ))}
               </Typography>
             </div>
             {service.summary && (
-              <Typography variant="body-1" className="max-w-[25.625rem] leading-[1.44] text-[#393431] lg:w-1/4">
+              <Typography variant="body-1" className="max-w-[25.625rem] leading-[1.44] text-[#393431] max-md:mx-auto lg:w-1/4">
                 {service.summary}
               </Typography>
             )}
@@ -48,8 +48,8 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
               className="mt-[clamp(1.5rem,2.2vw,2.625rem)] h-auto w-full max-sm:aspect-4/3 max-sm:object-cover"
             />
           )}
-          <div className="grid gap-12 pt-[clamp(3.5rem,5.73vw,6.875rem)] pb-[clamp(3.5rem,5.84vw,7rem)] lg:grid-cols-[44.05%_46.9%] lg:justify-between">
-            <section aria-labelledby="service-overview" className="flex flex-col items-start gap-[clamp(1.125rem,1.36vw,1.625rem)]">
+          <div className="grid gap-10 pt-10 pb-10 md:gap-12 md:pt-[clamp(3.5rem,5.73vw,6.875rem)] md:pb-[clamp(3.5rem,5.84vw,7rem)] lg:grid-cols-[44.05%_46.9%] lg:justify-between">
+            <section aria-labelledby="service-overview" className="flex flex-col items-center gap-4 text-center md:items-start md:gap-[clamp(1.125rem,1.36vw,1.625rem)] md:text-left">
               <SectionEyebrow textCase="uppercase">Overview</SectionEyebrow>
               <Typography as="h2" id="service-overview" variant="heading-3">About the service</Typography>
               {service.overview.map((copy, index) => (
@@ -57,10 +57,10 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
               ))}
             </section>
             {service.scope.length > 0 && (
-              <section aria-labelledby="service-scope" className="flex flex-col gap-6">
+              <section aria-labelledby="service-scope" className="flex flex-col items-center gap-4 text-center md:items-stretch md:gap-6 md:text-left">
                 <SectionEyebrow textCase="uppercase">Service scope</SectionEyebrow>
                 <Typography as="h2" id="service-scope" variant="heading-3">What’s included</Typography>
-                <ol className="divide-y divide-[#d9d1ce] border-y border-[#d9d1ce]">
+                <ol className="w-full divide-y divide-[#d9d1ce] border-y border-[#d9d1ce] text-left">
                   {service.scope.map((item, index) => (
                     <li key={`${item.title}-${index}`} className="flex gap-4 py-[1.1875rem] lg:gap-6">
                       <Typography as="span" variant="label-2" aria-hidden="true" className="w-7 shrink-0 font-55-roman leading-[1.6875rem] tracking-[0.03em] text-[#6b1720] lg:w-11">
@@ -79,10 +79,10 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
         </Container>
         {related.length > 0 && (
           <section aria-labelledby="related-services" className={`bg-[#f6f3f1] ${slug === "industrial-construction" ? "lg:my-[0.3125rem]" : ""}`}>
-            <Container className="mx-auto max-w-[120rem] py-[clamp(3rem,4vw,4.75rem)]">
-              <SectionEyebrow textCase="uppercase">Explore more</SectionEyebrow>
-              <Typography as="h2" id="related-services" variant="heading-3" className="mt-3">Related services</Typography>
-              <div className="mt-9 grid gap-6 md:grid-cols-3">
+            <Container className="mx-auto max-w-[120rem] py-10 md:py-[clamp(3rem,4vw,4.75rem)]">
+              <SectionEyebrow textCase="uppercase" className="justify-center md:justify-start">Explore more</SectionEyebrow>
+              <Typography as="h2" id="related-services" variant="heading-3" className="mt-2 text-center md:mt-3 md:text-left">Related services</Typography>
+              <div className="mt-6 grid gap-4 md:mt-9 md:grid-cols-3 md:gap-6">
                 {related.map((item, index) => (
                   <Link key={item.slug} href={`/services/${item.slug}`} className="border border-[#d9d1ce] bg-white px-[1.625rem] py-6 hover:border-[#6b1720] focus-visible:outline-2 focus-visible:outline-[#6b1720]">
                     <Typography as="span" variant="label-2" className="flex items-center justify-between font-55-roman tracking-[0.06em] text-[#6b1720]">
