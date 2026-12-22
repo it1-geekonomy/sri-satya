@@ -13,6 +13,7 @@ export type ApiProject = {
   completionStatus: string | null;
   serviceScope: string | null;
   shortDescription: string | null;
+  cardImageUrl: string | null;
   bannerImageUrl: string | null;
   galleryImages: string[];
   sections: ProjectSectionItem[];
@@ -69,6 +70,7 @@ export function mapApiProjectToProject(api: ApiProject): Project {
     services: api.serviceScope?.trim() || api.category,
     heroImage: api.bannerImageUrl?.trim() || "",
     heroImageAlt: api.title,
+    cardImageUrl: api.cardImageUrl?.trim() || api.bannerImageUrl?.trim() || null,
     content: paragraphs.map(p),
     sections: Array.isArray(api.sections) ? api.sections : [],
     gallery,

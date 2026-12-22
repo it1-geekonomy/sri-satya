@@ -188,7 +188,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
     supportsSearch: true,
     categoryEndpoint: "/project-categories",
     columns: [
-      { key: "bannerImageUrl", label: "Banner", kind: "image" },
+      { key: "cardImageUrl", label: "Card", kind: "image" },
       { key: "title", label: "Title", kind: "text" },
       { key: "category", label: "Category", kind: "text" },
       { key: "clientName", label: "Client", kind: "text" },
@@ -262,6 +262,16 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         label: "Short Description",
         type: "textarea",
         placeholder: "Brief summary of the project...",
+      },
+      {
+        name: "cardImage",
+        label: "Card Image",
+        type: "file",
+        requiredOnCreate: true,
+        requiredOnEdit: true,
+        previewKey: "cardImageUrl",
+        helperText:
+          "Recommended 1642 × 822 px. WebP, AVIF, JPEG, or PNG",
       },
       {
         name: "bannerImage",
