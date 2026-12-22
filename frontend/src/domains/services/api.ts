@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { API_BASE_URL } from "@/lib/api";
+import { buildPageMetadata, SERVICE_SLUG_SEO } from "@/shared/constants/seo";
 
 export type ApiServiceDropdownItem = {
   slug: string;
@@ -152,14 +153,21 @@ export async function fetchPublishedServiceBySlug(slug: string): Promise<Resolve
 }
 
 export async function getServicePageMetadata(slug: string): Promise<Metadata> {
+  const path = `/services/${slug}`;
+  const preset = SERVICE_SLUG_SEO[slug];
+  if (preset) {
+    return buildPageMetadata(path, preset.title, preset.description);
+  }
+
   const service = await fetchPublishedServiceBySlug(slug);
   if (!service) {
-    return { title: "Service Not Found" };
+    return { title: "Service Not Found", alternates: { canonical: path } };
   }
 
   return {
     title: service.title.join(" "),
     description: service.summary || service.overview[0],
+    alternates: { canonical: path },
   };
 }
 
