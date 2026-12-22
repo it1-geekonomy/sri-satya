@@ -28,7 +28,7 @@ function ProtectedAdminFrame({ children }: { children: ReactNode }) {
   return (
     <CmsDialogProvider>
       <AdminSidebar user={user} onSignOut={signOut}>
-        <div className="flex flex-1 flex-col p-3 sm:p-5 lg:p-8">{children}</div>
+        <div className="flex w-full min-w-0 flex-1 flex-col p-3 sm:p-5 lg:p-8">{children}</div>
       </AdminSidebar>
     </CmsDialogProvider>
   );

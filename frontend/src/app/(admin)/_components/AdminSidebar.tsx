@@ -230,7 +230,7 @@ export function AdminSidebar({ user, onSignOut, children }: AdminSidebarProps) {
           </nav>
           ) : null}
 
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-auto overflow-y-auto">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
             {children}
           </main>
         </div>
