@@ -478,8 +478,8 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between text-sm text-[#626260]">
-        <span className="font-45-light">
+      <div className="flex flex-col items-center gap-3 text-sm text-[#626260] sm:flex-row sm:justify-between">
+        <span className="font-45-light whitespace-nowrap">
           Showing {items.length} of {meta.total} {meta.total === 1 ? "record" : "records"}
         </span>
 
@@ -492,11 +492,11 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setLoading(true);
                 setPage((p) => Math.max(1, p - 1));
               }}
-              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40"
             >
               Prev
             </button>
-            <span className="px-2 font-45-light text-sm">
+            <span className="px-2 font-45-light text-sm whitespace-nowrap">
               Page {meta.page} of {meta.totalPages}
             </span>
             <button
@@ -506,7 +506,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setLoading(true);
                 setPage((p) => p + 1);
               }}
-              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>
