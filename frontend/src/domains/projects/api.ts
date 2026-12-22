@@ -18,8 +18,6 @@ export type ApiProject = {
   sections: ProjectSectionItem[];
 };
 
-const FALLBACK_BANNER = "/images/ourprojects/banner-resort.png";
-
 /** Backend project → card. Card photo = the project's banner image. */
 function toProjectSummary(project: ProjectApiItem): ProjectSummary {
   return {
@@ -69,7 +67,7 @@ export function mapApiProjectToProject(api: ApiProject): Project {
     clientName: api.clientName?.trim() || "—",
     location: api.location?.trim() || "",
     services: api.serviceScope?.trim() || api.category,
-    heroImage: api.bannerImageUrl?.trim() || FALLBACK_BANNER,
+    heroImage: api.bannerImageUrl?.trim() || "",
     heroImageAlt: api.title,
     content: paragraphs.map(p),
     sections: Array.isArray(api.sections) ? api.sections : [],
