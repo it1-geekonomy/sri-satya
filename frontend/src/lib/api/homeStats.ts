@@ -1,4 +1,4 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:6061").replace(/\/$/, "");
+import { API_BASE_URL } from "@/lib/api";
 
 /** A home stat, ready for the counter. `value` is null when the text can't be counted up (e.g. "24/7", "1,000+"). */
 export interface HomeStat {
@@ -57,7 +57,7 @@ function parseStat(id: string, raw: string, label: string): HomeStat {
 
 /** GET /api/home-stats/public  ->  { statusCode, data: [...] } */
 export async function fetchHomeStats(signal?: AbortSignal): Promise<HomeStat[]> {
-  const res = await fetch(`${API_BASE_URL}/api/home-stats/public`, {
+  const res = await fetch(`${API_BASE_URL}/home-stats/public`, {
     method: "GET",
     headers: { accept: "application/json" },
     cache: "no-store",

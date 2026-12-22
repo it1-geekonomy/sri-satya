@@ -1,4 +1,4 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:6061").replace(/\/$/, "");
+import { API_BASE_URL, resolveApiAssetUrl } from "@/lib/api";
 
 /** Full project cards shown on the home page. */
 export const HOME_PROJECTS_VISIBLE = 4;
@@ -46,8 +46,7 @@ function pickText(item: Raw, keys: readonly string[]): string {
 
 /** Turns "/uploads/a.jpg" into "http://localhost:6061/uploads/a.jpg". Absolute URLs (R2 / CDN) are kept. */
 function resolveUrl(url: string): string {
-  if (/^(https?:)?\/\//i.test(url) || url.startsWith("data:")) return url;
-  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  return resolveApiAssetUrl(url);
 }
 
 function pickImage(item: Raw): string | null {
@@ -75,7 +74,7 @@ export async function fetchHomeProjects(
   limit: number = HOME_PROJECTS_LIMIT,
   signal?: AbortSignal,
 ): Promise<HomeProjectCard[]> {
-  const res = await fetch(`${API_BASE_URL}/api/projects/public?page=1&limit=${limit}`, {
+  const res = await fetch(`${API_BASE_URL}/projects/public?page=1&limit=${limit}`, {
     method: "GET",
     headers: { accept: "application/json" },
     cache: "no-store",
