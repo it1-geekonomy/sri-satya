@@ -18,7 +18,7 @@ export type ApiProject = {
   sections: ProjectSectionItem[];
 };
 
-/** Backend project → card. Card photo = the project's banner image. */
+/** Backend project → card. Card photo = CMS "Card Image"; older projects without one fall back to the banner image. */
 function toProjectSummary(project: ProjectApiItem): ProjectSummary {
   return {
     slug: project.slug,
@@ -26,7 +26,7 @@ function toProjectSummary(project: ProjectApiItem): ProjectSummary {
     category: project.category,
     clientName: project.clientName,
     location: project.location ?? null,
-    cardImageUrl: project.bannerImageUrl ?? null,
+    cardImageUrl: project.cardImageUrl ?? project.bannerImageUrl ?? null,
   };
 }
 
