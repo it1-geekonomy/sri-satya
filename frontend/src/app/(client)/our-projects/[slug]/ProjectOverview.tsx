@@ -45,7 +45,7 @@ export default function ProjectOverview({
           <Typography
             key={index}
             variant="body-2"
-            className="text-center tracking-normal capitalize text-[#2C2C2C] md:text-justify"
+            className="text-left tracking-normal capitalize text-[#2C2C2C] md:text-justify"
           >
             {paragraph}
           </Typography>

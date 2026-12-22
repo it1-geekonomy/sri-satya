@@ -32,7 +32,7 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
               </Typography>
             </div>
             {service.summary && (
-              <Typography variant="body-1" className="max-w-[25.625rem] leading-[1.44] text-[#393431] max-md:mx-auto lg:w-1/4">
+              <Typography variant="body-1" className="w-full text-left leading-[1.44] text-[#393431] lg:w-1/4 lg:max-w-[25.625rem]">
                 {service.summary}
               </Typography>
             )}
@@ -53,7 +53,7 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
               <SectionEyebrow textCase="uppercase">Overview</SectionEyebrow>
               <Typography as="h2" id="service-overview" variant="heading-3">About the service</Typography>
               {service.overview.map((copy, index) => (
-                <Typography key={`${index}-${copy.slice(0, 24)}`} variant="body-1" className="text-[#393431]">{copy}</Typography>
+                <Typography key={`${index}-${copy.slice(0, 24)}`} variant="body-1" className="w-full text-left text-[#393431]">{copy}</Typography>
               ))}
             </section>
             {service.scope.length > 0 && (
