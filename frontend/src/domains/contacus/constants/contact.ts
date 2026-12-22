@@ -23,13 +23,11 @@ export const CONTACT_DETAILS = [
 ] as const;
 
 export const CONTACT_SOCIAL_LINKS = [
-  { name: "Instagram", href: "#", icon:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664677029-gpumc-group-54.webp" },
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/",
     icon: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664715812-q8fz2-group-53.webp",
   },
-  { name: "Facebook", href: "#", icon:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797664742531-gpej1-group-52.webp"},
 ] as const;
 
 export const CONTACT_FORM_FIELDS = [
