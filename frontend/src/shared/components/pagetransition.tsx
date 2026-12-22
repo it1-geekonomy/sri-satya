@@ -150,6 +150,7 @@ function frames(dir: Dir, leaving: boolean): Keyframe[] {
 }
 
 let isFirstMount = true;
+let shouldScrollTop = false;
 
 export default function PageTransition() {
   const pathname = usePathname();
@@ -158,8 +159,16 @@ export default function PageTransition() {
   useIsoLayoutEffect(() => {
     document.documentElement.setAttribute("data-pt", "1");
 
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const wasFirst = isFirstMount;
     isFirstMount = false;
+    if ((shouldScrollTop || wasFirst) && !window.location.hash) {
+      shouldScrollTop = false;
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
     if (wasFirst && performance.now() > HIDE_MS + 150) return;
 
     const root = getRoot();
@@ -263,6 +272,7 @@ export default function PageTransition() {
       }
 
       setTimeout(() => {
+        shouldScrollTop = !url.hash;
         router.push(url.pathname + url.search + url.hash);
         busy = false;
       }, skip ? 0 : OUT_MS);

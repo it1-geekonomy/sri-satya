@@ -116,6 +116,16 @@ const VARIANT_DEFS = {
     tag: "h6",
     className: "font-primary font-normal leading-[1.5] tracking-[-0.02em] text-balance text-pretty",
   },
+  "heading-7": {
+    size: 52,
+    tag: "h3",
+    className: "font-primary font-medium leading-[1.2308] tracking-[-0.0308em] text-balance text-pretty",
+  },
+  "heading-8": {
+    size: 46,
+    tag: "h2",
+    className: "font-primary font-medium leading-[1.2174] tracking-[-0.0261em] text-balance text-pretty",
+  },
   "body-1": {
     size: 25,
     tag: "p",

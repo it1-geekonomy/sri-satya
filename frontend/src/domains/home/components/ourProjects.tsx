@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Typography } from "@/lib/Typography";
@@ -123,16 +123,18 @@ function ProjectCardContent({
 
 /*
   CARD SIZE
-  The sizes below are MINIMUMS, so a card is never cut off and its content never sticks out of the border:
-  - < 768px  : at least one screen high (max 620px), grows with its content
-  - 768-1023 : at least 400px, grows with its content
-  - >= 1024  : a grid with one cell. An invisible spacer (ratio 1180 x 580) holds the minimum height and the
-               card content sits on top of it, so a long title, client or location makes the card taller.
+  The sizes below are MINIMUMS (a card is never cut off) and never taller than the screen, so the stacking
+  effect keeps working on wide screens too:
+  - < 768px  : at least one screen high (max 620px)
+  - 768-1023 : at least 400px (or the screen height, if that is smaller)
+  - >= 1024  : a grid with one cell. An invisible spacer (ratio 1180 x 580, but never taller than the screen)
+               holds the minimum height and the card content sits on top of it.
+  On top of that, useEqualCardHeights() makes every card as tall as the tallest one.
 */
 const CARD_BASE =
   "flex flex-col min-h-[min(calc(100svh_-_var(--projects-top)_-_24px),620px)] bg-white " +
-  "md:min-h-[400px] " +
-  "lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)] lg:before:col-start-1 lg:before:row-start-1 lg:before:block lg:before:w-full lg:before:aspect-[1180/580] lg:before:content-['']";
+  "md:min-h-[min(400px,calc(100svh_-_var(--projects-top)_-_24px))] " +
+  "lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)] lg:before:col-start-1 lg:before:row-start-1 lg:before:block lg:before:w-full lg:before:aspect-[1180/580] lg:before:max-h-[calc(100svh_-_var(--projects-top)_-_24px)] lg:before:content-['']";
 
 // Stacking effect: the card sticks to the top while the next one slides over it.
 const STICKY = "sticky top-[var(--projects-top)] [@media(max-height:500px)]:relative";
@@ -166,11 +168,54 @@ function useStickyWhenItFits<T extends HTMLElement>() {
   return { ref, position: fits ? STICKY : "relative" };
 }
 
+/**
+ * Makes every card as tall as the tallest one. With different heights, a short card sliding over a taller
+ * one would leave the lower part of the taller card visible below it.
+ * Each card is measured at its natural height, then all get that tallest height as their minimum.
+ */
+function useEqualCardHeights(containerRef: RefObject<HTMLElement | null>, cardCount: number) {
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container || cardCount === 0) return;
+
+    const measure = () => {
+      const cards = Array.from(container.querySelectorAll<HTMLElement>("[data-project-card]"));
+      if (cards.length === 0) return;
+
+      cards.forEach((card) => {
+        card.style.minHeight = "";
+      });
+      const tallest = Math.max(...cards.map((card) => card.offsetHeight));
+      cards.forEach((card) => {
+        card.style.minHeight = `${tallest}px`;
+      });
+    };
+
+    measure();
+
+    // Re-measure when the width changes (text wraps differently), the screen size changes or fonts finish loading.
+    let lastWidth = container.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (container.clientWidth === lastWidth) return;
+      lastWidth = container.clientWidth;
+      measure();
+    });
+    observer.observe(container);
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [containerRef, cardCount]);
+}
+
 function ProjectCard({ project }: { project: HomeProjectCard }) {
   const { ref, position } = useStickyWhenItFits<HTMLElement>();
 
   return (
-    <article ref={ref} className={`${CARD_BASE} ${position} border border-black`}>
+    <article ref={ref} data-project-card className={`${CARD_BASE} ${position} border border-black`}>
       <ProjectCardContent project={project} />
     </article>
   );
@@ -184,7 +229,7 @@ function CtaCard({ project }: { project: HomeProjectCard }) {
 
   return (
     // overflow-hidden here only trims the blurred picture, the text on top always fits
-    <article ref={ref} className={`${CARD_BASE} ${position} overflow-hidden`}>
+    <article ref={ref} data-project-card className={`${CARD_BASE} ${position} overflow-hidden`}>
       <div aria-hidden="true" inert className="flex flex-1 scale-[1.02] flex-col blur-[clamp(6px,0.7vw,12px)] select-none lg:col-start-1 lg:row-start-1">
         <ProjectCardContent project={project} showReadMore={false} />
       </div>
@@ -238,6 +283,9 @@ export default function HomeOurProjects() {
   const blurredProject = shown[shown.length - 1];
   const fullProjects = shown.length === 1 ? shown : shown.slice(0, -1);
 
+  const stackRef = useRef<HTMLDivElement>(null);
+  useEqualCardHeights(stackRef, status === "ready" ? shown.length : 0);
+
   return (
     <section
       aria-label={HOME_PROJECTS_CONTENT.ariaLabel}
@@ -258,7 +306,7 @@ export default function HomeOurProjects() {
       </div>
 
       {/* Card stack: data-no-anim keeps PageTransition away, so the sticky cards stay untouched */}
-      <div data-no-anim className="flex flex-col gap-[clamp(24px,4vw,64px)]">
+      <div ref={stackRef} data-no-anim className="flex flex-col gap-[clamp(24px,4vw,64px)]">
         {status === "loading" ? (
           <ProjectsPlaceholder loading />
         ) : projects.length === 0 ? (

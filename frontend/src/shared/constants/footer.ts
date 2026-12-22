@@ -41,9 +41,7 @@ export const CONTACT = {
 } as const;
 
 export const SOCIALS: readonly SocialLink[] = [
-  { label: "Instagram", href: "#", icon:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663669600-mzu1e-mdi_instagram.webp" },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/", icon: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663706977-2pg5f-jam_linkedin.webp"},
-  { label: "Facebook", href: "#", icon: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663746623-06lml-jam_facebook.webp" },
 ];
 
 export const LEGAL_LINKS: readonly FooterLink[] = [

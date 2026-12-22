@@ -1,0 +1,188 @@
+import type { Metadata } from "next";
+import { API_BASE_URL } from "@/lib/api";
+
+export type ApiServiceDropdownItem = {
+  slug: string;
+  title: string;
+  serviceName: string;
+};
+
+export type ApiServiceScopeItem = {
+  title: string;
+  description: string;
+};
+
+export type ApiRelatedService = {
+  id: string;
+  serviceName: string;
+  title: string;
+  slug: string;
+  shortDescription: string | null;
+  serviceImageUrl: string | null;
+  displayOrder: number;
+};
+
+export type ApiServiceDetail = {
+  id: string;
+  serviceName: string;
+  title: string;
+  slug: string;
+  shortDescription: string | null;
+  serviceImageUrl: string | null;
+  content: string | null;
+  scopeItems: ApiServiceScopeItem[];
+  displayOrder: number;
+  related?: ApiRelatedService[];
+};
+
+export type RelatedServiceCard = {
+  slug: string;
+  titleLines: readonly string[];
+};
+
+export type ResolvedServiceDetail = {
+  slug: string;
+  title: readonly string[];
+  summary?: string;
+  imageUrl: string | null;
+  imageAlt: string;
+  overview: readonly string[];
+  scope: readonly ApiServiceScopeItem[];
+  related: readonly RelatedServiceCard[];
+};
+
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'");
+}
+
+function splitParagraphs(text: string | null | undefined): string[] {
+  return (text ?? "")
+    .split(/\r?\n\r?\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
+/** Converts CMS rich-text HTML into clean plain-text paragraphs (works in both SSR and browser). */
+export function htmlToParagraphs(html: string | null | undefined): string[] {
+  if (!html?.trim()) return [];
+
+  const normalized = html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|h[1-6]|li|blockquote|div|section|article)>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ");
+
+  return decodeHtmlEntities(normalized)
+    .split(/\n{2,}/)
+    .map((block) => block.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+function toTitleLines(title: string): readonly string[] {
+  const lines = title
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.length > 0 ? lines : [title.trim()];
+}
+
+export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDetail {
+  const contentParagraphs = htmlToParagraphs(api.content);
+  const shortParagraphs = splitParagraphs(api.shortDescription);
+  const overview = contentParagraphs.length > 0 ? contentParagraphs : shortParagraphs;
+
+  const scope = Array.isArray(api.scopeItems)
+    ? api.scopeItems
+        .filter(
+          (item): item is ApiServiceScopeItem =>
+            Boolean(item) &&
+            typeof item.title === "string" &&
+            typeof item.description === "string" &&
+            (item.title.trim().length > 0 || item.description.trim().length > 0),
+        )
+        .map((item) => ({
+          title: item.title.trim(),
+          description: item.description.trim(),
+        }))
+    : [];
+
+  const related: readonly RelatedServiceCard[] = Array.isArray(api.related)
+    ? api.related.map((item) => ({
+        slug: item.slug,
+        titleLines: toTitleLines(item.title || item.serviceName),
+      }))
+    : [];
+
+  const titleText = (api.title || api.serviceName).trim();
+
+  return {
+    slug: api.slug,
+    title: toTitleLines(titleText),
+    summary: api.shortDescription?.trim() || undefined,
+    imageUrl: api.serviceImageUrl?.trim() || null,
+    imageAlt: titleText || "Service image",
+    overview,
+    scope,
+    related,
+  };
+}
+
+export async function fetchPublishedServiceBySlug(slug: string): Promise<ResolvedServiceDetail | null> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/services/public/${encodeURIComponent(slug)}`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) return null;
+
+    const payload = (await response.json().catch(() => null)) as {
+      data?: ApiServiceDetail;
+    } | null;
+    if (!payload?.data) return null;
+
+    return mapApiServiceToDetail(payload.data);
+  } catch {
+    return null;
+  }
+}
+
+export async function getServicePageMetadata(slug: string): Promise<Metadata> {
+  const service = await fetchPublishedServiceBySlug(slug);
+  if (!service) {
+    return { title: "Service Not Found" };
+  }
+
+  return {
+    title: service.title.join(" "),
+    description: service.summary || service.overview[0],
+  };
+}
+
+export async function fetchPublicServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/services/public`, {
+      cache: "no-store",
+    });
+    if (!response.ok) return [];
+
+    const payload = (await response.json().catch(() => null)) as {
+      data?: unknown;
+    } | null;
+    if (!Array.isArray(payload?.data)) return [];
+
+    return (payload.data as ApiServiceDropdownItem[]).filter(
+      (item) =>
+        Boolean(item) &&
+        typeof item.slug === "string" &&
+        item.slug.trim().length > 0 &&
+        (typeof item.serviceName === "string" || typeof item.title === "string"),
+    );
+  } catch {
+    return [];
+  }
+}

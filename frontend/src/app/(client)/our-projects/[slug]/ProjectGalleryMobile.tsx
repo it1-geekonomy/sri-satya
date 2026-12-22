@@ -17,6 +17,7 @@ export default function ProjectGalleryMobile({
 }) {
   const [imageIndex, setImageIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const targetIndexRef = useRef<number | null>(null);
   const carouselId = useId();
   const currentImage = Math.min(imageIndex, Math.max(0, images.length - 1));
 
@@ -26,9 +27,19 @@ export default function ProjectGalleryMobile({
     const carousel = event.currentTarget;
     if (carousel.clientWidth === 0) return;
 
-    setImageIndex(
-      Math.max(0, Math.min(images.length - 1, Math.round(carousel.scrollLeft / getPageStep(carousel)))),
+    const scrolledIndex = Math.max(
+      0,
+      Math.min(images.length - 1, Math.round(carousel.scrollLeft / getPageStep(carousel))),
     );
+
+    if (targetIndexRef.current !== null) {
+      if (scrolledIndex === targetIndexRef.current) {
+        targetIndexRef.current = null;
+      }
+      return;
+    }
+
+    setImageIndex(scrolledIndex);
   };
 
   const changeImage = (index: number) => {
@@ -38,6 +49,8 @@ export default function ProjectGalleryMobile({
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "instant"
       : "smooth";
+    targetIndexRef.current = behavior === "smooth" ? index : null;
+    setImageIndex(index);
     carousel.scrollTo({
       left: index * getPageStep(carousel),
       behavior,
@@ -58,6 +71,9 @@ export default function ProjectGalleryMobile({
         aria-label={`${title} gallery images`}
         tabIndex={0}
         onScroll={updateCurrentImage}
+        onTouchStart={() => {
+          targetIndexRef.current = null;
+        }}
         className="flex w-full snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         {images.map((image, index) => (

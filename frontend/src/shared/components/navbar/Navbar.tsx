@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LOGO, SCROLL } from "@/shared/constants/navbar";
+import { LOGO, SCROLL, SERVICE_ITEMS, type NavItem } from "@/shared/constants/navbar";
+import { fetchPublicServicesDropdown } from "@/domains/services/api";
+import { useApiData } from "@/lib/useApiData";
 import { CtaButton, NO_MOTION } from "./NavbarShared";
 import { DesktopNav } from "./NavbarDesktop";
 import { MenuToggle, MobileMenu, useMobileMenu } from "./NavbarMobile";
@@ -54,6 +56,14 @@ export default function Navbar() {
   const pathname = usePathname();
   const scrolledDown = useHideOnScroll();
   const { open, toggle, close } = useMobileMenu(pathname);
+  const apiServices = useApiData(fetchPublicServicesDropdown);
+  const serviceItems: readonly NavItem[] =
+    apiServices && apiServices.length > 0
+      ? apiServices.map((service) => ({
+          label: service.serviceName || service.title,
+          href: `/services/${service.slug}`,
+        }))
+      : SERVICE_ITEMS;
 
   const hidden = scrolledDown && !open;
 
@@ -76,7 +86,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop (lg+) */}
-        <DesktopNav pathname={pathname} />
+        <DesktopNav pathname={pathname} serviceItems={serviceItems} />
 
         {/* Header CTA: visible from md; ml-auto keeps it beside the hamburger until the nav appears at lg */}
         <div className="ml-auto hidden shrink-0 md:block lg:ml-0">
@@ -87,7 +97,7 @@ export default function Navbar() {
         <MenuToggle open={open} onToggle={toggle} />
       </div>
 
-      <MobileMenu open={open} pathname={pathname} onNavigate={close} />
+      <MobileMenu open={open} pathname={pathname} onNavigate={close} serviceItems={serviceItems} />
     </header>
   );
 }

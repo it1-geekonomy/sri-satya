@@ -34,6 +34,8 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
   const listRef = useRef<HTMLUListElement>(null);
   // Drag state lives in a ref (not React state) so it changes instantly, without waiting for a re-render.
   const drag = useRef({ startX: 0, startScroll: 0, pending: false, active: false });
+  // Clean-up for the glide after the last drag (its "scrollend" listener + backup timer), so it can be cancelled.
+  const stopGlide = useRef<(() => void) | null>(null);
   // Bars show how far through the row you are: count = min(stop positions, MAX_BARS); `active` = the current one.
   const [dots, setDots] = useState({ count: 0, active: 0 });
   const slides = Children.toArray(children);
@@ -77,6 +79,14 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     drag.current = { startX: event.clientX, startScroll: list.scrollLeft, pending: true, active: false };
   };
 
+  // Cancel what is left of the previous drag: its glide (freeze the row where it is now)
+  // and its timer/listener that would turn snap back on in the middle of this new drag.
+  const cancelGlide = (list: HTMLUListElement) => {
+    stopGlide.current?.();
+    stopGlide.current = null;
+    list.scrollTo({ left: list.scrollLeft, behavior: "auto" }); // "auto" = jump (no smooth CSS here) → stops the glide
+  };
+
   const moveDrag = (event: PointerEvent<HTMLUListElement>) => {
     const list = listRef.current;
     if (!list) return;
@@ -89,6 +99,10 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     if (drag.current.pending && Math.abs(distance) > 5) {
       drag.current.pending = false;
       drag.current.active = true;
+      cancelGlide(list);
+      // Start from where the row really is now (it may still have been gliding when the mouse went down).
+      drag.current.startX = event.clientX;
+      drag.current.startScroll = list.scrollLeft;
       list.setPointerCapture(event.pointerId);
       // Snap off + grabbing cursor right now (CSS reads this attribute), so snap can't pull the row back mid-drag.
       list.dataset.dragging = "true";
@@ -110,12 +124,21 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     const target = slideWidth ? Math.min(Math.round(list.scrollLeft / slideWidth) * slideWidth, maxScroll) : list.scrollLeft;
 
     // Keep snap off until the glide has finished, otherwise snap and the glide fight and it jerks.
-    const snapBackOn = () => {
-      list.dataset.dragging = "false";
-      list.removeEventListener("scrollend", snapBackOn);
+    // Saved in stopGlide so a new drag can cancel it (an old timer must never turn snap on mid-drag).
+    const listener = new AbortController(); // removes the "scrollend" listener when aborted
+    let timer = 0;
+    const cleanUp = () => {
+      listener.abort();
+      window.clearTimeout(timer);
     };
-    list.addEventListener("scrollend", snapBackOn);
-    window.setTimeout(snapBackOn, 600); // fallback for browsers without "scrollend"
+    const snapBackOn = () => {
+      cleanUp();
+      stopGlide.current = null;
+      list.dataset.dragging = "false";
+    };
+    list.addEventListener("scrollend", snapBackOn, { signal: listener.signal });
+    timer = window.setTimeout(snapBackOn, 600); // fallback for browsers without "scrollend"
+    stopGlide.current = cleanUp;
     list.scrollTo({ left: target, behavior: behavior() });
   };
 
