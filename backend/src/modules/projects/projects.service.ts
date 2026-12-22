@@ -9,6 +9,7 @@ import {
   Prisma,
   Project,
 } from '@prisma/client';
+import { nullableTrim } from '../../common/dto/dto-transforms';
 import { ContentStatus } from '../../common/enums/content-status.enum';
 import { buildPaginatedResult } from '../../common/interfaces/paginated.interface';
 import { CdnFile, CdnService } from '../../common/storage/cdn.service';
@@ -22,9 +23,6 @@ export type ProjectUploadFiles = {
   bannerImage?: CdnFile[];
   galleryImages?: CdnFile[];
 };
-
-const nullableTrim = (value?: string): string | null | undefined =>
-  value === undefined ? undefined : value.trim() || null;
 
 const PUBLIC_PROJECT_LIST_SELECT = {
   id: true,
@@ -287,7 +285,14 @@ export class ProjectsService {
         oldUrlsToDelete.push(existing.bannerImageUrl);
       }
     } else if (dto.bannerImageUrl !== undefined) {
-      mediaData.bannerImageUrl = nullableTrim(dto.bannerImageUrl);
+      const nextBannerUrl = nullableTrim(dto.bannerImageUrl);
+      mediaData.bannerImageUrl = nextBannerUrl;
+      if (
+        existing.bannerImageUrl &&
+        existing.bannerImageUrl !== nextBannerUrl
+      ) {
+        oldUrlsToDelete.push(existing.bannerImageUrl);
+      }
     }
 
     if (dto.galleryImages !== undefined || media.galleryUrls.length > 0) {

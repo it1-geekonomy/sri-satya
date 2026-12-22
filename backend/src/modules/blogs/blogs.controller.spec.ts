@@ -12,6 +12,7 @@ import { BlogsController } from './blogs.controller';
 import { BlogsService } from './blogs.service';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { QueryBlogsDto } from './dto/query-blogs.dto';
+import { UpdateBlogDto } from './dto/update-blog.dto';
 
 describe('BlogsController', () => {
   let controller: BlogsController;
@@ -202,5 +203,21 @@ describe('Blogs DTO Validation', () => {
         ),
       BadRequestException,
     );
+  });
+
+  it('clears nullable UpdateBlogDto fields when null, empty, or "null" is passed', async () => {
+    const dto = await pipe.transform(
+      {
+        shortDescription: null,
+        contentBeforeImage: '   ',
+        contentAfterImage: 'null',
+      },
+      { type: 'body', metatype: UpdateBlogDto },
+    );
+
+    assert.equal(dto.shortDescription, null);
+    assert.equal(dto.contentBeforeImage, null);
+    assert.equal(dto.contentAfterImage, null);
+    assert.equal(dto.title, undefined);
   });
 });

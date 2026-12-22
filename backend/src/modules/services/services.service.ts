@@ -9,6 +9,7 @@ import {
   Prisma,
   Service,
 } from '@prisma/client';
+import { nullableTrim } from '../../common/dto/dto-transforms';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { ContentStatus } from '../../common/enums/content-status.enum';
 import { buildPaginatedResult } from '../../common/interfaces/paginated.interface';
@@ -23,12 +24,6 @@ import { UpdateServiceDto } from './dto/update-service.dto';
 
 const CDN_FOLDER = 'services';
 const MAX_SLUG_LENGTH = 255;
-
-const nullableTrim = (value?: string | null): string | null | undefined => {
-  if (value === undefined) return undefined;
-  if (value === null) return null;
-  return value.trim() || null;
-};
 
 function slugify(value: string): string {
   return value
@@ -206,7 +201,7 @@ export class ServicesService {
             slug,
             shortDescription: nullableTrim(dto.shortDescription),
             ...(uploadedUrl ? { serviceImageUrl: uploadedUrl } : {}),
-            content: dto.content,
+            content: nullableTrim(dto.content),
             ...(dto.scopeItems !== undefined
               ? { scopeItems: serializeScopeItems(dto.scopeItems) }
               : {}),
