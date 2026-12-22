@@ -81,6 +81,7 @@ async function ProjectDetailContent({ params }: ProjectPageProps) {
         <PageBanner
           image={project.heroImage}
           alt={project.heroImageAlt}
+          focus="top"
         />
       )}
       <ProjectOverview
