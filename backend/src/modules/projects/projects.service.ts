@@ -18,12 +18,25 @@ import { QueryProjectsDto } from './dto/query-projects.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 
 export type ProjectUploadFiles = {
+  cardImage?: CdnFile[];
   bannerImage?: CdnFile[];
   galleryImages?: CdnFile[];
 };
 
 const nullableTrim = (value?: string): string | null | undefined =>
   value === undefined ? undefined : value.trim() || null;
+
+const PUBLIC_PROJECT_LIST_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  category: true,
+  clientName: true,
+  sector: true,
+  location: true,
+  cardImageUrl: true,
+  bannerImageUrl: true,
+} as const;
 
 function slugify(value: string): string {
   return (
@@ -44,6 +57,10 @@ export class ProjectsService {
   ) {}
 
   async create(dto: CreateProjectDto, files: ProjectUploadFiles = {}) {
+    if (!files.cardImage?.[0] && !dto.cardImageUrl?.trim()) {
+      throw new BadRequestException('cardImage file is required');
+    }
+
     const status = (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus;
     const media = await this.uploadMediaFiles(files);
 
@@ -62,6 +79,7 @@ export class ProjectsService {
             completionStatus: dto.completionStatus?.trim(),
             serviceScope: dto.serviceScope?.trim(),
             shortDescription: dto.shortDescription?.trim(),
+            cardImageUrl: media.cardUrl ?? dto.cardImageUrl!.trim(),
             bannerImageUrl:
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
@@ -103,6 +121,8 @@ export class ProjectsService {
     return this.listProjects(
       { status: PrismaContentStatus.published, deletedAt: null },
       query,
+      [{ createdAt: 'desc' }],
+      PUBLIC_PROJECT_LIST_SELECT,
     );
   }
 
@@ -210,10 +230,14 @@ export class ProjectsService {
   }
 
   private async uploadMediaFiles(files: ProjectUploadFiles) {
+    const cardFile = files.cardImage?.[0];
     const bannerFile = files.bannerImage?.[0];
     const galleryFiles = files.galleryImages ?? [];
 
-    const [bannerUrl, galleryUrls] = await Promise.all([
+    const [cardUrl, bannerUrl, galleryUrls] = await Promise.all([
+      cardFile
+        ? this.cdn.upload(cardFile, 'projects/cards', 'image')
+        : Promise.resolve(undefined),
       bannerFile
         ? this.cdn.upload(bannerFile, 'projects/banners', 'image')
         : Promise.resolve(undefined),
@@ -225,11 +249,12 @@ export class ProjectsService {
     ]);
 
     const uploadedUrls = [
+      ...(cardUrl ? [cardUrl] : []),
       ...(bannerUrl ? [bannerUrl] : []),
       ...galleryUrls,
     ];
 
-    return { bannerUrl, galleryUrls, uploadedUrls };
+    return { cardUrl, bannerUrl, galleryUrls, uploadedUrls };
   }
 
   private async prepareMediaUpdate(
@@ -241,8 +266,17 @@ export class ProjectsService {
     const oldUrlsToDelete: string[] = [];
     const mediaData: Pick<
       Prisma.ProjectUpdateInput,
-      'bannerImageUrl' | 'galleryImages'
+      'cardImageUrl' | 'bannerImageUrl' | 'galleryImages'
     > = {};
+
+    if (media.cardUrl) {
+      mediaData.cardImageUrl = media.cardUrl;
+      if (existing.cardImageUrl !== media.cardUrl) {
+        oldUrlsToDelete.push(existing.cardImageUrl);
+      }
+    } else if (dto.cardImageUrl !== undefined) {
+      mediaData.cardImageUrl = dto.cardImageUrl.trim();
+    }
 
     if (media.bannerUrl) {
       mediaData.bannerImageUrl = media.bannerUrl;
@@ -278,6 +312,7 @@ export class ProjectsService {
     baseWhere: Prisma.ProjectWhereInput,
     query: QueryProjectsDto,
     orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ createdAt: 'desc' }],
+    select?: Prisma.ProjectSelect,
   ) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -303,12 +338,25 @@ export class ProjectsService {
         orderBy,
         skip: (page - 1) * limit,
         take: limit,
+        ...(select ? { select } : {}),
       }),
       this.prisma.project.count({ where }),
     ]);
 
     return buildPaginatedResult(
-      items.map((item) => this.serialize(item)),
+      select
+        ? items.map((item) => ({
+            id: item.id,
+            title: item.title,
+            slug: item.slug,
+            category: item.category,
+            clientName: item.clientName ?? null,
+            sector: item.sector ?? null,
+            location: item.location ?? null,
+            cardImageUrl: item.cardImageUrl,
+            bannerImageUrl: item.bannerImageUrl ?? null,
+          }))
+        : items.map((item) => this.serialize(item as Project)),
       total,
       page,
       limit,

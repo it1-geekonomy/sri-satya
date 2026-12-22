@@ -11,10 +11,9 @@ import {
   HOME_ABOUT_PAD_X,
   HOME_ABOUT_RULER,
   HOME_ABOUT_RULER_COLOR,
-  HOME_ABOUT_STATS,
-  HOME_ABOUT_VIEWERS,
-  type HomeAboutStat,
 } from "@/domains/home/constants/aboutus";
+import { useHomeStats } from "@/domains/home/hooks/useHomeStats";
+import type { HomeStat } from "@/lib/api/homeStats";
 
 
 type IconProps = { className?: string };
@@ -37,7 +36,6 @@ function Icon({ path, className }: IconProps & { path: string }) {
 }
 
 const ArrowIcon = (props: IconProps) => <Icon path="M4 12h16M14 6l6 6-6 6" {...props} />;
-const PlusIcon = (props: IconProps) => <Icon path="M12 5v14M5 12h14" {...props} />;
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /** Counts from 0 to `target` once the element is scrolled into view. Jumps straight to `target` if the user prefers reduced motion. */
@@ -96,54 +94,26 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-function Stat({ value, minDigits, suffix, label }: HomeAboutStat) {
-  const { ref, count } = useCountUp<HTMLDivElement>(value, HOME_ABOUT_COUNT_DURATION_MS);
-  const format = (n: number) => `${String(n).padStart(minDigits, "0")}${suffix}`;
+function Stat({ stat }: { stat: HomeStat }) {
+  // Text that can't be counted (e.g. "24/7") has value = null and is shown exactly as typed in the CMS.
+  const { ref, count } = useCountUp<HTMLDivElement>(stat.value ?? 0, HOME_ABOUT_COUNT_DURATION_MS);
+  const format = (n: number) => `${stat.prefix}${String(n).padStart(stat.minDigits, "0")}${stat.suffix}`;
+  const finalText = stat.value === null ? stat.raw : format(stat.value);
 
   return (
     <div ref={ref}>
       <Typography as="p" variant="heading-1" className="font-55-roman text-white">
         {/* Screen readers get the final value; the animated one is hidden from them. */}
-        <span className="sr-only">{format(value)}</span>
+        <span className="sr-only">{finalText}</span>
         <span aria-hidden="true" className="inline-grid tabular-nums">
           {/* Invisible final value reserves the width, so nothing shifts while counting. */}
-          <span className="invisible col-start-1 row-start-1">{format(value)}</span>
-          <span className="col-start-1 row-start-1">{format(count)}</span>
+          <span className="invisible col-start-1 row-start-1">{finalText}</span>
+          <span className="col-start-1 row-start-1">{stat.value === null ? stat.raw : format(count)}</span>
         </span>
       </Typography>
 
       <Typography as="p" variant="body-2" className="mt-[clamp(4px,0.6vw,12px)] font-45-light text-white font-thin">
-        {label}
-      </Typography>
-    </div>
-  );
-}
-
-function Viewers({ className = "" }: { className?: string }) {
-  const size = "size-[clamp(24px,1.9vw,36px)]";
-  const overlap = "-ml-[clamp(6px,0.6vw,12px)] first:ml-0";
-
-  return (
-    <div className={`flex items-center gap-[clamp(8px,0.8vw,16px)] ${className}`}>
-      <div className="flex items-center">
-        {HOME_ABOUT_VIEWERS.map((viewer) => (
-          <span
-            key={viewer.src}
-            className={`relative block ${size} ${overlap} overflow-hidden rounded-full ring-2 ring-[var(--about-bg)]`}
-          >
-            <Image src={viewer.src} alt="" fill sizes="36px" className="object-cover" />
-          </span>
-        ))}
-        <span
-          aria-hidden="true"
-          className={`flex ${size} ${overlap} items-center justify-center rounded-full bg-white/30 text-white ring-2 ring-[var(--about-bg)]`}
-        >
-          <PlusIcon className="size-1/2" />
-        </span>
-      </div>
-
-      <Typography as="p" variant="body-4" className="font-55-roman text-white font-light tracking-[1.1]">
-        {HOME_ABOUT_CONTENT.reviews}
+        {stat.label}
       </Typography>
     </div>
   );
@@ -229,6 +199,9 @@ function Ruler({ className = "" }: { className?: string }) {
 
 
 export default function HomeAbout() {
+  // Stats come only from the CMS. Nothing is shown while loading, if none are published, or if the request fails.
+  const { stats } = useHomeStats();
+
   return (
     <section
       aria-label="About Sri Satya Constructions"
@@ -247,17 +220,20 @@ export default function HomeAbout() {
           {/* Text column */}
           <div className="col-span-2 flex flex-col justify-between gap-[clamp(24px,3.5vw,64px)] lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="flex flex-col items-start">
-              <Typography as="h2" variant="heading-5" className="font-55-roman text-white font-regular tracking-[1.1] max-sm:w-full max-sm:text-center">
-                {HOME_ABOUT_CONTENT.heading}
-              </Typography>
+              {/* Heading, description and summary are all plain left-aligned at full width at every breakpoint. */}
+              <div className="max-sm:w-full">
+                <Typography as="h2" variant="heading-5" className="font-55-roman text-white font-regular tracking-[1.1]">
+                  {HOME_ABOUT_CONTENT.heading}
+                </Typography>
 
-              <Typography
-                as="p"
-                variant="body-3"
-                className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin max-sm:w-full max-sm:text-center"
-              >
-                {HOME_ABOUT_CONTENT.description} 
-              </Typography>
+                <Typography
+                  as="p"
+                  variant="body-3"
+                  className="mt-[clamp(12px,1.5vw,30px)] font-45-light tracking-[1.1] text-white/67 font-thin"
+                >
+                  {HOME_ABOUT_CONTENT.description}
+                </Typography>
+              </div>
 
               <Typography
                 as={Link}
@@ -270,32 +246,33 @@ export default function HomeAbout() {
               </Typography>
             </div>
 
-            <div className="flex flex-col items-start gap-[clamp(10px,1.4vw,28px)]">
-              <Viewers className="max-sm:self-center" />
-
-              <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin max-sm:w-full max-sm:text-center">
-                {HOME_ABOUT_CONTENT.summary}
-              </Typography>
-            </div>
+            {/* Left-aligned at every breakpoint (no max-sm overrides) */}
+            <Typography as="p" variant="body" className="font-45-light text-white tracking-[1.1] font-thin">
+              {HOME_ABOUT_CONTENT.summary}
+            </Typography>
           </div>
 
-          {/* Photos */}
+          {/* Photos
+              < 1024px : 75% of each column, pushed towards the centre line so the pair sits centred side by side
+              ≥ 1024px : original desktop placement */}
           <Photo
             {...HOME_ABOUT_IMAGES.primary}
-            className="lg:col-start-1 lg:row-start-2 lg:aspect-[164/172] lg:self-end"
+            className="w-3/4 justify-self-end lg:w-full lg:justify-self-auto lg:col-start-1 lg:row-start-2 lg:aspect-[164/172] lg:self-end"
           />
           <Photo
             {...HOME_ABOUT_IMAGES.secondary}
-            className="lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:aspect-[163/232] lg:self-center"
+            className="w-3/4 justify-self-start lg:w-full lg:justify-self-auto lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:aspect-[163/232] lg:self-center"
           />
         </div>
 
-        {/* Stats */}
-        <div className="mt-[clamp(40px,9.5vw,184px)] grid grid-cols-2 justify-items-center gap-x-6 gap-y-[clamp(24px,4vw,48px)] text-center lg:flex lg:justify-between lg:justify-items-stretch lg:text-left">
-          {HOME_ABOUT_STATS.map((stat) => (
-            <Stat key={stat.label} {...stat} />
-          ))}
-        </div>
+        {/* Stats (from the CMS) */}
+        {stats.length > 0 && (
+          <div className="mt-[clamp(40px,9.5vw,184px)] grid grid-cols-2 justify-items-center gap-x-6 gap-y-[clamp(24px,4vw,48px)] text-center lg:flex lg:justify-between lg:justify-items-stretch lg:text-left">
+            {stats.map((stat) => (
+              <Stat key={stat.id} stat={stat} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Ruler lines (white, 18%), animated as an up/down wave */}

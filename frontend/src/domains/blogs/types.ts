@@ -12,3 +12,25 @@ export type BlogSummary = {
   shortDescription: string;
   cardImageUrl: string;
 };
+
+/** Backend `Blog` item from GET /api/blogs/public (only the fields we use). */
+export type BlogApiItem = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  blogDate: string;
+  shortDescription: string | null;
+  /** CMS "Card Image" — the photo on the blog card (listing + Explore Insights). */
+  cardImageUrl: string | null;
+  /** CMS "Banner Image" — the wide photo at the top of the blog details page. */
+  bannerImageUrl: string | null;
+  contentImageUrl: string | null;
+};
+
+/** Backend blog from GET /api/blogs/public/:slug: the full article plus related blogs (same category). */
+export type BlogDetailApiItem = BlogApiItem & {
+  contentBeforeImage: string | null;
+  contentAfterImage: string | null;
+  related?: { data: BlogApiItem[] };
+};

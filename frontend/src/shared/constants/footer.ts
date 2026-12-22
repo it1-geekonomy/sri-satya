@@ -10,7 +10,7 @@ export type SocialLink = FooterLink & {
 export const COMPANY_NAME = "Sri Satya Constructions";
 
 export const FOOTER_LOGO = {
-  src: "/footer/footerlogo.png",
+  src:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663598812-d2znj-frame-215.webp",
   alt: COMPANY_NAME,
   width: 425,
   height: 108,
@@ -41,9 +41,7 @@ export const CONTACT = {
 } as const;
 
 export const SOCIALS: readonly SocialLink[] = [
-  { label: "Instagram", href: "#", icon: "/footer/insta.svg" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/", icon: "/footer/link.svg" },
-  { label: "Facebook", href: "#", icon: "/footer/faceb.svg" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/sri-satya-constructions-ssc/home/", icon: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663706977-2pg5f-jam_linkedin.webp"},
 ];
 
 export const LEGAL_LINKS: readonly FooterLink[] = [

@@ -94,6 +94,7 @@ model Blog {
   contentBeforeImage String?       @map("content_before_image") @db.Text
   contentAfterImage  String?       @map("content_after_image") @db.Text
   contentImageUrl    String?       @map("content_image_url") @db.Text
+  cardImageUrl       String        @map("card_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -117,6 +118,7 @@ model Project {
   completionStatus String?       @map("completion_status") @db.VarChar(100)
   serviceScope     String?       @map("service_scope") @db.VarChar(255)
   shortDescription   String?       @map("short_description") @db.Text
+  cardImageUrl       String        @map("card_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
   sections         Json          @default("[]") @db.JsonB

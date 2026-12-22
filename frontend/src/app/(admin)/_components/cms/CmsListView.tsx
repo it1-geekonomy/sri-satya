@@ -225,7 +225,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
           config.allowCreate === false ? undefined : (
             <Link
               href={`${config.basePath}/create`}
-              className="inline-flex h-9 w-full max-w-[16.5rem] items-center justify-center bg-[#6b1720] px-3 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#531118] sm:h-10 sm:w-auto sm:max-w-none sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+              className="inline-flex h-9 w-full max-w-[16.5rem] items-center justify-center bg-[#6b1720] px-3 font-55-roman text-sm tracking-[0.04em] text-white uppercase transition-colors hover:bg-[#531118] sm:h-10 sm:w-auto sm:max-w-none sm:px-4"
             >
               <span className="sm:hidden">+ Create</span>
               <span className="hidden sm:inline">{`Create ${config.singularTitle}`}</span>
@@ -255,7 +255,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setPage(1);
               }}
               className={cn(
-                "cursor-pointer px-3 py-1 font-55-roman text-[11px] tracking-[0.05em] uppercase transition-colors sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.06em]",
+                "cursor-pointer px-3 py-1 font-55-roman text-sm tracking-[0.04em] uppercase transition-colors sm:px-4 sm:py-1.5",
                 tab === "active"
                   ? "bg-[#202020] text-white"
                   : "text-[#626260] hover:text-[#202020]",
@@ -271,7 +271,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setPage(1);
               }}
               className={cn(
-                "cursor-pointer px-3 py-1 font-55-roman text-[11px] tracking-[0.05em] uppercase transition-colors sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.06em]",
+                "cursor-pointer px-3 py-1 font-55-roman text-sm tracking-[0.04em] uppercase transition-colors sm:px-4 sm:py-1.5",
                 tab === "trash"
                   ? "bg-[#202020] text-white"
                   : "text-[#626260] hover:text-[#202020]",
@@ -292,7 +292,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={`Search ${config.title.toLowerCase()}...`}
               aria-label={`Search ${config.title}`}
-              className="h-9 w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none sm:h-10 sm:w-64"
+              className="h-9 w-full border border-[#d6d6d2] bg-white px-3 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none sm:h-10 sm:w-64"
             />
           )}
 
@@ -329,12 +329,12 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
               {config.columns.map((col) => (
                 <th
                   key={col.key}
-                  className="px-4 py-3 font-55-roman text-xs tracking-[0.08em] text-[#626260] uppercase"
+                  className="px-4 py-3 font-55-roman text-sm tracking-[0.06em] text-[#4a4a48] uppercase"
                 >
                   {col.label}
                 </th>
               ))}
-              <th className="px-4 py-3 text-right font-55-roman text-xs tracking-[0.08em] text-[#626260] uppercase">
+              <th className="px-4 py-3 text-right font-55-roman text-sm tracking-[0.06em] text-[#4a4a48] uppercase">
                 Actions
               </th>
             </tr>
@@ -396,7 +396,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                       return (
                         <td
                           key={col.key}
-                          className="px-4 py-3 font-45-light text-sm text-[#4a4a48]"
+                          className="px-4 py-3 font-45-light text-base text-[#4a4a48]"
                         >
                           {formatCmsDate(value)}
                         </td>
@@ -414,7 +414,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                     return (
                       <td
                         key={col.key}
-                        className="max-w-[260px] truncate px-4 py-3 font-45-light text-sm text-[#202020]"
+                        className="max-w-[260px] truncate px-4 py-3 font-45-light text-base text-[#202020]"
                       >
                         {displayValue !== undefined &&
                         displayValue !== null &&
@@ -492,11 +492,11 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setLoading(true);
                 setPage((p) => Math.max(1, p - 1));
               }}
-              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-xs text-[#202020] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase disabled:cursor-not-allowed disabled:opacity-40"
             >
               Prev
             </button>
-            <span className="px-2 font-45-light text-xs">
+            <span className="px-2 font-45-light text-sm">
               Page {meta.page} of {meta.totalPages}
             </span>
             <button
@@ -506,7 +506,7 @@ export function CmsListView({ moduleKey }: { moduleKey: CmsModuleKey }) {
                 setLoading(true);
                 setPage((p) => p + 1);
               }}
-              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-xs text-[#202020] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer border border-[#d6d6d2] px-3 py-1.5 font-55-roman text-sm text-[#202020] uppercase disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>

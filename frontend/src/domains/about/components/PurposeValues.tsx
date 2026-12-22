@@ -11,7 +11,7 @@ export function PurposeValues() {
 
   return (
     <section aria-label="Our purpose and values" className="bg-[#ffffff]">
-      <Container className="pt-4 lg:pt-8 2xl:pt-11 pb-8 md:pb-14 lg:pb-16 2xl:pb-22">
+      <Container className="pb-8 md:pb-14 lg:pb-16 2xl:pb-22">
         <SectionEyebrow className="justify-center md:justify-start">{eyebrow}</SectionEyebrow>
 
         <div className="mt-6 lg:mt-8 2xl:mt-10 flex flex-col gap-8 md:gap-12 lg:gap-16 2xl:gap-24">

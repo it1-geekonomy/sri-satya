@@ -1,10 +1,19 @@
+"use client";
+
 import { Typography } from "@/lib/Typography";
 import { LogoMarquee } from "@/shared/components/marquee/LogoMarquee";
 import { CLIENTS } from "../data";
+import { getClientLogos } from "../api";
+import { useApiData } from "@/lib/useApiData";
 
-/** Figma: About us → "Our clients" (Frame 214). Logos scroll continuously and can be dragged; pauses on hover. */
+/**
+ * Figma: About us → "Our clients" (Frame 214). Logos scroll continuously and can be dragged; pauses on hover.
+ * Logos come from the CMS (admin → Clients), loaded in the browser. Hidden while loading and when no client is published.
+ */
 export function OurClients() {
-  const { title, logos } = CLIENTS;
+  const { title } = CLIENTS;
+  const logos = useApiData(getClientLogos);
+  if (!logos?.length) return null;
 
   return (
     <section aria-labelledby="clients-title" className="bg-[#ffffff] pt-8 md:pt-14 lg:pt-24 2xl:pt-35">

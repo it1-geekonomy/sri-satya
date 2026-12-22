@@ -9,6 +9,7 @@ import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
 import { CmsStatusBadge, formatCmsDate } from "./CmsStatusBadge";
 import { useCmsDialog } from "./CmsDialogProvider";
 import { CmsPageHeader } from "./CmsPageHeader";
+import { CmsImageLightbox } from "./CmsImageLightbox";
 
 const IMAGE_KEYS = [
   "bannerImageUrl",
@@ -51,6 +52,7 @@ const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   inquiryType: "Inquiry Type",
   resumeUrl: "Resume",
   position: "Position Applying For",
+  cardImageUrl: "Card Image",
 };
 
 const LINK_KEYS = new Set(["resumeUrl"]);
@@ -109,6 +111,7 @@ export function CmsDetailView({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [preview, setPreview] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -219,7 +222,7 @@ export function CmsDetailView({
           <>
             <Link
               href={`${config.basePath}/${id}/edit`}
-              className="inline-flex h-9 min-w-[5.5rem] items-center justify-center bg-[#202020] px-3 font-55-roman text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-[#3a3a38] sm:h-10 sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+              className="inline-flex h-9 min-w-[5.5rem] items-center justify-center bg-[#202020] px-3 font-55-roman text-sm tracking-[0.04em] text-white uppercase transition-colors hover:bg-[#3a3a38] sm:h-10 sm:px-4"
             >
               Edit
             </Link>
@@ -227,7 +230,7 @@ export function CmsDetailView({
               type="button"
               disabled={deleting}
               onClick={handleDelete}
-              className="inline-flex h-9 min-w-[5.5rem] cursor-pointer items-center justify-center border border-[#6b1720] px-3 font-55-roman text-[11px] tracking-[0.05em] text-[#6b1720] uppercase transition-colors hover:bg-[#6b1720] hover:text-white disabled:opacity-50 sm:h-10 sm:px-4 sm:text-xs sm:tracking-[0.06em]"
+              className="inline-flex h-9 min-w-[5.5rem] cursor-pointer items-center justify-center border border-[#6b1720] px-3 font-55-roman text-sm tracking-[0.04em] text-[#6b1720] uppercase transition-colors hover:bg-[#6b1720] hover:text-white disabled:opacity-50 sm:h-10 sm:px-4"
             >
               {deleting ? "Deleting..." : "Delete"}
             </button>
@@ -238,37 +241,53 @@ export function CmsDetailView({
       {/* Media previews */}
       {(images.length > 0 || gallery.length > 0) && (
         <div className="border border-[#e5e5e2] bg-white p-6">
-          <p className="font-55-roman text-xs tracking-[0.12em] text-[#626260] uppercase">
+          <p className="font-55-roman text-sm tracking-[0.1em] text-[#4a4a48] uppercase">
             Media
           </p>
           <div className="mt-4 flex flex-wrap gap-6">
             {images.map(({ key, url }) => (
               <div key={key} className="space-y-1.5">
-                <p className="font-55-roman text-xs text-[#626260]">
+                <p className="font-55-roman text-sm text-[#4a4a48]">
                   {formatFieldLabel(key)}
                 </p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={url}
-                  alt={formatFieldLabel(key)}
-                  className="max-h-48 w-auto border border-[#e5e5e2] bg-[#fafaf9] object-contain"
-                />
+                <button
+                  type="button"
+                  onClick={() => setPreview({ src: url, alt: formatFieldLabel(key) })}
+                  className="block cursor-zoom-in border border-[#e5e5e2] bg-[#fafaf9] p-1"
+                  title="Click to preview"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={formatFieldLabel(key)}
+                    className="max-h-64 w-auto max-w-full object-contain"
+                  />
+                </button>
               </div>
             ))}
           </div>
 
           {gallery.length > 0 && (
             <div className="mt-6">
-              <p className="font-55-roman text-xs text-[#626260]">Gallery Images</p>
-              <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {gallery.map((url) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+              <p className="font-55-roman text-sm text-[#4a4a48]">Gallery Images</p>
+              <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {gallery.map((url, index) => (
+                  <button
                     key={url}
-                    src={url}
-                    alt="Project gallery item"
-                    className="h-28 w-full border border-[#e5e5e2] object-cover"
-                  />
+                    type="button"
+                    onClick={() =>
+                      setPreview({ src: url, alt: `Project gallery item ${index + 1}` })
+                    }
+                    className="relative aspect-14/9 w-full cursor-zoom-in overflow-hidden border border-[#e5e5e2] bg-[#fafaf9]"
+                    title="Click to preview"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Project gallery item ${index + 1}`}
+                      className="h-full w-full object-contain"
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -285,10 +304,10 @@ export function CmsDetailView({
               key={key}
               className="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-[220px_1fr]"
             >
-              <dt className="font-55-roman text-xs tracking-[0.06em] text-[#626260] uppercase">
+              <dt className="font-55-roman text-sm tracking-[0.04em] text-[#4a4a48] uppercase">
                 {formatFieldLabel(key)}
               </dt>
-              <dd className="font-45-light text-sm break-words whitespace-pre-wrap text-[#202020]">
+              <dd className="font-45-light text-base break-words whitespace-pre-wrap text-[#202020]">
                 {key === "status" ? (
                   <CmsStatusBadge status={value} />
                 ) : key === "inquiryType" ? (
@@ -358,6 +377,12 @@ export function CmsDetailView({
           );
         })}
       </dl>
+
+      <CmsImageLightbox
+        src={preview?.src ?? null}
+        alt={preview?.alt ?? "Image preview"}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }

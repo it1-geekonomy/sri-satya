@@ -19,7 +19,7 @@ export function WhoWeAre() {
               id="who-we-are-title"
               variant="heading-5"
               as="h2"
-              className="text-center md:text-left 2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
+              className="2xl:pr-37 font-55-roman leading-[1.5] capitalize text-wrap text-[#000000]"
             >
               {title}
             </Typography>
@@ -39,7 +39,8 @@ export function WhoWeAre() {
         </div>
 
         {/* One photo split into three panels; centre panel is taller. Figma widths 222 / 270 / 222 → columns 1 : 1.2 : 1. */}
-        <div className="grid grid-cols-[1fr_1.2fr_1fr] items-center gap-2 lg:gap-3 2xl:pl-17">
+        {/* Below 1024px the collage is on its own row: side padding keeps it from getting too big (no max-width rule). */}
+        <div className="grid grid-cols-[1fr_1.2fr_1fr] items-center gap-2 px-6 sm:px-20 md:px-32 lg:gap-3 lg:px-0 2xl:pl-17">
           <Image
             src={collage.left.src}
             width={collage.left.width}

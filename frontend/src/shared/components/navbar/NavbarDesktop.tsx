@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Typography } from "@/lib/Typography";
 import {
   NAV_LINKS,
-  SERVICE_ITEMS,
   isActiveRoute,
   isServicesItem,
   type NavItem,
@@ -19,7 +18,15 @@ import { ArrowIcon, ChevronIcon, FADE_HOVER, FOCUS_RING, LINK_BASE, NO_MOTION, N
  * Closes on scroll, Escape, outside click, blur and picking an item.
  * Route changes reset it because DesktopNav re-keys this component on every pathname.
  */
-function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
+function ServicesDropdown({
+  item,
+  pathname,
+  serviceItems,
+}: {
+  item: NavItem;
+  pathname: string;
+  serviceItems: readonly NavItem[];
+}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLLIElement>(null);
   const panelId = useId();
@@ -51,7 +58,9 @@ function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string 
   }, [open, close]);
 
   // Highlighted while the person is on any service page.
-  const active = SERVICE_ITEMS.some((child) => isActiveRoute(pathname, child.href));
+  const active =
+    isActiveRoute(pathname, "/services") ||
+    serviceItems.some((child) => isActiveRoute(pathname, child.href));
 
   return (
     <li
@@ -82,7 +91,7 @@ function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string 
         }`}
       >
         <ul className="border-t-2 border-[#772427] bg-white py-2 shadow-[0_24px_40px_-16px_rgba(0,0,0,0.3)]">
-          {SERVICE_ITEMS.map((child) => (
+          {serviceItems.map((child) => (
             <li key={child.href}>
               <Typography
                 as={Link}
@@ -107,14 +116,25 @@ function ServicesDropdown({ item, pathname }: { item: NavItem; pathname: string 
 
 /* ───────────────────────────── Desktop nav (lg+) ───────────────────────────── */
 
-export function DesktopNav({ pathname }: { pathname: string }) {
+export function DesktopNav({
+  pathname,
+  serviceItems,
+}: {
+  pathname: string;
+  serviceItems: readonly NavItem[];
+}) {
   return (
     <nav aria-label="Main" className="hidden flex-1 items-center justify-center lg:flex">
       <ul className="flex items-center gap-4 xl:gap-8">
         {NAV_LINKS.map((item) =>
           isServicesItem(item) ? (
             // Re-keyed on every route change, which closes the dropdown without an effect.
-            <ServicesDropdown key={`services-menu:${pathname}`} item={item} pathname={pathname} />
+            <ServicesDropdown
+              key={`services-menu:${pathname}`}
+              item={item}
+              pathname={pathname}
+              serviceItems={serviceItems}
+            />
           ) : (
             <li key={item.href}>
               <NavLink {...item} active={isActiveRoute(pathname, item.href)} className="whitespace-nowrap" />

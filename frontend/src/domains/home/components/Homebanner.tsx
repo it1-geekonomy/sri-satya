@@ -11,11 +11,10 @@ import {
   HOME_BANNER_GLASS_BG,
   HOME_BANNER_IMAGE_SIZE,
   HOME_BANNER_PAD_X,
-  HOME_BANNER_SLIDES,
 } from "@/domains/home/constants/home";
+import { useHomeBanners } from "@/domains/home/hooks/useHomeBanners";
 
-/* ───────────────────────────── Icons ───────────────────────────── */
-
+type Slide = { src: string };
 type IconProps = { className?: string };
 
 function Icon({ path, className }: IconProps & { path: string }) {
@@ -38,15 +37,12 @@ function Icon({ path, className }: IconProps & { path: string }) {
 const ArrowIcon = (props: IconProps) => <Icon path="M4 12h16M14 6l6 6-6 6" {...props} />;
 const ArrowUpRightIcon = (props: IconProps) => <Icon path="M7 17L17 7M8 7h9v9" {...props} />;
 
-/* ───────────────────────────── Glass card ───────────────────────────── */
-
 function GlassCard({ className = "" }: { className?: string }) {
   return (
     <div
       style={{ backgroundImage: HOME_BANNER_GLASS_BG }}
       className={`relative isolate aspect-[200/121] overflow-hidden backdrop-blur-md ${className}`}
     >
-      {/* Portrait sits behind the text; object-contain so it is never cropped */}
       <Image
         src={HOME_BANNER_CARD.portrait}
         alt=""
@@ -80,11 +76,13 @@ function GlassCard({ className = "" }: { className?: string }) {
   );
 }
 
-/* ───────────────────────────── Slides ───────────────────────────── */
 
 type SlideImageProps = { src: string; state: string; priority: boolean };
 
 function SlideImage({ src, state, priority }: SlideImageProps) {
+  
+  const isRemote = /^https?:\/\//i.test(src);
+
   return (
     <div
       aria-hidden="true"
@@ -97,10 +95,10 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
         height={HOME_BANNER_IMAGE_SIZE.height}
         sizes="100vw"
         priority={priority}
-        className="block h-auto w-full select-none max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover max-lg:object-center xl:h-full xl:object-cover xl:object-center"
+        unoptimized={isRemote}
+        className="block h-auto w-full select-none object-top max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover xl:h-full xl:object-cover"
       />
 
-      {/* Below 1024px the image covers the whole section (also under the card): a light overlay keeps the text legible. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.45),rgba(0,0,0,0.15)_45%,rgba(0,0,0,0.3))] lg:hidden"
@@ -108,8 +106,6 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
     </div>
   );
 }
-
-/* ───────────────────────────── Dots ───────────────────────────── */
 
 type DotsProps = { count: number; active: number; onSelect: (index: number) => void };
 
@@ -138,8 +134,6 @@ function Dots({ count, active, onSelect }: DotsProps) {
   );
 }
 
-/* ───────────────────────────── Carousel state ───────────────────────────── */
-
 function useCarousel(length: number, delay: number) {
   const [{ active, prev }, setSlide] = useState({ active: 0, prev: -1 });
 
@@ -148,7 +142,6 @@ function useCarousel(length: number, delay: number) {
     [],
   );
 
-  // Timer restarts after every change (including dot clicks).
   useEffect(() => {
     if (length < 2) return;
 
@@ -162,44 +155,29 @@ function useCarousel(length: number, delay: number) {
   return { active, prev, goTo };
 }
 
-/* ───────────────────────────── Banner ───────────────────────────── */
-
-export default function HomeBanner() {
-  const { active, prev, goTo } = useCarousel(HOME_BANNER_SLIDES.length, HOME_BANNER_AUTOPLAY_MS);
+function BannerView({ slides }: { slides: readonly Slide[] }) {
+  const { active, prev, goTo } = useCarousel(slides.length, HOME_BANNER_AUTOPLAY_MS);
 
   return (
-    /*
-      One grid cell holds both layers (images + content).
-
-      < 1280px : image keeps its natural height at the top; the section grows with the content.
-      ≥ 1280px : section height follows the image ratio (1920/880) but is capped to the visible
-                 viewport (100svh − header), so the whole banner always fits on screen.
-                 The image fills the full width with object-cover: it only trims a little from
-                 the top and bottom when the screen is wider than the image ratio. No side gaps.
-
-      Set --header-h on :root (or in your layout) to your real header height, e.g. 73px.
-    */
+    
     <section
       aria-roledescription="carousel"
       aria-label="Featured construction projects"
       className="relative grid w-full overflow-hidden bg-[#090204] text-white max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))] xl:grid-rows-[minmax(0,1fr)]"
     >
-      {HOME_BANNER_SLIDES.map((slide, i) => (
+      {slides.map((slide, i) => (
         <SlideImage
-          key={slide.src}
+          key={`${i}-${slide.src}`}
           src={slide.src}
           priority={i === 0}
-          // Outgoing image stays opaque underneath while the new one fades in (no dark dip).
           state={i === active ? "z-[1] opacity-100" : i === prev ? "z-0 opacity-100" : "opacity-0"}
         />
       ))}
 
-      {/* Content (fixed) */}
       <div
         className={`relative z-10 col-start-1 row-start-1 grid min-h-0 gap-6 ${HOME_BANNER_PAD_X} pt-[clamp(20px,4vw,80px)] pb-[clamp(32px,3.5vw,64px)] max-lg:flex max-lg:flex-col max-lg:justify-between max-lg:gap-8 max-lg:pt-[clamp(24px,5vw,80px)] max-lg:pb-[clamp(56px,9vw,72px)] lg:grid-cols-[1fr_auto] lg:gap-x-10 xl:grid-rows-[minmax(0,1fr)]`}
       >
         <div className="flex min-h-0 flex-col">
-          {/* Flexible space: grows up to the Figma value, shrinks so the description and button always fit */}
           <div aria-hidden="true" className="hidden min-h-0 xl:block xl:max-h-[6.5vw] xl:flex-[1.4_1_0]" />
 
           <div>
@@ -253,7 +231,60 @@ export default function HomeBanner() {
         <GlassCard className="w-[clamp(280px,100%,400px)] sm:self-end lg:w-[clamp(300px,24vw,434px)] lg:self-end" />
       </div>
 
-      <Dots count={HOME_BANNER_SLIDES.length} active={active} onSelect={goTo} />
+      <Dots count={slides.length} active={active} onSelect={goTo} />
     </section>
   );
+}
+
+const EMPTY_LABEL = "Sri Satya Constructions";
+const EMPTY_HEADING = "Coming soon";
+const EMPTY_MESSAGE = "New updates will be published here soon. Please check back shortly.";
+
+function BannerPlaceholder({ loading }: { loading: boolean }) {
+  return (
+    <section
+      aria-label="Home banner"
+      aria-busy={loading}
+      className={`w-full bg-[#F4F4F2] ${HOME_BANNER_PAD_X} py-[clamp(48px,7vw,120px)]`}
+    >
+      <div className="mx-auto flex min-h-[clamp(160px,18vw,300px)] max-w-3xl flex-col items-center justify-center text-center">
+        {!loading && (
+          <>
+            <Typography
+              as="p"
+              variant="body-4"
+              className="font-65-medium tracking-[0.2em] text-[#772427] uppercase"
+            >
+              {EMPTY_LABEL}
+            </Typography>
+
+            <span aria-hidden="true" className="mt-4 block h-px w-12 bg-[#772427]" />
+
+            <Typography as="h2" variant="heading-4" className="mt-5 font-55-roman text-[#202020]">
+              {EMPTY_HEADING}
+            </Typography>
+
+            <Typography
+              as="p"
+              variant="body-3"
+              role="status"
+              className="mt-3 max-w-[32rem] font-45-light tracking-normal text-[#626260]"
+            >
+              {EMPTY_MESSAGE}
+            </Typography>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function HomeBanner() {
+  const { slides, status } = useHomeBanners();
+
+  if (status === "loading") return <BannerPlaceholder loading />;
+
+  if (slides.length === 0) return <BannerPlaceholder loading={false} />;
+
+  return <BannerView slides={slides} />;
 }

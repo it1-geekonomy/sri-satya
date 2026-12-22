@@ -10,7 +10,7 @@ export type HomeProcessStep = {
 export const HOME_PROCESS_CONTENT = {
   label: "Our Process",
   image: {
-    src: "/ourprocess/ourprocess.png",
+    src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663311324-bjfpt-rectangle-24.webp",
     alt: "Two engineers reviewing construction drawings on site",
   },
 } as const;
@@ -27,18 +27,18 @@ export const HOME_PROCESS_STEPS: readonly HomeProcessStep[] = [
     id: "engineering-project-preparation",
     title: "Engineering & Project Preparation",
     description:
-      "Detailed Engineering, Drawings And Material Planning Are Prepared So That Every Team Is Aligned Before Work Begins On Site.",
+      "We coordinate structural requirements, technical drawings, materials and construction activities to prepare for efficient project execution.",
   },
   {
     id: "construction-execution",
     title: "Construction & Execution",
     description:
-      "Work Is Carried Out By Skilled Teams Following Approved Plans, Safety Practices And A Disciplined Schedule From Start To Finish.",
+      "We carry out construction activities with skilled professionals, modern equipment, and systematic project management, ensuring efficient execution while maintaining safety and quality standards.",
   },
   {
     id: "quality-checks-handover",
     title: "Quality Checks & Project Handover",
     description:
-      "Every Stage Is Inspected Against Quality Standards, And The Completed Project Is Handed Over With Full Documentation And Support.",
+      "Every stage undergoes thorough quality inspections and compliance checks. Upon completion, we conduct final assessments, documentation, and a seamless project handover.",
   },
 ];

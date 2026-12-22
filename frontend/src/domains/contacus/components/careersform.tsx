@@ -19,6 +19,12 @@ import {
   CONTACT_SUCCESS_COLOR,
   type CONTACT_FORM_FIELDS,
 } from "@/domains/contacus/constants/contact";
+import {
+  ApiError,
+  MAX_CV_SIZE,
+  collectLeadFields,
+  submitLead,
+} from "@/lib/api/leadsContact";
 import FormField from "./FormField";
 
 const fullRow = "sm:col-span-2 lg:col-span-1";
@@ -26,6 +32,7 @@ const SUCCESS_DURATION = 4000; // milliseconds
 
 // Only PDF and Word documents are accepted for the resume
 const RESUME_EXTENSIONS = /\.(pdf|doc|docx)$/i;
+const RESUME_TOO_LARGE = "Resume must be 5MB or smaller.";
 
 type Field = (typeof CONTACT_FORM_FIELDS)[number];
 type InputElement = HTMLInputElement | HTMLTextAreaElement;
@@ -78,6 +85,26 @@ function ChevronIcon({ open }: { open: boolean }) {
       )}
     >
       <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-[clamp(16px,1.2vw,22px)]"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+      <path d="M10 11v6M14 11v6" />
     </svg>
   );
 }
@@ -226,7 +253,7 @@ function PositionSelect({
           id="career-position-list"
           role="listbox"
           aria-labelledby="career-position-label"
-          className="absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-auto border border-[#E0E0DD] bg-white py-0.5 shadow-lg"
+          className="absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden border border-[#E0E0DD] bg-white py-0.5 shadow-lg"
         >
           {POSITIONS.map((position, index) => {
             const isActive = index === active;
@@ -263,10 +290,13 @@ function PositionSelect({
 
 export default function CareersForm() {
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [position, setPosition] = useState("");
   const [customPosition, setCustomPosition] = useState("");
   const [fileName, setFileName] = useState("");
+  const resumeRef = useRef<HTMLInputElement>(null);
 
   const isOther = position === OTHER_OPTION;
 
@@ -279,6 +309,7 @@ export default function CareersForm() {
 
   const clear = (id: string) => {
     setSuccess(false);
+    setSubmitError("");
     setErrors((prev) => (prev[id] ? { ...prev, [id]: undefined } : prev));
   };
 
@@ -296,10 +327,11 @@ export default function CareersForm() {
     }
   };
 
-  // Accept only PDF / DOC / DOCX. A wrong file is rejected and the input is emptied.
+  // Accept only PDF / DOC / DOCX up to 5MB. A wrong file is rejected and the input is emptied.
   const handleResumeChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     setSuccess(false);
+    setSubmitError("");
 
     if (!file) {
       setFileName("");
@@ -313,13 +345,29 @@ export default function CareersForm() {
       return;
     }
 
+    if (file.size > MAX_CV_SIZE) {
+      event.target.value = "";
+      setFileName("");
+      setErrors((prev) => ({ ...prev, resume: RESUME_TOO_LARGE }));
+      return;
+    }
+
     setFileName(file.name);
     setErrors((prev) => ({ ...prev, resume: undefined }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // Dustbin: remove the chosen resume so a new one can be picked
+  const handleResumeRemove = () => {
+    if (resumeRef.current) resumeRef.current.value = "";
+    setFileName("");
+    clear("resume");
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
+    if (submitting) return;
+
+    const form = event.currentTarget; // capture before any await
     const next: Record<string, string | undefined> = {};
 
     CAREERS_FIELDS.forEach((field) => {
@@ -336,17 +384,39 @@ export default function CareersForm() {
     const file = (form.elements.namedItem("resume") as HTMLInputElement).files?.[0];
     if (!file) next.resume = CAREERS_CONTENT.errors.resume;
     else if (!RESUME_EXTENSIONS.test(file.name)) next.resume = CAREERS_CONTENT.errors.resumeType;
+    else if (file.size > MAX_CV_SIZE) next.resume = RESUME_TOO_LARGE;
 
     setErrors(next);
-    const valid = Object.keys(next).length === 0;
-    setSuccess(valid);
+    setSubmitError("");
+    setSuccess(false);
+    if (Object.keys(next).length > 0 || !file) return;
 
-    // No API yet: nothing is sent or saved
-    if (valid) {
+    const { fullName, email, phone, message } = collectLeadFields(form, CAREERS_FIELDS);
+    const finalPosition = isOther ? customPosition.trim() : position;
+
+    setSubmitting(true);
+    try {
+      await submitLead({
+        fullName,
+        email,
+        phone: phone || undefined,
+        message,
+        inquiryType: "job",
+        position: finalPosition,
+        cv: file,
+      });
+
       form.reset();
       setPosition("");
       setCustomPosition("");
       setFileName("");
+      setSuccess(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof ApiError ? err.message : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -429,6 +499,7 @@ export default function CareersForm() {
         {/* Resume upload */}
         <div className={fullRow}>
           <input
+            ref={resumeRef}
             id="career-resume"
             name="resume"
             type="file"
@@ -436,39 +507,59 @@ export default function CareersForm() {
             className="peer sr-only"
             onChange={handleResumeChange}
           />
-          <label
-            htmlFor="career-resume"
-            className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-[clamp(4px,0.4vw,8px)] border border-dashed px-4 py-[clamp(16px,1.8vw,32px)] text-center transition-colors",
-              "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black",
-              errors.resume ? "border-[#D92D20]" : "border-[#C9C9C5] hover:border-black",
-            )}
-          >
-            {/* Icon on the left of the text */}
-            <span className="flex items-center justify-center gap-[clamp(6px,0.6vw,10px)]">
-              <Image
-                src={CAREERS_CONTENT.resumeIcon}
-                alt=""
-                width={24}
-                height={24}
-                className="size-[clamp(16px,1.2vw,22px)] shrink-0 object-contain"
-              />
+
+          <div className="relative">
+            <label
+              htmlFor="career-resume"
+              className={cn(
+                "flex cursor-pointer flex-col items-center justify-center gap-[clamp(4px,0.4vw,8px)] border border-dashed px-4 py-[clamp(16px,1.8vw,32px)] text-center transition-colors",
+                "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black",
+                // Leave room for the dustbin so long file names never run under it
+                fileName && "px-[clamp(40px,3.2vw,56px)]",
+                errors.resume ? "border-[#D92D20]" : "border-[#C9C9C5] hover:border-black",
+              )}
+            >
+              {/* Icon on the left of the text */}
+              <span className="flex max-w-full items-center justify-center gap-[clamp(6px,0.6vw,10px)]">
+                <Image
+                  src={CAREERS_CONTENT.resumeIcon}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-[clamp(16px,1.2vw,22px)] shrink-0 object-contain"
+                />
+                <Typography
+                  as="span"
+                  variant="body"
+                  className="min-w-0 truncate font-55-roman leading-6 tracking-normal text-[#202020]"
+                >
+                  {fileName || CAREERS_CONTENT.resumeLabel}
+                </Typography>
+              </span>
               <Typography
                 as="span"
-                variant="body"
-                className="font-55-roman leading-6 tracking-normal text-[#202020]"
+                variant="caption-1"
+                className="font-45-light tracking-normal text-[#7C8B93] normal-case"
               >
-                {fileName || CAREERS_CONTENT.resumeLabel}
+                {CAREERS_CONTENT.resumeHint}
               </Typography>
-            </span>
-            <Typography
-              as="span"
-              variant="caption-1"
-              className="font-45-light tracking-normal text-[#7C8B93] normal-case"
-            >
-              {CAREERS_CONTENT.resumeHint}
-            </Typography>
-          </label>
+            </label>
+
+            {/* Red dustbin: shown only after a file is chosen */}
+            {fileName && (
+              <button
+                type="button"
+                onClick={handleResumeRemove}
+                aria-label={CAREERS_CONTENT.resumeRemoveLabel}
+                title={CAREERS_CONTENT.resumeRemoveLabel}
+                className="absolute right-[clamp(10px,1vw,16px)] top-1/2 flex -translate-y-1/2 items-center justify-center p-1 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D92D20]"
+                style={{ color: CONTACT_ERROR_COLOR }}
+              >
+                <TrashIcon />
+              </button>
+            )}
+          </div>
+
           {errors.resume && (
             <Typography
               as="p"
@@ -487,12 +578,29 @@ export default function CareersForm() {
             as="button"
             variant="body-4"
             type="submit"
-            className="inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black"
+            disabled={submitting}
+            aria-busy={submitting}
+            className={cn(
+              "inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black",
+              "disabled:cursor-not-allowed disabled:opacity-60",
+            )}
           >
-            {CAREERS_CONTENT.submit}
+            {submitting ? "Submitting..." : CAREERS_CONTENT.submit}
             <span aria-hidden="true">&rarr;</span>
           </Typography>
         </div>
+
+        {submitError && (
+          <Typography
+            as="p"
+            variant="body-4"
+            role="alert"
+            className={cn("font-45-light tracking-normal", fullRow)}
+            style={{ color: CONTACT_ERROR_COLOR }}
+          >
+            {submitError}
+          </Typography>
+        )}
 
         {success && (
           <Typography

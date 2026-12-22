@@ -1,12 +1,13 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  getProjectBySlug,
-  getRelatedProjects,
-  projects,
-} from "@/shared/constants/ourprojectslug";
+  fetchPublishedProjectBySlug,
+  fetchPublishedProjects,
+} from "@/domains/projects/api";
 import ProjectInfo from "@/app/(client)/our-projects/[slug]/ProjectInfo";
 import ProjectSections from "@/app/(client)/our-projects/[slug]/ProjectSections";
+import ProjectOverview from "@/app/(client)/our-projects/[slug]/ProjectOverview";
 import ProjectGallery from "@/app/(client)/our-projects/[slug]/ProjectGallery";
 import RelatedProjectsHeading from "@/app/(client)/our-projects/[slug]/RelatedProjectsHeading";
 import CTAsection from "@/shared/components/CTAsection";
@@ -19,8 +20,12 @@ type ProjectPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-function requireProject(slug: string) {
-  const project = getProjectBySlug(slug);
+async function resolveProject(slug: string) {
+  return fetchPublishedProjectBySlug(slug);
+}
+
+async function requireProject(slug: string) {
+  const project = await resolveProject(slug);
 
   if (!project) {
     notFound();
@@ -29,17 +34,14 @@ function requireProject(slug: string) {
   return project;
 }
 
-export function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
-}
-
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = requireProject(slug);
+  const project = await resolveProject(slug);
+  if (!project) {
+    return { title: "Project Not Found" };
+  }
   const path = `/our-projects/${project.slug}`;
 
   return {
@@ -54,22 +56,62 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProjectPage({ params }: ProjectPageProps) {
+async function ProjectDetailContent({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = requireProject(slug);
-  const relatedProjects = getRelatedProjects(project);
+  const [project, apiProjects] = await Promise.all([
+    requireProject(slug),
+    fetchPublishedProjects(),
+  ]);
+
+  const relatedProjects = apiProjects.filter((item) => item.slug !== project.slug);
+
+  const hasDynamicOverview =
+    (project.sections && project.sections.length > 0) ||
+    Boolean(project.sector?.trim()) ||
+    Boolean(project.completionStatus?.trim());
+
+  const dynamicMetaItems = [
+    project.location,
+    project.sector,
+    project.category,
+    project.completionStatus,
+  ].filter((value): value is string => Boolean(value?.trim()));
+
+  const dynamicParagraphs = project.content
+    .map((item) => (item.type === "paragraph" ? item.text : ""))
+    .filter(Boolean);
 
   return (
     <article className="flex w-full flex-1 flex-col bg-white">
-      <PageBanner
-        image={project.heroImage}
-        alt={project.heroImageAlt}
-      />
-      <ProjectInfo project={project} />
-      <ProjectSections sections={project.sections} />
+      {project.heroImage && (
+        <PageBanner
+          image={project.heroImage}
+          alt={project.heroImageAlt}
+        />
+      )}
+      {hasDynamicOverview ? (
+        <>
+          <ProjectOverview
+            title={project.title}
+            metaItems={dynamicMetaItems}
+            paragraphs={dynamicParagraphs}
+          />
+          <ProjectSections sections={project.sections} />
+        </>
+      ) : (
+        <ProjectInfo project={project} />
+      )}
       <ProjectGallery project={project} />
       <RelatedProjectsHeading projects={relatedProjects} />
       <CTAsection />
     </article>
+  );
+}
+
+export default function ProjectPage({ params }: ProjectPageProps) {
+  return (
+    <Suspense fallback={null}>
+      <ProjectDetailContent params={params} />
+    </Suspense>
   );
 }

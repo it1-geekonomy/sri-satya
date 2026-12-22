@@ -1,0 +1,5 @@
+# Production secrets & certbot state
+.env.prod
+.env
+certbot/
+.DS_Store

@@ -23,15 +23,15 @@ export const HOME_ABOUT_CONTENT = {
 } as const;
 
 export const HOME_ABOUT_IMAGES = {
-  primary: { src: "/about/A1.png", alt: "Engineer reviewing construction blueprints on a desk" },
-  secondary: { src: "/about/A2.png", alt: "Modern building interior with a double-height lobby" },
+  primary: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797662794634-7hvot-rectangle-16-1-.webp", alt: "Engineer reviewing construction blueprints on a desk" },
+  secondary: { src:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663001838-fvw1u-rectangle-17.webp", alt: "Modern building interior with a double-height lobby" },
 } as const;
 
 export const HOME_ABOUT_VIEWERS = [
-  { src: "/about/view1.png" },
-  { src: "/about/view2.png" },
-  { src: "/about/view3.png" },
-  { src: "/about/view4.png" },
+  { src:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663082661-f4j69-ellipse-2.webp"},
+  { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663121917-za7io-ellipse-3.webp"},
+  { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663154007-hog5p-ellipse-4.webp"},
+  { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663188199-zzfxo-ellipse-5.webp"},
 ] as const;
 
 export const HOME_ABOUT_STATS: readonly HomeAboutStat[] = [

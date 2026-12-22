@@ -1,13 +1,29 @@
 /**
  * Project as shown on the Our Projects listing.
- * Field names match the backend `Project` model (GET /api/projects/public),
- * so switching from static data to the API later needs no component changes.
+ * Filled from the backend `Project` list (GET /api/projects/public) — see ../api.ts.
  */
 export type ProjectSummary = {
   slug: string;
   title: string;
   category: string;
-  clientName: string;
-  location: string;
-  cardImageUrl: string;
+  clientName: string | null;
+  location: string | null;
+  /** Card photo (CMS "Card Image", else the banner image). null → the card shows a grey placeholder. */
+  cardImageUrl: string | null;
+};
+
+/**
+ * Backend `Project` item from GET /api/projects/public (only the fields the listing card uses).
+ */
+export type ProjectApiItem = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  clientName: string | null;
+  location?: string | null;
+  /** CMS "Card Image" — the photo on the project card. */
+  cardImageUrl?: string | null;
+  /** CMS "Banner Image" — used on the card only for older projects without a card image. */
+  bannerImageUrl?: string | null;
 };

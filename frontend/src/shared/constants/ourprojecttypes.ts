@@ -18,6 +18,27 @@ export type ProjectSectionItem =
   | { type: "text"; title: string; content: string }
   | { type: "table"; title: string; rows: { label: string; value: string }[] }
   | { type: "highlights"; title: string; items: { value: string; label: string }[] };
+export interface ProjectDetailItem {
+  label: string;
+  value: string;
+}
+
+export interface ProjectHighlightItem {
+  value: string;
+  label: string;
+}
+
+export interface ProjectStructuredSections {
+  metaItems: string[];
+  overviewParagraphs: string[];
+  architecturalDesign: string;
+  projectDetails: ProjectDetailItem[];
+  projectListing: string;
+  keyHighlights: ProjectHighlightItem[];
+  scopeOfWork?: string;
+  engineeringExecution?: string;
+  projectInsights?: ProjectDetailItem[];
+}
 
 export interface Project {
   slug: string;
@@ -32,8 +53,12 @@ export interface Project {
   projectCost?: string;
   heroImage: string;
   heroImageAlt: string;
+  /** Card photo for listing / related cards. Falls back to the banner when missing. */
+  cardImageUrl?: string | null;
   content: ProjectContentItem[];
   sections?: ProjectSectionItem[];
+  structuredSections?: ProjectStructuredSections;
   gallery: string[];
+  galleryNote?: string;
   relatedSlugs?: string[];
 }
