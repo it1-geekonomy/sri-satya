@@ -23,6 +23,7 @@ const CDN_FOLDER = 'blogs';
 const MAX_SLUG_LENGTH = 255;
 
 export interface BlogUploadFiles {
+  cardImage?: CdnFile[];
   bannerImage?: CdnFile[];
   contentImage?: CdnFile[];
 }
@@ -37,13 +38,19 @@ export class BlogsService {
   ) {}
 
   async create(dto: CreateBlogDto, files?: BlogUploadFiles) {
+    const cardFile = files?.cardImage?.[0];
     const bannerFile = files?.bannerImage?.[0];
     const contentFile = files?.contentImage?.[0];
+
+    if (!cardFile) {
+      throw new BadRequestException('cardImage file is required.');
+    }
 
     const slug = await this.resolveSlug(dto.title, dto.slug);
     const uploadedUrls: string[] = [];
 
     try {
+      const cardImageUrl = await this.uploadTracked(cardFile, uploadedUrls);
       const bannerImageUrl = bannerFile
         ? await this.uploadTracked(bannerFile, uploadedUrls)
         : null;
@@ -61,6 +68,7 @@ export class BlogsService {
           contentBeforeImage: dto.contentBeforeImage ?? null,
           contentAfterImage: dto.contentAfterImage ?? null,
           contentImageUrl,
+          cardImageUrl,
           bannerImageUrl,
           status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
         },
@@ -221,8 +229,17 @@ export class BlogsService {
     uploadedUrls: string[],
     urlsToDeleteAfterDb: string[],
   ) {
+    const cardFile = files?.cardImage?.[0];
     const bannerFile = files?.bannerImage?.[0];
     const contentFile = files?.contentImage?.[0];
+
+    if (cardFile) {
+      const nextCardUrl = await this.uploadTracked(cardFile, uploadedUrls);
+      data.cardImageUrl = nextCardUrl;
+      if (existing.cardImageUrl !== nextCardUrl) {
+        urlsToDeleteAfterDb.push(existing.cardImageUrl);
+      }
+    }
 
     if (bannerFile) {
       const nextBannerUrl = await this.uploadTracked(bannerFile, uploadedUrls);

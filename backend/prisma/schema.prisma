@@ -94,6 +94,7 @@ model Blog {
   contentBeforeImage String?       @map("content_before_image") @db.Text
   contentAfterImage  String?       @map("content_after_image") @db.Text
   contentImageUrl    String?       @map("content_image_url") @db.Text
+  cardImageUrl       String        @map("card_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz

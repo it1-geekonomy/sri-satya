@@ -36,6 +36,7 @@ describe('BlogsController', () => {
     shortDescription: 'Summary',
     contentBeforeImage: '<p>Before body</p>',
     contentAfterImage: '<p>After body</p>',
+    cardImageUrl: 'https://cdn.example.com/blogs/card.webp',
     bannerImageUrl: null,
     contentImageUrl: 'https://cdn.example.com/blogs/content.webp',
     status: ContentStatus.PUBLISHED,

@@ -1,4 +1,8 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ContentStatus as PrismaContentStatus, Prisma } from '@prisma/client';
 import * as assert from 'node:assert/strict';
@@ -26,6 +30,13 @@ describe('BlogsService', () => {
     delete: ReturnType<typeof mock.fn>;
   };
 
+  const sampleCardFile: CdnFile = {
+    originalname: 'card.webp',
+    mimetype: 'image/webp',
+    buffer: Buffer.from('card'),
+    size: 4,
+  };
+
   const sampleBannerFile: CdnFile = {
     originalname: 'banner.webp',
     mimetype: 'image/webp',
@@ -49,6 +60,7 @@ describe('BlogsService', () => {
     shortDescription: 'Summary',
     contentBeforeImage: '<p>Before image</p>',
     contentAfterImage: '<p>After image</p>',
+    cardImageUrl: 'https://cdn.example.com/blogs/old-card.webp',
     bannerImageUrl: 'https://cdn.example.com/blogs/old-banner.webp',
     contentImageUrl: 'https://cdn.example.com/blogs/old-content.webp',
     status: PrismaContentStatus.draft,
@@ -104,6 +116,19 @@ describe('BlogsService', () => {
   });
 
   describe('create', () => {
+    it('throws BadRequestException when cardImage file is not provided', async () => {
+      await assert.rejects(
+        () =>
+          service.create({
+            title: 'Test',
+            category: 'News',
+            blogDate: '2026-12-04',
+          }),
+        BadRequestException,
+      );
+      assert.equal(cdnMock.upload.mock.callCount(), 0);
+    });
+
     it('auto-generates unique slug with suffix when title slug already exists', async () => {
       let checkCount = 0;
       prismaMock.blog.findFirst.mock.mockImplementation(async () => {
@@ -117,7 +142,7 @@ describe('BlogsService', () => {
           category: 'Healthcare',
           blogDate: '2026-12-04',
         },
-        { contentImage: [sampleContentFile] },
+        { cardImage: [sampleCardFile], contentImage: [sampleContentFile] },
       );
 
       const createArg = prismaMock.blog.create.mock.calls[0].arguments[0] as {
@@ -141,14 +166,14 @@ describe('BlogsService', () => {
               category: 'News',
               blogDate: '2026-12-04',
             },
-            { contentImage: [sampleContentFile] },
+            { cardImage: [sampleCardFile], contentImage: [sampleContentFile] },
           ),
         ConflictException,
       );
       assert.equal(cdnMock.upload.mock.callCount(), 0);
     });
 
-    it('uploads bannerImage and contentImage and rolls both back if DB create fails', async () => {
+    it('uploads cardImage, bannerImage, and contentImage and rolls all back if DB create fails', async () => {
       prismaMock.blog.create.mock.mockImplementation(async () => {
         callOrder.push('db.create:fail');
         throw new Prisma.PrismaClientKnownRequestError('Unique constraint', {
@@ -168,6 +193,7 @@ describe('BlogsService', () => {
               contentAfterImage: '<p>After</p>',
             },
             {
+              cardImage: [sampleCardFile],
               bannerImage: [sampleBannerFile],
               contentImage: [sampleContentFile],
             },
@@ -176,11 +202,13 @@ describe('BlogsService', () => {
       );
 
       assert.deepEqual(callOrder, [
-        'cdn.upload:https://cdn.example.com/blogs/1-banner.webp',
-        'cdn.upload:https://cdn.example.com/blogs/2-content.webp',
+        'cdn.upload:https://cdn.example.com/blogs/1-card.webp',
+        'cdn.upload:https://cdn.example.com/blogs/2-banner.webp',
+        'cdn.upload:https://cdn.example.com/blogs/3-content.webp',
         'db.create:fail',
-        'cdn.delete:https://cdn.example.com/blogs/1-banner.webp',
-        'cdn.delete:https://cdn.example.com/blogs/2-content.webp',
+        'cdn.delete:https://cdn.example.com/blogs/1-card.webp',
+        'cdn.delete:https://cdn.example.com/blogs/2-banner.webp',
+        'cdn.delete:https://cdn.example.com/blogs/3-content.webp',
       ]);
     });
   });
@@ -297,15 +325,18 @@ describe('BlogsService', () => {
           contentAfterImage: '<p>Updated after</p>',
         },
         {
+          cardImage: [sampleCardFile],
           bannerImage: [sampleBannerFile],
           contentImage: [sampleContentFile],
         },
       );
 
       assert.deepEqual(callOrder, [
-        'cdn.upload:https://cdn.example.com/blogs/1-banner.webp',
-        'cdn.upload:https://cdn.example.com/blogs/2-content.webp',
+        'cdn.upload:https://cdn.example.com/blogs/1-card.webp',
+        'cdn.upload:https://cdn.example.com/blogs/2-banner.webp',
+        'cdn.upload:https://cdn.example.com/blogs/3-content.webp',
         'db.update',
+        'cdn.delete:https://cdn.example.com/blogs/old-card.webp',
         'cdn.delete:https://cdn.example.com/blogs/old-banner.webp',
         'cdn.delete:https://cdn.example.com/blogs/old-content.webp',
       ]);
@@ -323,15 +354,15 @@ describe('BlogsService', () => {
           service.update(
             baseBlog.id,
             { title: 'Updated Camp' },
-            { contentImage: [sampleContentFile] },
+            { cardImage: [sampleCardFile] },
           ),
         /DB update failed/,
       );
 
       assert.deepEqual(callOrder, [
-        'cdn.upload:https://cdn.example.com/blogs/1-content.webp',
+        'cdn.upload:https://cdn.example.com/blogs/1-card.webp',
         'db.update:fail',
-        'cdn.delete:https://cdn.example.com/blogs/1-content.webp',
+        'cdn.delete:https://cdn.example.com/blogs/1-card.webp',
       ]);
     });
   });
