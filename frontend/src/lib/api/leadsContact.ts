@@ -1,4 +1,4 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:6061").replace(/\/$/, "");
+import { API_BASE_URL } from "@/lib/api";
 
 export const MAX_CV_SIZE = 5 * 1024 * 1024; // 5MB (backend limit)
 
@@ -101,7 +101,7 @@ export async function submitLead(payload: LeadPayload): Promise<LeadResponse> {
   let res: Response;
   try {
     // Do NOT set Content-Type: the browser adds the multipart boundary itself.
-    res = await fetch(`${API_BASE_URL}/api/leads-contact`, { method: "POST", body });
+    res = await fetch(`${API_BASE_URL}/leads-contact`, { method: "POST", body });
   } catch {
     throw new ApiError("Unable to reach the server. Please check your connection and try again.");
   }

@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { getApiOrigin } from "@/lib/api";
 
 export const COMPANY = "Sri Satya Constructions";
 
@@ -19,10 +20,6 @@ export type CmsLegalDocument = {
 };
 
 type RawDoc = Record<string, unknown>;
-function getApiOrigin() {
-  const origin = process.env.NEXT_PUBLIC_API_URL || `${window.location.protocol}//${window.location.hostname}:6061`;
-  return origin.replace(/\/+$/, "").replace(/\/api$/, "");
-}
 
 function sanitizeContent(html: string) {
   return sanitizeHtml(html, {
