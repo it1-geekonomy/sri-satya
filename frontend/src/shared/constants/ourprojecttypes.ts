@@ -53,6 +53,8 @@ export interface Project {
   projectCost?: string;
   heroImage: string;
   heroImageAlt: string;
+  /** Card photo for listing / related cards. Falls back to the banner when missing. */
+  cardImageUrl?: string | null;
   content: ProjectContentItem[];
   sections?: ProjectSectionItem[];
   structuredSections?: ProjectStructuredSections;

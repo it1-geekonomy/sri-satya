@@ -23,12 +23,12 @@ export interface HomeProjectCard {
 type Raw = Record<string, unknown>;
 
 // Field names tried (in order). They follow the API description:
-// id, title, slug, category, clientName, sector, location, bannerImageUrl
+// id, title, slug, category, clientName, sector, location, cardImageUrl, bannerImageUrl
 const TITLE_KEYS = ["title", "name"] as const;
 const CATEGORY_KEYS = ["category", "categoryName", "sector"] as const;
 const CLIENT_KEYS = ["clientName", "client"] as const;
 const LOCATION_KEYS = ["location", "city"] as const;
-const IMAGE_KEYS = ["bannerImageUrl", "bannerImage", "imageUrl", "image", "thumbnail"] as const;
+const IMAGE_KEYS = ["cardImageUrl", "bannerImageUrl", "bannerImage", "imageUrl", "image", "thumbnail"] as const;
 const ORDER_KEYS = ["displayOrder", "order", "sortOrder"] as const;
 
 /** Reads a text field. An object such as { id, name } (e.g. a category) gives its name. */

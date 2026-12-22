@@ -81,9 +81,9 @@ export function CmsScopeItemsField({
 
   return (
     <fieldset className="space-y-4">
-      <legend className="font-55-roman text-sm text-[#202020]">{label}</legend>
+      <legend className="font-55-roman text-base text-[#202020]">{label}</legend>
       {helperText ? (
-        <p className="font-45-light text-xs text-[#626260]">{helperText}</p>
+        <p className="font-55-roman text-sm text-[#4a4a48]">{helperText}</p>
       ) : null}
 
       <ul className="space-y-4">
@@ -93,14 +93,14 @@ export function CmsScopeItemsField({
             className="space-y-3 border border-[#e5e5e2] bg-[#fafaf9] p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="font-55-roman text-xs tracking-[0.06em] text-[#626260] uppercase">
+              <p className="font-55-roman text-sm tracking-[0.04em] text-[#4a4a48] uppercase">
                 Item {index + 1}
               </p>
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => removeRow(index)}
-                className="cursor-pointer font-55-roman text-[11px] tracking-[0.05em] text-[#6b1720] uppercase hover:underline disabled:opacity-50"
+                className="cursor-pointer font-55-roman text-sm tracking-[0.04em] text-[#6b1720] uppercase hover:underline disabled:opacity-50"
               >
                 Remove
               </button>
@@ -109,7 +109,7 @@ export function CmsScopeItemsField({
             <div>
               <label
                 htmlFor={`${id}-${index}-title`}
-                className="block font-55-roman text-xs text-[#202020]"
+                className="block font-55-roman text-sm text-[#202020]"
               >
                 Title
               </label>
@@ -121,7 +121,7 @@ export function CmsScopeItemsField({
                 value={row.title}
                 onChange={(e) => updateRow(index, { title: e.target.value })}
                 className={cn(
-                  "mt-1.5 w-full border border-[#d6d6d2] bg-white px-3 py-2.5 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
+                  "mt-1.5 w-full border border-[#d6d6d2] bg-white px-3 py-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
                   errorMsg && "border-[#6b1720]",
                 )}
               />
@@ -130,7 +130,7 @@ export function CmsScopeItemsField({
             <div>
               <label
                 htmlFor={`${id}-${index}-description`}
-                className="block font-55-roman text-xs text-[#202020]"
+                className="block font-55-roman text-sm text-[#202020]"
               >
                 Description
               </label>
@@ -142,7 +142,7 @@ export function CmsScopeItemsField({
                 value={row.description}
                 onChange={(e) => updateRow(index, { description: e.target.value })}
                 className={cn(
-                  "mt-1.5 w-full border border-[#d6d6d2] bg-white px-3 py-2.5 font-45-light text-sm text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
+                  "mt-1.5 w-full border border-[#d6d6d2] bg-white px-3 py-2.5 font-45-light text-base text-[#202020] placeholder:text-[#8e8e8e] focus:border-[#202020] focus:outline-none",
                   errorMsg && "border-[#6b1720]",
                 )}
               />
@@ -155,13 +155,13 @@ export function CmsScopeItemsField({
         type="button"
         disabled={disabled}
         onClick={() => onChange([...rows, emptyScopeRow()])}
-        className="inline-flex h-9 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-[11px] tracking-[0.05em] text-[#202020] uppercase transition-colors hover:border-[#202020] disabled:opacity-50"
+        className="inline-flex h-9 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase transition-colors hover:border-[#202020] disabled:opacity-50"
       >
         + Add scope item
       </button>
 
       {errorMsg ? (
-        <p className="font-45-light text-xs text-[#6b1720]" role="alert">
+        <p className="font-55-roman text-sm text-[#6b1720]" role="alert">
           {errorMsg}
         </p>
       ) : null}

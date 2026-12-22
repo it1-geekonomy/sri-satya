@@ -96,7 +96,7 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
         sizes="100vw"
         priority={priority}
         unoptimized={isRemote}
-        className="block h-auto w-full select-none max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover max-lg:object-center xl:h-full xl:object-cover xl:object-center"
+        className="block h-auto w-full select-none object-top max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover xl:h-full xl:object-cover"
       />
 
       <div

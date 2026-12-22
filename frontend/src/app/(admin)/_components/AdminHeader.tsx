@@ -96,7 +96,7 @@ export function AdminHeader() {
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "inline-flex h-9 items-center gap-2 border border-[#d6d6d2] bg-[#fafaf9] px-2.5 font-55-roman text-[10px] tracking-[0.05em] text-[#202020] uppercase transition-colors sm:px-3.5 sm:text-[11px]",
+            "inline-flex h-9 items-center gap-2 border border-[#d6d6d2] bg-[#fafaf9] px-2.5 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase transition-colors sm:px-3.5",
             "hover:border-[#6b1720] hover:bg-white hover:text-[#6b1720]",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b1720]",
           )}

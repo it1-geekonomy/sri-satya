@@ -31,6 +31,9 @@ const inView = (el: Element) => {
 
 const inlineOnly = (el: Element) => !el.querySelector(`*:not(${INLINE})`);
 
+// A list item that shows a bullet or number
+const isBullet = (cs: CSSStyleDeclaration) => cs.display === "list-item" && cs.listStyleType !== "none";
+
 function hasBox(cs: CSSStyleDeclaration) {
   const bg = cs.backgroundColor;
   if (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") return true;
@@ -60,6 +63,8 @@ function collect(root: Element, out: Element[] = []) {
 
     if (LEAF.has(tag)) out.push(el);
     else if (!hasContent && !box) continue;
+    // Animate the whole item, so the bullet moves with its text
+    else if (isBullet(cs)) out.push(el);
     else if (inlineOnly(el)) out.push(el);
     else if (box && r.width < vw * 0.7) out.push(el);
     else collect(el, out);
@@ -118,12 +123,14 @@ function dirOf(el: Element): Dir {
 
   const cs = getComputedStyle(el);
   const tag = el.tagName.toUpperCase();
-  const isText = !LEAF.has(tag) && inlineOnly(el) && !hasBox(cs);
+  const bullet = isBullet(cs);
+  const isText = bullet || (!LEAF.has(tag) && inlineOnly(el) && !hasBox(cs));
 
   if (vw < SMALL_SCREEN_PX && centeredByLayout(el)) return "center";
 
-  let r = el.getBoundingClientRect();
-  if (isText) {
+  // Bullets take their direction from the list, so all items move the same way
+  let r = ((bullet && el.parentElement) || el).getBoundingClientRect();
+  if (isText && !bullet) {
     const range = document.createRange();
     range.selectNodeContents(el);
     const tr = range.getBoundingClientRect();

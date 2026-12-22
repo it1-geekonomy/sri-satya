@@ -10,6 +10,8 @@ import {
   HOME_SERVICES_PAD_X,
   type HomeService,
 } from "@/domains/home/constants/ourservices";
+import { useServiceSlugs } from "@/domains/home/hooks/useServiceSlugs";
+import { resolveServiceHref } from "@/lib/api/serviceSlugs";
 
 /* ───────────────────────────── Icons ───────────────────────────── */
 
@@ -56,13 +58,15 @@ function Reveal({ open, step, className = "", children }: RevealProps) {
 
 type ServiceRowProps = {
   service: HomeService;
+  /** Link of the "Discover More" button: /services/<slug created in the CMS> */
+  href: string;
   number: string;
   open: boolean;
   onOpen: () => void;
   onToggle: () => void;
 };
 
-function ServiceRow({ service, number, open, onOpen, onToggle }: ServiceRowProps) {
+function ServiceRow({ service, href, number, open, onOpen, onToggle }: ServiceRowProps) {
   const panelId = useId();
 
   // Hover opens the row for mouse users only; touch and keyboard use the button (click / Enter).
@@ -185,7 +189,7 @@ function ServiceRow({ service, number, open, onOpen, onToggle }: ServiceRowProps
               <Typography
                 as={Link}
                 variant="body-4"
-                href={service.cta.href}
+                href={href}
                 className="group inline-flex h-[clamp(44px,3.4vw,65px)] w-fit items-stretch self-center bg-[#474747] font-55-roman text-white uppercase transition-colors duration-200 hover:bg-[#3a3a3a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:self-start"
               >
                 <span className="flex items-center px-[clamp(16px,1.6vw,40px)]">{service.cta.label}</span>
@@ -205,6 +209,9 @@ function ServiceRow({ service, number, open, onOpen, onToggle }: ServiceRowProps
 
 export default function HomeServices() {
   const [activeId, setActiveId] = useState<string | null>(null);
+
+  // Only the slugs come from the CMS; every text and picture below stays as in the constants.
+  const cmsServices = useServiceSlugs();
 
   const handleListPointerLeave = (event: PointerEvent<HTMLUListElement>) => {
     if (event.pointerType === "mouse") setActiveId(null);
@@ -245,6 +252,11 @@ export default function HomeServices() {
           <ServiceRow
             key={service.id}
             service={service}
+            href={resolveServiceHref(
+              cmsServices,
+              { id: service.id, title: service.title, fallbackHref: service.cta.href },
+              index,
+            )}
             number={String(index + 1).padStart(2, "0")}
             open={activeId === service.id}
             onOpen={() => setActiveId(service.id)}
