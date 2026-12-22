@@ -23,12 +23,12 @@ const debug = (...args: unknown[]) => {
   if (process.env.NODE_ENV !== "production") console.log("[homeBlogs]", ...args);
 };
 
-// Field names tried (in order). They follow the CMS form: Title, Slug, Blog Date, Short Description, Banner Image.
+// Field names tried (in order). They follow the CMS form: Title, Slug, Blog Date, Short Description, Card Image, Banner Image.
 const TITLE_KEYS = ["title", "name"] as const;
 const SLUG_KEYS = ["slug"] as const;
 const DATE_KEYS = ["blogDate", "date", "publishedAt", "createdAt"] as const;
 const DESCRIPTION_KEYS = ["shortDescription", "description", "excerpt", "summary"] as const;
-const IMAGE_KEYS = ["bannerImageUrl", "bannerImage", "imageUrl", "image", "thumbnail"] as const;
+const IMAGE_KEYS = ["cardImageUrl", "bannerImageUrl", "bannerImage", "imageUrl", "image", "thumbnail"] as const;
 const BODY_KEYS = ["contentBeforeImage", "content", "contentBefore"] as const;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

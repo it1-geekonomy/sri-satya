@@ -51,6 +51,7 @@ const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   inquiryType: "Inquiry Type",
   resumeUrl: "Resume",
   position: "Position Applying For",
+  cardImageUrl: "Card Image",
 };
 
 const LINK_KEYS = new Set(["resumeUrl"]);

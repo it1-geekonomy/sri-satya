@@ -563,7 +563,15 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
         mode === "create" ? field.requiredOnCreate : field.requiredOnEdit;
 
       if (field.type === "file") {
-        if (isRequired && !singleFiles[field.name]) {
+        const existingPreview = field.previewKey
+          ? initialRecord?.[field.previewKey]
+          : undefined;
+        const hasExisting =
+          mode === "edit" &&
+          typeof existingPreview === "string" &&
+          existingPreview.trim().length > 0 &&
+          !removedExisting[field.name];
+        if (isRequired && !singleFiles[field.name] && !hasExisting) {
           errors[field.name] = `${field.label} is required.`;
         }
         continue;
