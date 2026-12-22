@@ -1,11 +1,14 @@
-import { Typography } from "@/lib/Typography";
+import type { Metadata } from "next";
+import PolicyContentSection from "@/domains/privacypolicy/components/privacypolicycontent";
 
-export default function TermsOfUsePage() {
+export const metadata: Metadata = { title: "Terms & Conditions" };
+
+export default function TermsAndConditionsPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
-      <Typography variant="heading-1" className="font-45-light font-bold text-[#6B1720]">
-        Terms of Use
-      </Typography>
-    </main>
+    <PolicyContentSection
+      kind="terms"
+      fallbackTitle="Terms & Conditions"
+      emptyMessage="Our Terms & Conditions will be published soon."
+    />
   );
 }

@@ -76,17 +76,14 @@ function GlassCard({ className = "" }: { className?: string }) {
   );
 }
 
-
 type SlideImageProps = { src: string; state: string; priority: boolean };
-
 function SlideImage({ src, state, priority }: SlideImageProps) {
-  
   const isRemote = /^https?:\/\//i.test(src);
 
   return (
     <div
       aria-hidden="true"
-      className={`relative col-start-1 row-start-1 self-start max-lg:self-stretch transition-opacity duration-700 ease-in-out motion-reduce:transition-none xl:h-full xl:self-stretch ${state}`}
+      className={`relative col-start-1 row-start-1 self-start max-lg:self-stretch transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${state}`}
     >
       <Image
         src={src}
@@ -96,7 +93,7 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
         sizes="100vw"
         priority={priority}
         unoptimized={isRemote}
-        className="block h-auto w-full select-none max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover max-lg:object-center xl:h-full xl:object-cover xl:object-center"
+        className="block h-auto w-full select-none object-contain object-top max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover max-lg:object-top"
       />
 
       <div
@@ -111,25 +108,31 @@ type DotsProps = { count: number; active: number; onSelect: (index: number) => v
 
 function Dots({ count, active, onSelect }: DotsProps) {
   return (
-    <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-[clamp(4px,0.5vw,10px)] xl:bottom-[1.5%]">
-      {Array.from({ length: count }, (_, i) => (
-        <button
-          key={i}
-          type="button"
-          onClick={() => onSelect(i)}
-          aria-label={`Go to slide ${i + 1} of ${count}`}
-          aria-current={i === active ? "true" : undefined}
-          className="group flex items-center py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          <span
-            className={`block h-[clamp(3px,0.25vw,5px)] rounded-xl transition-all duration-500 motion-reduce:transition-none ${
-              i === active
-                ? "w-[clamp(28px,4.3vw,83px)] bg-white"
-                : "w-[clamp(10px,1.1vw,22px)] bg-white/40 group-hover:bg-white/70"
-            }`}
-          />
-        </button>
-      ))}
+    <div
+      role="group"
+      aria-label="Banner slides"
+      className="pointer-events-none absolute inset-x-0 bottom-[clamp(10px,1.6vw,28px)] z-30 flex justify-center"
+    >
+      <div className="pointer-events-auto flex max-w-full flex-nowrap items-center gap-[clamp(4px,0.5vw,10px)] rounded-full px-[clamp(10px,1vw,16px)] backdrop-blur-sm">
+        {Array.from({ length: count }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onSelect(i)}
+            aria-label={`Go to slide ${i + 1} of ${count}`}
+            aria-current={i === active ? "true" : undefined}
+            className="group flex shrink-0 items-center py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span
+              className={`block h-[clamp(3px,0.25vw,5px)] shrink-0 rounded-xl transition-[width,background-color] duration-500 motion-reduce:transition-none ${
+                i === active
+                  ? "w-[clamp(28px,4.3vw,83px)] bg-white"
+                  : "w-[clamp(10px,1.1vw,22px)] bg-white/50 group-hover:bg-white/80"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -159,11 +162,11 @@ function BannerView({ slides }: { slides: readonly Slide[] }) {
   const { active, prev, goTo } = useCarousel(slides.length, HOME_BANNER_AUTOPLAY_MS);
 
   return (
-    
+  
     <section
       aria-roledescription="carousel"
       aria-label="Featured construction projects"
-      className="relative grid w-full overflow-hidden bg-[#090204] text-white max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))] xl:grid-rows-[minmax(0,1fr)]"
+      className="relative z-10 grid w-full overflow-hidden bg-[#090204] text-white max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:grid-rows-[minmax(0,1fr)]"
     >
       {slides.map((slide, i) => (
         <SlideImage
@@ -278,7 +281,6 @@ function BannerPlaceholder({ loading }: { loading: boolean }) {
     </section>
   );
 }
-
 export default function HomeBanner() {
   const { slides, status } = useHomeBanners();
 
