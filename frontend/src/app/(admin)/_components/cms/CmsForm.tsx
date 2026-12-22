@@ -767,7 +767,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
       : config.basePath;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full min-w-0 flex-col gap-6">
       <CmsPageHeader
         moduleKey={config.key}
         segment={mode === "create" ? "create" : "edit"}
@@ -795,7 +795,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="grid w-full grid-cols-1 gap-6 border border-[#e5e5e2] bg-white p-6 sm:p-8 lg:grid-cols-2"
+        className="grid w-full min-w-0 grid-cols-1 gap-6 overflow-x-hidden border border-[#e5e5e2] bg-white p-4 sm:p-8 lg:grid-cols-2"
       >
         {config.fields.map((field) => {
           const isRequired =
@@ -999,7 +999,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   {field.optionsEndpoint ? (
                     <div className="mt-2 space-y-2">
                       {quickAddField === field.name ? (
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
                           <input
                             type="text"
                             value={quickAddName}
@@ -1009,14 +1009,14 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                               setQuickAddName(e.target.value);
                               if (quickAddError) setQuickAddError(null);
                             }}
-                            className="h-10 min-w-0 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
+                            className="h-11 w-full min-w-0 flex-1 border border-[#d6d6d2] bg-white px-3 font-45-light text-base text-[#202020] focus:border-[#202020] focus:outline-none"
                           />
-                          <div className="flex gap-2">
+                          <div className="flex w-full gap-2 sm:w-auto">
                             <button
                               type="button"
                               disabled={quickAddBusy || !quickAddName.trim()}
                               onClick={() => void handleQuickAddCategory(field)}
-                              className="inline-flex h-10 cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-sm tracking-[0.04em] text-white uppercase hover:bg-[#531118] disabled:opacity-50"
+                              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center bg-[#6b1720] px-4 font-55-roman text-sm tracking-[0.04em] text-white uppercase hover:bg-[#531118] disabled:opacity-50 sm:flex-none"
                             >
                               {quickAddBusy ? "Adding…" : "Add"}
                             </button>
@@ -1028,7 +1028,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                                 setQuickAddName("");
                                 setQuickAddError(null);
                               }}
-                              className="inline-flex h-10 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase hover:border-[#202020]"
+                              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center border border-[#d6d6d2] px-4 font-55-roman text-sm tracking-[0.04em] text-[#202020] uppercase hover:border-[#202020] sm:flex-none"
                             >
                               Cancel
                             </button>
