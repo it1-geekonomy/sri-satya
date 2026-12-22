@@ -10,6 +10,7 @@ import {
   Prisma,
   type Blog,
 } from '@prisma/client';
+import { nullableTrim } from '../../common/dto/dto-transforms';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { ContentStatus } from '../../common/enums/content-status.enum';
 import { buildPaginatedResult } from '../../common/interfaces/paginated.interface';
@@ -206,13 +207,13 @@ export class BlogsService {
     if (dto.category !== undefined) data.category = dto.category;
     if (dto.blogDate !== undefined) data.blogDate = new Date(dto.blogDate);
     if (dto.shortDescription !== undefined) {
-      data.shortDescription = dto.shortDescription;
+      data.shortDescription = nullableTrim(dto.shortDescription);
     }
     if (dto.contentBeforeImage !== undefined) {
-      data.contentBeforeImage = dto.contentBeforeImage;
+      data.contentBeforeImage = nullableTrim(dto.contentBeforeImage);
     }
     if (dto.contentAfterImage !== undefined) {
-      data.contentAfterImage = dto.contentAfterImage;
+      data.contentAfterImage = nullableTrim(dto.contentAfterImage);
     }
     if (dto.status !== undefined) {
       data.status = dto.status as PrismaContentStatus;

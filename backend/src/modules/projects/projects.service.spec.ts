@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
+  ValidationPipe,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ContentStatus as PrismaContentStatus } from '@prisma/client';
@@ -10,6 +11,7 @@ import { beforeEach, describe, it, mock } from 'node:test';
 import { ContentStatus } from '../../common/enums/content-status.enum';
 import { CdnFile, CdnService } from '../../common/storage/cdn.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService } from './projects.service';
 
 const makeFile = (name: string): CdnFile => ({
@@ -530,6 +532,56 @@ describe('ProjectsService', () => {
         cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
         ['https://cdn.example.com/projects/cards/new-card.webp'],
       );
+    });
+
+    it('clears nullable fields like location when null or empty string is passed', async () => {
+      const pipe = new ValidationPipe({
+        whitelist: true,
+        transform: true,
+        forbidNonWhitelisted: true,
+      });
+
+      const dtoFromJsonNull = await pipe.transform(
+        { location: null, clientName: '   ' },
+        { type: 'body', metatype: UpdateProjectDto },
+      );
+      assert.equal(dtoFromJsonNull.location, null);
+      assert.equal(dtoFromJsonNull.clientName, null);
+      assert.equal(dtoFromJsonNull.sector, undefined);
+
+      const dtoFromMultipartNullString = await pipe.transform(
+        { location: 'null', galleryImages: 'null' },
+        { type: 'body', metatype: UpdateProjectDto },
+      );
+      assert.equal(dtoFromMultipartNullString.location, null);
+      assert.deepEqual(dtoFromMultipartNullString.galleryImages, []);
+
+      const existing = makeProjectRow();
+      prismaMock.project.findFirst.mock.mockImplementationOnce(
+        async () => existing,
+      );
+      prismaMock.project.update.mock.mockImplementationOnce(async () => ({
+        ...existing,
+        location: null,
+        galleryImages: [],
+      }));
+      cdnMock.delete.mock.mockImplementation(async () => undefined);
+
+      const res = await service.update(existing.id, dtoFromMultipartNullString);
+
+      const updateArg = prismaMock.project.update.mock.calls[0]
+        .arguments[0] as {
+        data: Record<string, unknown>;
+      };
+      assert.equal(updateArg.data.location, null);
+      assert.equal(updateArg.data.clientName, undefined);
+      assert.deepEqual(updateArg.data.galleryImages, []);
+      assert.deepEqual(
+        cdnMock.delete.mock.calls.map((c) => c.arguments[0]),
+        ['https://cdn.example.com/projects/gallery/1.webp'],
+      );
+      assert.equal(res.location, null);
+      assert.deepEqual(res.galleryImages, []);
     });
   });
 

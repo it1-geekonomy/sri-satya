@@ -8,10 +8,11 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import {
+  emptyToUndefined,
+  OptionalNullableString,
+} from '../../../common/dto/dto-transforms';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
-
-const emptyToUndefined = ({ value }: { value: unknown }) =>
-  value === '' || value === null || value === undefined ? undefined : value;
 
 const parseJsonArray = ({ value }: { value: unknown }) => {
   if (value === '' || value === null || value === undefined) return undefined;
@@ -30,13 +31,14 @@ const parseJsonArray = ({ value }: { value: unknown }) => {
 };
 
 const parseStringArray = ({ value }: { value: unknown }) => {
-  if (value === '' || value === null || value === undefined) return undefined;
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return [];
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean);
   }
   if (typeof value === 'string') {
     const trimmed = value.trim();
-    if (!trimmed) return undefined;
+    if (!trimmed || trimmed.toLowerCase() === 'null') return [];
     if (trimmed.startsWith('[')) {
       try {
         const parsed = JSON.parse(trimmed);
@@ -80,51 +82,44 @@ export class CreateProjectDto {
   @MaxLength(100)
   category: string;
 
-  @ApiPropertyOptional({ example: 'NHAI', maxLength: 255 })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  clientName?: string;
+  @ApiPropertyOptional({ example: 'NHAI', maxLength: 255, nullable: true })
+  @OptionalNullableString(255)
+  clientName?: string | null;
 
-  @ApiPropertyOptional({ example: 'Karnataka, India', maxLength: 255 })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  location?: string;
+  @ApiPropertyOptional({
+    example: 'Karnataka, India',
+    maxLength: 255,
+    nullable: true,
+  })
+  @OptionalNullableString(255)
+  location?: string | null;
 
-  @ApiPropertyOptional({ example: 'Public Infrastructure', maxLength: 255 })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  sector?: string;
+  @ApiPropertyOptional({
+    example: 'Public Infrastructure',
+    maxLength: 255,
+    nullable: true,
+  })
+  @OptionalNullableString(255)
+  sector?: string | null;
 
-  @ApiPropertyOptional({ example: 'Completed', maxLength: 100 })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  completionStatus?: string;
+  @ApiPropertyOptional({ example: 'Completed', maxLength: 100, nullable: true })
+  @OptionalNullableString(100)
+  completionStatus?: string | null;
 
   @ApiPropertyOptional({
     example: 'EPC / Civil Infrastructure',
     maxLength: 255,
+    nullable: true,
   })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  serviceScope?: string;
+  @OptionalNullableString(255)
+  serviceScope?: string | null;
 
   @ApiPropertyOptional({
     example: 'Four-lane highway widening and flyover construction.',
+    nullable: true,
   })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  shortDescription?: string;
+  @OptionalNullableString()
+  shortDescription?: string | null;
 
   @ApiPropertyOptional({
     description:
@@ -137,17 +132,16 @@ export class CreateProjectDto {
 
   @ApiPropertyOptional({
     description:
-      'Banner image URL (optional if uploading bannerImage file via multipart/form-data)',
+      'Banner image URL (optional if uploading bannerImage file via multipart/form-data; pass null or empty string to clear)',
+    nullable: true,
   })
-  @Transform(emptyToUndefined)
-  @IsOptional()
-  @IsString()
-  bannerImageUrl?: string;
+  @OptionalNullableString()
+  bannerImageUrl?: string | null;
 
   @ApiPropertyOptional({
     type: [String],
     description:
-      'Existing gallery image URLs (JSON array or comma-separated when updating)',
+      'Existing gallery image URLs (JSON array or comma-separated when updating; pass [], null, or empty string to clear)',
   })
   @Transform(parseStringArray)
   @IsOptional()
