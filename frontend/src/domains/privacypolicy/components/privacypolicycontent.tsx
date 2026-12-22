@@ -88,30 +88,22 @@ export default function PolicyContentSection({ kind, fallbackTitle, emptyMessage
             className="mt-[clamp(16px,2vw,36px)] block h-px w-[clamp(64px,8vw,160px)] bg-[linear-gradient(to_right,transparent,#6B1720,transparent)]"
           />
         </header>
-        <div className="relative mx-auto mt-[clamp(28px,4vw,72px)] max-w-[clamp(300px,64vw,1200px)] overflow-hidden rounded-[clamp(16px,2vw,32px)] border border-black/10 bg-white shadow-[0_30px_80px_-24px_rgba(107,23,32,0.28)]">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#6B1720]" />
 
+        <div className="mx-auto mt-[clamp(28px,4vw,72px)] w-full lg:max-w-[clamp(300px,64vw,1200px)]">
           {status === "loading" ? (
-            <div
-              aria-hidden="true"
-              className="flex flex-col gap-[clamp(10px,1.2vw,20px)] px-[clamp(20px,6.5vw,124px)] py-[clamp(32px,5.5vw,104px)]"
-            >
+            <div aria-hidden="true" className="flex flex-col gap-[clamp(10px,1.2vw,20px)]">
               {["w-full", "w-[92%]", "w-[96%]", "w-[70%]", "w-full", "w-[84%]"].map((width, index) => (
                 <span key={index} className={`block h-[clamp(12px,1vw,16px)] ${width} animate-pulse rounded bg-black/10 motion-reduce:animate-none`} />
               ))}
             </div>
           ) : document ? (
-            <div className="px-[clamp(20px,6.5vw,124px)] py-[clamp(32px,5.5vw,104px)] text-left">
-              <Typography as="div" variant="body-2" className={BODY}>
-                <div className={CMS_CONTENT_CLASS} dangerouslySetInnerHTML={{ __html: document.html }} />
-              </Typography>
-            </div>
+            <Typography as="div" variant="body-2" className={`${BODY} text-left`}>
+              <div className={CMS_CONTENT_CLASS} dangerouslySetInnerHTML={{ __html: document.html }} />
+            </Typography>
           ) : (
-            <div className="px-[clamp(20px,6.5vw,124px)] py-[clamp(48px,8vw,140px)] text-center">
-              <Typography as="p" variant="body-2" className={BODY}>
-                {emptyMessage}
-              </Typography>
-            </div>
+            <Typography as="p" variant="body-2" className={`${BODY} text-center`}>
+              {emptyMessage}
+            </Typography>
           )}
         </div>
       </Container>
