@@ -21,8 +21,9 @@ export function Certifications() {
 
   return (
     <section aria-labelledby="certifications-title" className="bg-[#ffffff]">
-      <Container className="grid gap-6 md:gap-10 pt-8 md:pt-14 lg:pt-24 2xl:pt-36 pb-10 md:pb-16 lg:pb-28 2xl:pb-39 xl:grid-cols-[auto_1fr] xl:items-center xl:gap-16 2xl:gap-24 2xl:pr-12">
-        {/* Desktop: column only as wide as the title (Figma 533px); the paragraph wraps to it, the certificates get the rest. */}
+      <Container className="grid gap-6 md:gap-10 pt-8 md:pt-14 lg:pt-24 2xl:pt-36 pb-10 md:pb-16 lg:pb-28 2xl:pb-39 xl:grid-cols-[min-content_minmax(0,1fr)] xl:items-center xl:gap-16 2xl:gap-24 2xl:pr-12">
+        {/* Desktop: column only as wide as the title (Figma 533px); the paragraph wraps to it, the certificates get the rest.
+            The grid itself says min-content (not auto + w-min), because Safari sized an auto column by the full one-line text. */}
         <div className="xl:w-min">
           <SectionEyebrow textCase="uppercase" className="justify-center md:justify-start xl:whitespace-nowrap">{eyebrow}</SectionEyebrow>
           <Typography
