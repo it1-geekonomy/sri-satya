@@ -12,7 +12,7 @@ export default function BlogInfo({ blog }: { blog: Blog }) {
             variant="heading-2"
             as="h1"
             id="blog-title"
-            className="text-black"
+            className="text-black max-md:leading-[1.15]"
           >
             {blog.title}
           </Typography>
