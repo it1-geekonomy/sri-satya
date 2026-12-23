@@ -63,6 +63,31 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     return () => window.removeEventListener("resize", measure);
   }, [slides.length]);
 
+  // iPhone Safari ignores touch-action: pan-y here and starts its own sideways scroll (flying past cards).
+  // For a mostly-sideways finger move, cancel Safari's scroll so only our one-card drag moves the row;
+  // up/down moves are left alone, so the page still scrolls. passive: false is needed for preventDefault.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !canScroll) return;
+    let startX = 0;
+    let startY = 0;
+    const onTouchStart = (event: TouchEvent) => {
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const dx = Math.abs(event.touches[0].clientX - startX);
+      const dy = Math.abs(event.touches[0].clientY - startY);
+      if (dx > dy && event.cancelable) event.preventDefault();
+    };
+    list.addEventListener("touchstart", onTouchStart, { passive: true });
+    list.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      list.removeEventListener("touchstart", onTouchStart);
+      list.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [canScroll]);
+
   const behavior = (): ScrollBehavior =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
