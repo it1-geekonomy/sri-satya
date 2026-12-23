@@ -35,7 +35,7 @@ export function Certifications() {
           </Typography>
           <Typography
             variant="body-2"
-            className="mt-4 lg:mt-8 xl:mt-16 2xl:mt-23 font-55-roman lowercase text-[#242424]"
+            className="mt-4 lg:mt-8 xl:mt-16 2xl:mt-23 font-55-roman text-[#242424]"
           >
             {text}
           </Typography>

@@ -11,7 +11,6 @@ const RISE = 40;
 const IN_MS = 650;
 const OUT_MS = 350;
 const LATE_MS = 1500;
-const HIDE_MS = 500;
 const SMALL_SCREEN_PX = 1024;
 const MOBILE_PX = 640;
 
@@ -176,7 +175,7 @@ export default function PageTransition() {
       shouldScrollTop = false;
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
-    if (wasFirst && performance.now() > HIDE_MS + 150) return;
+    if (wasFirst) return;
 
     const root = getRoot();
     const seen = new WeakSet<Element>();
@@ -288,10 +287,5 @@ export default function PageTransition() {
     return () => document.removeEventListener("click", onClick, true);
   }, [router]);
 
-  return (
-    <style>{`
-      html:not([data-pt]) main { opacity: 0; animation: pt-failsafe 0s ${HIDE_MS}ms forwards; }
-      @keyframes pt-failsafe { to { opacity: 1; } }
-    `}</style>
-  );
+  return null;
 }

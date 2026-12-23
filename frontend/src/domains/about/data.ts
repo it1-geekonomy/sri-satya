@@ -63,6 +63,6 @@ export const CLIENTS = {
 export const CERTIFICATIONS = {
   eyebrow: "OUR CREDENTIALS",
   title: "CERTIFICATIONS",
-  text: "Adhering to globally recognised standards in quality, safety and environmental management across our projects.",
+  text: "Adhering to globally recognized standards in quality, safety and environmental management across our projects.",
   // Certificate images come from the CMS (admin → Certifications) — see ./api.ts
 } as const;

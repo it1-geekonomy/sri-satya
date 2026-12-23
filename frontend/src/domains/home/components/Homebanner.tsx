@@ -13,6 +13,7 @@ import {
   HOME_BANNER_PAD_X,
 } from "@/domains/home/constants/home";
 import { useHomeBanners } from "@/domains/home/hooks/useHomeBanners";
+import type { HomeBannerSlide } from "@/lib/api/homeBanners";
 
 type Slide = { src: string };
 type IconProps = { className?: string };
@@ -47,7 +48,7 @@ function GlassCard({ className = "" }: { className?: string }) {
         src={HOME_BANNER_CARD.portrait}
         alt=""
         fill
-        sizes="(min-width: 1280px) 434px, 340px"
+        sizes="(min-width: 1280px) 434px, (min-width: 640px) 340px, 240px"
         className="-z-10 object-contain object-right-bottom"
       />
 
@@ -80,9 +81,6 @@ function GlassCard({ className = "" }: { className?: string }) {
 type SlideImageProps = { src: string; state: string; priority: boolean };
 
 function SlideImage({ src, state, priority }: SlideImageProps) {
-  
-  const isRemote = /^https?:\/\//i.test(src);
-
   return (
     <div
       aria-hidden="true"
@@ -95,7 +93,7 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
         height={HOME_BANNER_IMAGE_SIZE.height}
         sizes="100vw"
         priority={priority}
-        unoptimized={isRemote}
+        fetchPriority={priority ? "high" : undefined}
         className="block h-auto w-full select-none object-top max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:object-cover xl:h-full xl:object-cover"
       />
 
@@ -119,7 +117,7 @@ function Dots({ count, active, onSelect }: DotsProps) {
           onClick={() => onSelect(i)}
           aria-label={`Go to slide ${i + 1} of ${count}`}
           aria-current={i === active ? "true" : undefined}
-          className="group flex items-center py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="group flex min-h-6 min-w-6 items-center justify-center py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <span
             className={`block h-[clamp(3px,0.25vw,5px)] rounded-xl transition-all duration-500 motion-reduce:transition-none ${
@@ -145,12 +143,14 @@ function useCarousel(length: number, delay: number) {
   useEffect(() => {
     if (length < 2) return;
 
+    // Give the initial slide time to settle before auto-advancing so Slide 2 doesn't overwrite LCP.
+    const waitMs = prev === -1 ? Math.max(delay, 8000) : delay;
     const id = window.setTimeout(() => {
       setSlide((s) => ({ active: (s.active + 1) % length, prev: s.active }));
-    }, delay);
+    }, waitMs);
 
     return () => window.clearTimeout(id);
-  }, [active, length, delay]);
+  }, [active, prev, length, delay]);
 
   return { active, prev, goTo };
 }
@@ -165,14 +165,16 @@ function BannerView({ slides }: { slides: readonly Slide[] }) {
       aria-label="Featured construction projects"
       className="relative grid w-full overflow-hidden bg-[#090204] text-white max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))] xl:grid-rows-[minmax(0,1fr)]"
     >
-      {slides.map((slide, i) => (
-        <SlideImage
-          key={`${i}-${slide.src}`}
-          src={slide.src}
-          priority={i === 0}
-          state={i === active ? "z-[1] opacity-100" : i === prev ? "z-0 opacity-100" : "opacity-0"}
-        />
-      ))}
+      {slides.map((slide, i) =>
+        i === active || i === prev || i === 0 ? (
+          <SlideImage
+            key={`${i}-${slide.src}`}
+            src={slide.src}
+            priority={i === 0}
+            state={i === active ? "z-[1] opacity-100" : i === prev ? "z-0 opacity-100" : "opacity-0"}
+          />
+        ) : null,
+      )}
 
       <div
         className={`relative z-10 col-start-1 row-start-1 grid min-h-0 gap-6 ${HOME_BANNER_PAD_X} pt-[clamp(20px,4vw,80px)] pb-[clamp(32px,3.5vw,64px)] max-lg:flex max-lg:flex-col max-lg:justify-between max-lg:gap-8 max-lg:pt-[clamp(24px,5vw,80px)] max-lg:pb-[clamp(56px,9vw,72px)] lg:grid-cols-[1fr_auto] lg:gap-x-10 xl:grid-rows-[minmax(0,1fr)]`}
@@ -241,46 +243,54 @@ const EMPTY_HEADING = "Coming soon";
 const EMPTY_MESSAGE = "New updates will be published here soon. Please check back shortly.";
 
 function BannerPlaceholder({ loading }: { loading: boolean }) {
+  if (loading) {
+    return (
+      <section
+        aria-label="Home banner"
+        aria-busy="true"
+        className="relative grid w-full overflow-hidden bg-[#090204] max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))] xl:grid-rows-[minmax(0,1fr)]"
+      />
+    );
+  }
+
   return (
     <section
       aria-label="Home banner"
-      aria-busy={loading}
-      className={`w-full bg-[#F4F4F2] ${HOME_BANNER_PAD_X} py-[clamp(48px,7vw,120px)]`}
+      aria-busy={false}
+      className={`flex w-full items-center justify-center bg-[#F4F4F2] ${HOME_BANNER_PAD_X} py-[clamp(48px,7vw,120px)] max-lg:min-h-[min(calc(100svh_-_var(--header-h,73px)),180vw)] xl:aspect-[1920/880] xl:max-h-[calc(100svh-var(--header-h,73px))]`}
     >
-      <div className="mx-auto flex min-h-[clamp(160px,18vw,300px)] max-w-3xl flex-col items-center justify-center text-center">
-        {!loading && (
-          <>
-            <Typography
-              as="p"
-              variant="body-4"
-              className="font-65-medium tracking-[0.2em] text-[#772427] uppercase"
-            >
-              {EMPTY_LABEL}
-            </Typography>
+      <div className="mx-auto flex max-w-3xl flex-col items-center justify-center text-center">
+        <>
+          <Typography
+            as="p"
+            variant="body-4"
+            className="font-65-medium tracking-[0.2em] text-[#772427] uppercase"
+          >
+            {EMPTY_LABEL}
+          </Typography>
 
-            <span aria-hidden="true" className="mt-4 block h-px w-12 bg-[#772427]" />
+          <span aria-hidden="true" className="mt-4 block h-px w-12 bg-[#772427]" />
 
-            <Typography as="h2" variant="heading-4" className="mt-5 font-55-roman text-[#202020]">
-              {EMPTY_HEADING}
-            </Typography>
+          <Typography as="h2" variant="heading-4" className="mt-5 font-55-roman text-[#202020]">
+            {EMPTY_HEADING}
+          </Typography>
 
-            <Typography
-              as="p"
-              variant="body-3"
-              role="status"
-              className="mt-3 max-w-[32rem] font-45-light tracking-normal text-[#626260]"
-            >
-              {EMPTY_MESSAGE}
-            </Typography>
-          </>
-        )}
+          <Typography
+            as="p"
+            variant="body-3"
+            role="status"
+            className="mt-3 max-w-[32rem] font-45-light tracking-normal text-[#626260]"
+          >
+            {EMPTY_MESSAGE}
+          </Typography>
+        </>
       </div>
     </section>
   );
 }
 
-export default function HomeBanner() {
-  const { slides, status } = useHomeBanners();
+export default function HomeBanner({ initialSlides }: { initialSlides?: HomeBannerSlide[] }) {
+  const { slides, status } = useHomeBanners(initialSlides);
 
   if (status === "loading") return <BannerPlaceholder loading />;
 
