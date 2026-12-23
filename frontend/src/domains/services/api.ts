@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { API_BASE_URL, getPublicItem, type PublicItem } from "@/lib/api";
-import { buildPageMetadata, SERVICE_SLUG_SEO } from "@/shared/constants/seo";
 
 export type ApiServiceDropdownItem = {
   slug: string;
@@ -29,6 +28,8 @@ export type ApiServiceDetail = {
   title: string;
   slug: string;
   shortDescription: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   serviceImageUrl: string | null;
   content: string | null;
   scopeItems: ApiServiceScopeItem[];
@@ -165,19 +166,17 @@ export async function getServiceDetail(slug: string): Promise<PublicItem<Resolve
 
 export async function getServicePageMetadata(slug: string): Promise<Metadata> {
   const path = `/services/${slug}`;
-  const preset = SERVICE_SLUG_SEO[slug];
-  if (preset) {
-    return buildPageMetadata(path, preset.title, preset.description);
+  const service = await getPublicItem<ApiServiceDetail>(`/services/public/${encodeURIComponent(slug)}`);
+  if (service === "not-found") {
+    return { title: null, description: null, alternates: { canonical: path } };
   }
-
-  const service = await fetchPublishedServiceBySlug(slug);
   if (!service) {
-    return { title: "Service Not Found", alternates: { canonical: path } };
+    return { title: null, description: null, alternates: { canonical: path } };
   }
 
   return {
-    title: service.title.join(" "),
-    description: service.summary || service.overview[0],
+    title: service.metaTitle?.trim() ? { absolute: service.metaTitle.trim() } : null,
+    description: service.metaDescription?.trim() || null,
     alternates: { canonical: path },
   };
 }
