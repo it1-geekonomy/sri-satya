@@ -144,16 +144,35 @@ export class ProjectsService {
       Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100) : 3;
     const safePage = Number.isFinite(page) && page > 0 ? page : 1;
 
-    const related = await this.listProjects(
+    const baseRelatedWhere: Prisma.ProjectWhereInput = {
+      id: { not: project.id },
+      status: PrismaContentStatus.published,
+      deletedAt: null,
+    };
+    const relatedQuery = { page: safePage, limit: safeLimit };
+    const relatedOrder: Prisma.ProjectOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+    ];
+
+    const sameCategory = await this.listProjects(
       {
-        id: { not: project.id },
-        status: PrismaContentStatus.published,
-        deletedAt: null,
+        ...baseRelatedWhere,
+        category: { equals: project.category, mode: 'insensitive' },
       },
-      { page: safePage, limit: safeLimit },
-      [{ createdAt: 'desc' }],
+      relatedQuery,
+      relatedOrder,
       PUBLIC_PROJECT_LIST_SELECT,
     );
+
+    const related =
+      sameCategory.meta.total > 0
+        ? sameCategory
+        : await this.listProjects(
+            baseRelatedWhere,
+            relatedQuery,
+            relatedOrder,
+            PUBLIC_PROJECT_LIST_SELECT,
+          );
 
     return {
       ...this.serialize(project),

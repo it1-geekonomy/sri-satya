@@ -422,6 +422,7 @@ describe('ProjectsService', () => {
       assert.deepEqual(prismaMock.project.findMany.mock.calls[0].arguments[0], {
         where: {
           id: { not: row.id },
+          category: { equals: row.category, mode: 'insensitive' },
           status: PrismaContentStatus.published,
           deletedAt: null,
         },
@@ -457,6 +458,53 @@ describe('ProjectsService', () => {
         ],
         meta: { total: 1, page: 1, limit: 2, totalPages: 1 },
       });
+    });
+
+    it('falls back to other published projects when no same-category related projects exist', async () => {
+      const row = makeProjectRow({ status: PrismaContentStatus.published });
+      const fallbackRow = makeProjectRow({
+        id: '33333333-3333-4333-8333-333333333333',
+        title: 'Industrial Park',
+        slug: 'industrial-park',
+        category: 'Industrial',
+        status: PrismaContentStatus.published,
+      });
+      prismaMock.project.findFirst.mock.mockImplementationOnce(async () => row);
+      prismaMock.$transaction.mock.mockImplementationOnce(
+        async () => [[], 0],
+        0,
+      );
+      prismaMock.$transaction.mock.mockImplementationOnce(
+        async () => [[fallbackRow], 1],
+        1,
+      );
+
+      const res = await service.findPublishedBySlug('highway-corridor', 2, 1);
+
+      assert.equal(prismaMock.$transaction.mock.callCount(), 2);
+      assert.deepEqual(prismaMock.project.findMany.mock.calls[1].arguments[0], {
+        where: {
+          id: { not: row.id },
+          status: PrismaContentStatus.published,
+          deletedAt: null,
+        },
+        orderBy: [{ createdAt: 'desc' }],
+        skip: 0,
+        take: 2,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          category: true,
+          clientName: true,
+          sector: true,
+          location: true,
+          cardImageUrl: true,
+          bannerImageUrl: true,
+        },
+      });
+      assert.equal(res.related.data.length, 1);
+      assert.equal(res.related.data[0].slug, 'industrial-park');
     });
 
     it('throws NotFoundException when published slug is not found', async () => {
