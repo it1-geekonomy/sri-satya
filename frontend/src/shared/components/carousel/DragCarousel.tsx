@@ -9,6 +9,9 @@ const GUTTERS = {
   7: { list: "-mx-3.5", slide: "px-3.5" },
 } as const;
 
+/** Mouse drag shorter than this (px) goes back to the same card; longer moves exactly one card. */
+const ONE_SLIDE_DRAG = 40;
+
 /** The line indicator never shows more bars than this, however many slides there are. */
 const MAX_BARS = 4;
 
@@ -71,11 +74,12 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     list.scrollTo({ left: (index / (dots.count - 1)) * maxScroll, behavior: behavior() });
   };
 
-  // Mouse drag. Touch already scrolls natively, so it is left to the browser.
-  // The drag only starts after the mouse moves a few px, so a plain click still reaches buttons inside slides.
+  // Drag with mouse, finger or pen — all handled here so every drag moves exactly one card.
+  // (The row has touch-action: pan-y, so the browser still scrolls the PAGE up/down, but sideways moves come here.)
+  // The drag only starts after the pointer moves a few px, so a plain click / tap still reaches buttons inside slides.
   const startDrag = (event: PointerEvent<HTMLUListElement>) => {
     const list = listRef.current;
-    if (!canScroll || event.pointerType !== "mouse" || event.button !== 0 || !list) return;
+    if (!canScroll || event.button !== 0 || !list) return;
     drag.current = { startX: event.clientX, startScroll: list.scrollLeft, pending: true, active: false };
   };
 
@@ -107,10 +111,16 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
       // Snap off + grabbing cursor right now (CSS reads this attribute), so snap can't pull the row back mid-drag.
       list.dataset.dragging = "true";
     }
-    if (drag.current.active) list.scrollLeft = drag.current.startScroll - distance;
+    if (drag.current.active) {
+      // Follow the pointer, but never more than one card away from where the drag started.
+      const slideWidth = (list.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+      const limit = slideWidth || Math.abs(distance);
+      const offset = Math.max(-limit, Math.min(limit, -distance));
+      list.scrollLeft = drag.current.startScroll + offset;
+    }
   };
 
-  // Let go: glide to the nearest slide so none is left half cut.
+  // Let go: move exactly ONE card in the drag direction (never several), or back if the drag was tiny.
   const endDrag = (event: PointerEvent<HTMLUListElement>) => {
     const list = listRef.current;
     drag.current.pending = false;
@@ -118,10 +128,15 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
     drag.current.active = false;
     if (list.hasPointerCapture(event.pointerId)) list.releasePointerCapture(event.pointerId);
 
-    // Nearest slide = scroll position ÷ one slide's width (all slides are the same width).
+    // Card the drag started on (all slides are the same width), then ±1 depending on the direction.
     const slideWidth = (list.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
     const maxScroll = list.scrollWidth - list.clientWidth;
-    const target = slideWidth ? Math.min(Math.round(list.scrollLeft / slideWidth) * slideWidth, maxScroll) : list.scrollLeft;
+    const moved = list.scrollLeft - drag.current.startScroll; // > 0 = dragged towards the next cards
+    const startIndex = slideWidth ? Math.round(drag.current.startScroll / slideWidth) : 0;
+    const step = moved > ONE_SLIDE_DRAG ? 1 : moved < -ONE_SLIDE_DRAG ? -1 : 0;
+    const target = slideWidth
+      ? Math.min(Math.max((startIndex + step) * slideWidth, 0), maxScroll)
+      : list.scrollLeft;
 
     // Keep snap off until the glide has finished, otherwise snap and the glide fight and it jerks.
     // Saved in stopGlide so a new drag can cancel it (an old timer must never turn snap on mid-drag).
@@ -163,12 +178,13 @@ export function DragCarousel({ children, label, slideClassName, gutter = 7, tone
         onDragStart={(event) => event.preventDefault()}
         onScroll={measure}
         className={cn(
-          "flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:data-[scrollable=true]:cursor-grab data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none focus-visible:outline-2 focus-visible:outline-offset-4",
+          "flex touch-pan-y snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:data-[scrollable=true]:cursor-grab data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none focus-visible:outline-2 focus-visible:outline-offset-4",
           GUTTERS[gutter].list,
         )}
       >
         {slides.map((slide, index) => (
-          <li key={index} className={cn("shrink-0 snap-start", GUTTERS[gutter].slide, slideClassName)}>
+          // snap-always: a touch swipe stops at the next card (one card per swipe, no flying to the end).
+          <li key={index} className={cn("shrink-0 snap-start snap-always", GUTTERS[gutter].slide, slideClassName)}>
             {slide}
           </li>
         ))}
