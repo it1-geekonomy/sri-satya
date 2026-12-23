@@ -16,10 +16,10 @@ export const BLOGS_BANNER = {
 
 /**
  * How many blogs load at a time (first view, and each next page), by screen — full rows on every screen:
- * phone 1 per row → 4 · tablet 2 per row → 6 (3 rows) · desktop 3 per row → 9 (Figma 3 × 3).
+ * phone 1 per row → 4 · tablet 2 per row → 6 (3 rows) · desktop 3 per row → 12 (4 rows).
  * Chosen once when the page opens (same breakpoints as the blogs grid: sm = 640px, xl = 1280px).
  */
-export const BLOGS_PAGE_SIZES = { mobile: 4, tablet: 6, desktop: 9 } as const;
+export const BLOGS_PAGE_SIZES = { mobile: 4, tablet: 6, desktop: 12 } as const;
 
 /**
  * After each "Load more" click, this many more pages load by scrolling; then the button comes back
