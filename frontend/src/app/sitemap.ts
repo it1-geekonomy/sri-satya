@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
-import { getPublicPage } from "@/lib/api";
-import { STATIC_PAGE_SEO, SERVICE_SLUG_SEO } from "@/shared/constants/seo";
+import { getPublic, getPublicPage } from "@/lib/api";
+import { STATIC_PAGE_SEO } from "@/shared/constants/seo";
 import type { ProjectApiItem } from "@/domains/projects/types";
 import type { BlogApiItem } from "@/domains/blogs/types";
+import type { ApiServiceDropdownItem } from "@/domains/services/api";
 
 function getSiteUrl(): string {
   const raw =
@@ -35,6 +36,16 @@ async function getAllSlugs<T extends { slug: string }>(endpoint: string): Promis
   return slugs;
 }
 
+async function getServiceSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife("minutes");
+
+  const items = await getPublic<ApiServiceDropdownItem[]>("/services/public");
+  return (items ?? [])
+    .map((item) => item.slug?.trim())
+    .filter((slug): slug is string => Boolean(slug));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
 
@@ -44,17 +55,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: entry.path === "/" ? 1 : 0.8,
     })),
-    ...Object.keys(SERVICE_SLUG_SEO).map((slug) => ({
-      url: `${siteUrl}/services/${slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
   ];
 
-  const [projectSlugs, blogSlugs] = await Promise.all([
+  const [serviceSlugs, projectSlugs, blogSlugs] = await Promise.all([
+    getServiceSlugs(),
     getAllSlugs<ProjectApiItem>("/projects/public"),
     getAllSlugs<BlogApiItem>("/blogs/public"),
   ]);
+
+  const serviceRoutes: MetadataRoute.Sitemap = serviceSlugs.map((slug) => ({
+    url: `${siteUrl}/services/${slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
 
   const projectRoutes: MetadataRoute.Sitemap = projectSlugs.map((slug) => ({
     url: `${siteUrl}/our-projects/${slug}`,
@@ -68,5 +81,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...projectRoutes, ...blogRoutes];
+  return [...staticRoutes, ...serviceRoutes, ...projectRoutes, ...blogRoutes];
 }
