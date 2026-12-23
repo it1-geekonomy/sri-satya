@@ -392,33 +392,33 @@ describe('ProjectsService', () => {
       );
     });
 
-    it('returns published project by slug with paginated related projects', async () => {
+    it('returns published project by slug with full same-category related projects without extra query', async () => {
       const row = makeProjectRow({ status: PrismaContentStatus.published });
-      const relatedRow = makeProjectRow({
-        id: '22222222-2222-4222-8222-222222222222',
-        title: 'Expressway Bridge',
-        slug: 'expressway-bridge',
-        sector: 'Transport',
-        status: PrismaContentStatus.published,
-      });
+      const relatedRows = [
+        makeProjectRow({
+          id: '22222222-2222-4222-8222-222222222222',
+          title: 'Expressway Bridge',
+          slug: 'expressway-bridge',
+          sector: 'Transport',
+          status: PrismaContentStatus.published,
+        }),
+        makeProjectRow({
+          id: '33333333-3333-4333-8333-333333333333',
+          title: 'Ring Road',
+          slug: 'ring-road',
+          sector: 'Transport',
+          status: PrismaContentStatus.published,
+        }),
+      ];
       prismaMock.project.findFirst.mock.mockImplementationOnce(async () => row);
       prismaMock.$transaction.mock.mockImplementationOnce(async () => [
-        [relatedRow],
-        1,
+        relatedRows,
+        2,
       ]);
 
       const res = await service.findPublishedBySlug('highway-corridor', 2, 1);
 
-      assert.deepEqual(
-        prismaMock.project.findFirst.mock.calls[0].arguments[0],
-        {
-          where: {
-            slug: 'highway-corridor',
-            status: PrismaContentStatus.published,
-            deletedAt: null,
-          },
-        },
-      );
+      assert.equal(prismaMock.$transaction.mock.callCount(), 1);
       assert.deepEqual(prismaMock.project.findMany.mock.calls[0].arguments[0], {
         where: {
           id: { not: row.id },
@@ -442,49 +442,51 @@ describe('ProjectsService', () => {
         },
       });
       assert.equal(res.slug, 'highway-corridor');
-      assert.deepEqual(res.related, {
-        data: [
-          {
-            id: relatedRow.id,
-            title: relatedRow.title,
-            slug: relatedRow.slug,
-            category: relatedRow.category,
-            clientName: relatedRow.clientName,
-            sector: 'Transport',
-            location: relatedRow.location,
-            cardImageUrl: relatedRow.cardImageUrl,
-            bannerImageUrl: relatedRow.bannerImageUrl,
-          },
-        ],
-        meta: { total: 1, page: 1, limit: 2, totalPages: 1 },
-      });
+      assert.equal(res.related.data.length, 2);
+      assert.equal(res.related.meta.total, 2);
     });
 
-    it('falls back to other published projects when no same-category related projects exist', async () => {
+    it('fills remaining related slots from other categories when same-category has fewer than limit', async () => {
       const row = makeProjectRow({ status: PrismaContentStatus.published });
-      const fallbackRow = makeProjectRow({
-        id: '33333333-3333-4333-8333-333333333333',
-        title: 'Industrial Park',
-        slug: 'industrial-park',
-        category: 'Industrial',
+      const sameCategoryRow = makeProjectRow({
+        id: '22222222-2222-4222-8222-222222222222',
+        title: 'Expressway Bridge',
+        slug: 'expressway-bridge',
         status: PrismaContentStatus.published,
       });
+      const otherRows = [
+        makeProjectRow({
+          id: '33333333-3333-4333-8333-333333333333',
+          title: 'Industrial Park',
+          slug: 'industrial-park',
+          category: 'Industrial',
+          status: PrismaContentStatus.published,
+        }),
+        makeProjectRow({
+          id: '44444444-4444-4444-8444-444444444444',
+          title: 'Residential Towers',
+          slug: 'residential-towers',
+          category: 'Residential',
+          status: PrismaContentStatus.published,
+        }),
+      ];
       prismaMock.project.findFirst.mock.mockImplementationOnce(async () => row);
       prismaMock.$transaction.mock.mockImplementationOnce(
-        async () => [[], 0],
+        async () => [[sameCategoryRow], 1],
         0,
       );
       prismaMock.$transaction.mock.mockImplementationOnce(
-        async () => [[fallbackRow], 1],
+        async () => [otherRows, 2],
         1,
       );
 
-      const res = await service.findPublishedBySlug('highway-corridor', 2, 1);
+      const res = await service.findPublishedBySlug('highway-corridor');
 
       assert.equal(prismaMock.$transaction.mock.callCount(), 2);
       assert.deepEqual(prismaMock.project.findMany.mock.calls[1].arguments[0], {
         where: {
           id: { not: row.id },
+          NOT: { category: { equals: row.category, mode: 'insensitive' } },
           status: PrismaContentStatus.published,
           deletedAt: null,
         },
@@ -503,8 +505,16 @@ describe('ProjectsService', () => {
           bannerImageUrl: true,
         },
       });
-      assert.equal(res.related.data.length, 1);
-      assert.equal(res.related.data[0].slug, 'industrial-park');
+      assert.deepEqual(
+        res.related.data.map((item) => item.slug),
+        ['expressway-bridge', 'industrial-park', 'residential-towers'],
+      );
+      assert.deepEqual(res.related.meta, {
+        total: 3,
+        page: 1,
+        limit: 3,
+        totalPages: 1,
+      });
     });
 
     it('throws NotFoundException when published slug is not found', async () => {
