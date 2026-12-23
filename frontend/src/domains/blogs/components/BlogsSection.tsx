@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import type { PageMeta } from "@/lib/api";
 import { usePagedList } from "@/lib/usePagedList";
 import { getBlogsPage } from "../api";
 import { BLOGS_AUTO_PAGES_PER_CLICK, BLOGS_PAGE_SIZES } from "../data";
@@ -16,16 +17,23 @@ function pageSizeForScreen() {
 }
 const blogKey = (blog: BlogSummary) => blog.slug;
 
+interface BlogsSectionProps {
+  initialData?: { items: BlogSummary[]; meta: PageMeta } | null;
+}
+
 /**
  * Blogs listing: loads the CMS blogs 4 / 6 / 9 at a time (phone / tablet / desktop; each page = one API call).
  * First page + "Load more" → every click loads one more page (no loading by scroll), so the CTA and footer are always reachable.
  * Skeleton cards while loading; hidden when no blog is published or if the first load fails.
  */
-export function BlogsSection() {
+export function BlogsSection({ initialData = null }: BlogsSectionProps) {
   // Picked once when the page opens, so all pages use the same size (page numbers stay correct).
   const [pageSize] = useState(pageSizeForScreen);
   const loadBlogs = useCallback((page: number) => getBlogsPage(page, pageSize), [pageSize]);
-  const list = usePagedList(loadBlogs, blogKey, { autoPagesPerClick: BLOGS_AUTO_PAGES_PER_CLICK });
+  const list = usePagedList(loadBlogs, blogKey, {
+    autoPagesPerClick: BLOGS_AUTO_PAGES_PER_CLICK,
+    initialData,
+  });
   // Nothing published, or the first load failed → no section. While the first page loads → skeleton cards.
   if (list.items.length === 0 && !list.loading) return null;
 
