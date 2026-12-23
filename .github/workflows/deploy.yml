@@ -30,7 +30,7 @@ permissions:
 
 env:
   DEPLOY_BRANCH: ${{ github.ref_name }}
-  PUBLIC_URL: ${{ vars.PUBLIC_URL || 'http://45.74.156.8' }}
+  PUBLIC_URL: ${{ vars.PUBLIC_URL || 'https://srisatya.in' }}
 
 jobs:
   changes:
