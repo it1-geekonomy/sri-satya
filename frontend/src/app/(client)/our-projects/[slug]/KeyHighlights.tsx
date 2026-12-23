@@ -42,7 +42,7 @@ export default function KeyHighlights({
           {items.map((item) => (
             <div
               key={item.label}
-              className="flex flex-col-reverse items-center gap-2 border-t-2 border-[#6B1720] bg-[#F8F4F1] px-6 py-7 text-center md:items-start md:text-left lg:px-7 lg:py-8 xl:px-8 xl:py-9"
+              className="flex flex-col-reverse items-center justify-between gap-2 border-t-2 border-[#6B1720] bg-[#F8F4F1] px-6 py-7 text-center max-sm:mx-auto max-sm:w-full max-sm:max-w-[20rem] md:items-start md:text-left lg:px-7 lg:py-8 xl:px-8 xl:py-9"
             >
               <Typography
                 variant="body-1"

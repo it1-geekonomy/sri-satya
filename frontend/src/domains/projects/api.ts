@@ -1,4 +1,4 @@
-import { API_BASE_URL, getPublicPage, type PageMeta } from "@/lib/api";
+import { API_BASE_URL, getPublicItem, getPublicPage, type PageMeta, type PublicItem } from "@/lib/api";
 import { p, type Project, type ProjectSectionItem } from "@/shared/constants/ourprojecttypes";
 import type { ProjectApiItem, ProjectSummary } from "./types";
 
@@ -17,6 +17,7 @@ export type ApiProject = {
   bannerImageUrl: string | null;
   galleryImages: string[];
   sections: ProjectSectionItem[];
+  related?: ProjectApiItem[] | { data: ProjectApiItem[]; meta?: PageMeta };
 };
 
 /** Backend project → card. Card photo = CMS "Card Image"; older projects without one fall back to the banner image. */
@@ -96,20 +97,33 @@ export async function fetchPublishedProjectBySlug(slug: string): Promise<Project
   }
 }
 
-export async function fetchPublishedProjects(): Promise<Project[]> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/projects/public?limit=50`, {
-      cache: "no-store",
-    });
-    if (!response.ok) return [];
+function mapRelatedProject(item: ProjectApiItem): Project {
+  return {
+    slug: item.slug,
+    title: item.title,
+    subtitle: "",
+    category: item.category,
+    clientName: item.clientName?.trim() || "—",
+    location: item.location?.trim() || "",
+    services: item.category,
+    heroImage: item.bannerImageUrl?.trim() || "",
+    heroImageAlt: item.title,
+    cardImageUrl: item.cardImageUrl?.trim() || item.bannerImageUrl?.trim() || null,
+    content: [],
+    gallery: [],
+  };
+}
 
-    const payload = (await response.json().catch(() => null)) as {
-      data?: unknown;
-    } | null;
-    if (!Array.isArray(payload?.data)) return [];
+export async function getProjectDetail(
+  slug: string,
+): Promise<PublicItem<{ project: Project; related: Project[] }>> {
+  const result = await getPublicItem<ApiProject>(`/projects/public/${encodeURIComponent(slug)}`);
+  if (!result || result === "not-found") return result;
 
-    return (payload.data as ApiProject[]).map(mapApiProjectToProject);
-  } catch {
-    return [];
-  }
+  const project = mapApiProjectToProject(result);
+  const relatedItems = Array.isArray(result.related)
+    ? result.related
+    : (result.related?.data ?? []);
+  const related = relatedItems.map(mapRelatedProject);
+  return { project, related };
 }
