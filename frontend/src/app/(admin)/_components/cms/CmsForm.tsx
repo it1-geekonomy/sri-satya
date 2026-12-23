@@ -680,6 +680,9 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
       if (value && field.minLength && value.length < field.minLength) {
         errors[field.name] = `${field.label} must be at least ${field.minLength} characters.`;
       }
+      if (value && field.maxLength && value.length > field.maxLength) {
+        errors[field.name] = `${field.label} must be at most ${field.maxLength} characters.`;
+      }
     }
     return errors;
   };
@@ -978,6 +981,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   id={`field-${field.name}`}
                   rows={4}
                   disabled={submitting}
+                  maxLength={field.maxLength}
                   placeholder={field.placeholder}
                   value={textValues[field.name] ?? ""}
                   onChange={(e) => {
@@ -1105,6 +1109,7 @@ export function CmsForm({ config, mode, initialRecord }: CmsFormProps) {
                   id={`field-${field.name}`}
                   type={field.type}
                   min={field.min}
+                  maxLength={field.maxLength}
                   step={field.step}
                   disabled={submitting}
                   placeholder={field.placeholder}
