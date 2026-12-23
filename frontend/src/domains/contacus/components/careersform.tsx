@@ -166,7 +166,6 @@ export default function CareersForm() {
     });
 
     const position = (form.elements.namedItem("position") as HTMLInputElement).value.trim();
-    if (!position) next.position = CAREERS_CONTENT.errors.position;
 
     const file = (form.elements.namedItem("resume") as HTMLInputElement).files?.[0];
     if (!file) next.resume = CAREERS_CONTENT.errors.resume;
@@ -234,7 +233,7 @@ export default function CareersForm() {
           />
         ))}
 
-        {/* Position: the applicant types it */}
+        {/* Position: optional, the applicant types it */}
         <div>
           <Typography
             as="label"
@@ -253,33 +252,14 @@ export default function CareersForm() {
             placeholder={CAREERS_CONTENT.positionPlaceholder}
             autoComplete="organization-title"
             maxLength={100}
-            required
-            aria-invalid={errors.position ? true : undefined}
             onChange={() => clear("position")}
-            onBlur={(event: FocusEvent<HTMLInputElement>) => {
-              const error = event.target.value.trim()
-                ? undefined
-                : CAREERS_CONTENT.errors.position;
-              setErrors((prev) => ({ ...prev, position: error }));
-            }}
             className={cn(
               fieldBase,
-              fieldBorder(Boolean(errors.position)),
+              fieldBorder(false),
               "font-55-roman text-[#202020]",
               "placeholder:font-45-light placeholder:tracking-normal placeholder:text-[#626260]",
             )}
           />
-          {errors.position && (
-            <Typography
-              as="p"
-              variant="body-4"
-              role="alert"
-              className={errorClass}
-              style={{ color: CONTACT_ERROR_COLOR }}
-            >
-              {errors.position}
-            </Typography>
-          )}
         </div>
 
         {/* About */}
