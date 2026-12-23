@@ -144,16 +144,49 @@ export class ProjectsService {
       Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100) : 3;
     const safePage = Number.isFinite(page) && page > 0 ? page : 1;
 
-    const related = await this.listProjects(
-      {
-        id: { not: project.id },
-        status: PrismaContentStatus.published,
-        deletedAt: null,
-      },
+    const relatedOrder: Prisma.ProjectOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+    ];
+    const sameCategoryWhere: Prisma.ProjectWhereInput = {
+      id: { not: project.id },
+      category: { equals: project.category, mode: 'insensitive' },
+      status: PrismaContentStatus.published,
+      deletedAt: null,
+    };
+
+    const sameCategory = await this.listProjects(
+      sameCategoryWhere,
       { page: safePage, limit: safeLimit },
-      [{ createdAt: 'desc' }],
+      relatedOrder,
       PUBLIC_PROJECT_LIST_SELECT,
     );
+
+    let related = sameCategory;
+    if (sameCategory.data.length < safeLimit) {
+      const remaining = safeLimit - sameCategory.data.length;
+      const otherSkip = Math.max(
+        0,
+        (safePage - 1) * safeLimit - sameCategory.meta.total,
+      );
+      const others = await this.listProjects(
+        {
+          id: { not: project.id },
+          NOT: { category: { equals: project.category, mode: 'insensitive' } },
+          status: PrismaContentStatus.published,
+          deletedAt: null,
+        },
+        { page: safePage, limit: remaining },
+        relatedOrder,
+        PUBLIC_PROJECT_LIST_SELECT,
+        otherSkip,
+      );
+      related = buildPaginatedResult(
+        [...sameCategory.data, ...others.data],
+        sameCategory.meta.total + others.meta.total,
+        safePage,
+        safeLimit,
+      );
+    }
 
     return {
       ...this.serialize(project),
@@ -337,9 +370,11 @@ export class ProjectsService {
     query: QueryProjectsDto,
     orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ createdAt: 'desc' }],
     select?: Prisma.ProjectSelect,
+    skipOverride?: number,
   ) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
+    const skip = skipOverride ?? (page - 1) * limit;
     const where: Prisma.ProjectWhereInput = { ...baseWhere };
 
     if (query.category?.trim()) {
@@ -360,7 +395,7 @@ export class ProjectsService {
       this.prisma.project.findMany({
         where,
         orderBy,
-        skip: (page - 1) * limit,
+        skip,
         take: limit,
         ...(select ? { select } : {}),
       }),
@@ -437,4 +472,4 @@ export class ProjectsService {
       sections: Array.isArray(project.sections) ? project.sections : [],
     };
   }
-}
+} 
