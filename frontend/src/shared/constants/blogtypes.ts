@@ -1,6 +1,7 @@
 export type BlogContentItem =
   | { type: "paragraph"; text: string }
   | { type: "heading"; level: 2 | 3; text: string }
+  | { type: "html"; html: string }
   | {
       type: "image";
       src: string;
