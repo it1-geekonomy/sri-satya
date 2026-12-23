@@ -19,12 +19,6 @@ export const STATIC_PAGE_SEO = {
     description:
       "Explore projects by Sri Satya Constructions, a Bangalore-based company focused on quality construction, infrastructure and dependable execution.",
   },
-  services: {
-    path: "/services",
-    title: "Construction Services in Bangalore | Sri Satya",
-    description:
-      "Explore construction services in Bangalore by Sri Satya Constructions, including industrial, residential and infrastructure development.",
-  },
   blogs: {
     path: "/blogs",
     title: "Construction Blogs | Sri Satya Bangalore",

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import ServiceDetailPage from "@/domains/services/components/ServiceDetailPage";
 import { getServicePageMetadata } from "@/domains/services/api";
 
@@ -13,6 +14,9 @@ type ServicePageProps = {
 export async function generateMetadata({
   params,
 }: ServicePageProps): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   const { slug } = await params;
   return getServicePageMetadata(slug);
 }
