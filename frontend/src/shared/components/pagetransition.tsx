@@ -231,14 +231,53 @@ export default function PageTransition() {
 
     scan();
 
+    // Safety net: start anything that is on screen but still hidden
+    const catchUp = () => {
+      waiting.forEach((anim, el) => {
+        if (!inView(el)) return;
+        io.unobserve(el);
+        waiting.delete(el);
+        start(anim, 0);
+      });
+    };
+
+    let idle: ReturnType<typeof setTimeout>;
+    const later = () => {
+      clearTimeout(idle);
+      idle = setTimeout(catchUp, 200);
+    };
+
+    // After a width change (Inspect, rotation), measure the slide direction again
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        waiting.forEach((anim, el) => {
+          anim.cancel(); // puts the element back in place so it measures correctly
+          (anim.effect as KeyframeEffect).setKeyframes(frames(dirOf(el), false));
+          anim.pause(); // hidden again, waiting for its turn
+        });
+      }
+      later();
+    };
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", later, { capture: true, passive: true });
+
     const mo = new MutationObserver(scan);
     mo.observe(root, { childList: true, subtree: true });
-    const timer = setTimeout(() => mo.disconnect(), LATE_MS);
+    const timer = setTimeout(() => {
+      mo.disconnect();
+      catchUp();
+    }, LATE_MS);
 
     return () => {
       mo.disconnect();
       io.disconnect();
       clearTimeout(timer);
+      clearTimeout(idle);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", later, { capture: true });
       waiting.forEach((anim) => anim.cancel());
     };
   }, [pathname]);
