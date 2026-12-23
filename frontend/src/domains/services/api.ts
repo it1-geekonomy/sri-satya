@@ -48,6 +48,7 @@ export type ResolvedServiceDetail = {
   imageUrl: string | null;
   imageAlt: string;
   overview: readonly string[];
+  contentHtml: string | null;
   scope: readonly ApiServiceScopeItem[];
   related: readonly RelatedServiceCard[];
 };
@@ -96,6 +97,7 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
   const contentParagraphs = htmlToParagraphs(api.content);
   const shortParagraphs = splitParagraphs(api.shortDescription);
   const overview = contentParagraphs.length > 0 ? contentParagraphs : shortParagraphs;
+  const contentHtml = api.content?.trim() ? api.content : null;
 
   const scope = Array.isArray(api.scopeItems)
     ? api.scopeItems
@@ -128,6 +130,7 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
     imageUrl: api.serviceImageUrl?.trim() || null,
     imageAlt: titleText || "Service image",
     overview,
+    contentHtml,
     scope,
     related,
   };

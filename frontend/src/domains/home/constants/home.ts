@@ -15,7 +15,7 @@ export const HOME_BANNER_CONTENT = {
 } as const;
 
 export const HOME_BANNER_CARD = {
-  portrait: "/homebanner/archiportrait.png",
+  portrait: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797941917387-bv5gl-image-5.webp",
   heading: ["People", "Process", "Performance"],
   description: "Building With Expertise. Delivering With Trust.",
   href: "/about-us",

@@ -1,5 +1,4 @@
 import { getPublicItem, getPublicPage, type PageMeta } from "@/lib/api";
-import { htmlToContent } from "@/lib/htmlToContent";
 import type { Blog } from "@/shared/constants/blogtypes";
 import { BLOGS_BANNER } from "./data";
 import type { BlogApiItem, BlogDetailApiItem, BlogSummary } from "./types";
@@ -73,9 +72,13 @@ export async function getBlogDetail(
 
   // Article = text before the image, the content image, then text after it (same order as the CMS form).
   const content: Blog["content"] = [
-    ...htmlToContent(result.contentBeforeImage),
+    ...(result.contentBeforeImage?.trim()
+      ? [{ type: "html" as const, html: result.contentBeforeImage }]
+      : []),
     ...(result.contentImageUrl ? [{ type: "image" as const, src: result.contentImageUrl, alt: result.title }] : []),
-    ...htmlToContent(result.contentAfterImage),
+    ...(result.contentAfterImage?.trim()
+      ? [{ type: "html" as const, html: result.contentAfterImage }]
+      : []),
   ];
 
   return {
