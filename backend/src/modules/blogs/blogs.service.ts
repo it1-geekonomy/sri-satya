@@ -71,6 +71,8 @@ export class BlogsService {
           contentImageUrl,
           cardImageUrl,
           bannerImageUrl,
+          metaTitle: nullableTrim(dto.metaTitle) ?? null,
+          metaDescription: nullableTrim(dto.metaDescription) ?? null,
           status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
         },
       });
@@ -214,6 +216,12 @@ export class BlogsService {
     }
     if (dto.contentAfterImage !== undefined) {
       data.contentAfterImage = nullableTrim(dto.contentAfterImage);
+    }
+    if (dto.metaTitle !== undefined) {
+      data.metaTitle = nullableTrim(dto.metaTitle);
+    }
+    if (dto.metaDescription !== undefined) {
+      data.metaDescription = nullableTrim(dto.metaDescription);
     }
     if (dto.status !== undefined) {
       data.status = dto.status as PrismaContentStatus;

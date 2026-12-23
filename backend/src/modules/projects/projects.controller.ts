@@ -48,6 +48,8 @@ const PROJECT_FORM_PROPERTIES = {
   location: { type: 'string', example: 'Karnataka, India' },
   serviceScope: { type: 'string', example: 'EPC / Civil Infrastructure' },
   shortDescription: { type: 'string' },
+  metaTitle: { type: 'string' },
+  metaDescription: { type: 'string' },
   cardImage: { type: 'string', format: 'binary' },
   bannerImage: { type: 'string', format: 'binary' },
   galleryImages: {

@@ -9,12 +9,13 @@ import {
   MaxLength,
 } from 'class-validator';
 import { OptionalNullableString } from '../../../common/dto/dto-transforms';
+import { SeoMetaDto } from '../../../common/dto/seo-meta.dto';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
 const trimValue = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
-export class CreateBlogDto {
+export class CreateBlogDto extends SeoMetaDto {
   @ApiProperty({
     example: 'Annual Community Health Camp 2026',
     maxLength: 255,

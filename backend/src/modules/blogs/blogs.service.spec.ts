@@ -63,6 +63,8 @@ describe('BlogsService', () => {
     cardImageUrl: 'https://cdn.example.com/blogs/old-card.webp',
     bannerImageUrl: 'https://cdn.example.com/blogs/old-banner.webp',
     contentImageUrl: 'https://cdn.example.com/blogs/old-content.webp',
+    metaTitle: 'Health Camp Meta Title',
+    metaDescription: 'Health camp meta description',
     status: PrismaContentStatus.draft,
     createdAt: new Date('2026-12-04T10:00:00.000Z'),
     updatedAt: new Date('2026-12-04T10:00:00.000Z'),
@@ -141,15 +143,27 @@ describe('BlogsService', () => {
           title: 'Annual Health Camp!',
           category: 'Healthcare',
           blogDate: '2026-12-04',
+          metaTitle: '  Health Camp SEO Title  ',
+          metaDescription: '  Health camp SEO description  ',
         },
         { cardImage: [sampleCardFile], contentImage: [sampleContentFile] },
       );
 
       const createArg = prismaMock.blog.create.mock.calls[0].arguments[0] as {
-        data: { slug: string; status: PrismaContentStatus };
+        data: {
+          slug: string;
+          status: PrismaContentStatus;
+          metaTitle: string | null;
+          metaDescription: string | null;
+        };
       };
       assert.equal(createArg.data.slug, 'annual-health-camp-2');
       assert.equal(createArg.data.status, PrismaContentStatus.draft);
+      assert.equal(createArg.data.metaTitle, 'Health Camp SEO Title');
+      assert.equal(
+        createArg.data.metaDescription,
+        'Health camp SEO description',
+      );
     });
 
     it('throws ConflictException when explicit slug already exists without uploading files', async () => {

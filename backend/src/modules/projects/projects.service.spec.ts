@@ -30,6 +30,8 @@ const makeProjectRow = (overrides: Record<string, unknown> = {}) => ({
   location: 'Karnataka',
   serviceScope: 'EPC',
   shortDescription: 'Short desc',
+  metaTitle: 'Highway Corridor Meta Title',
+  metaDescription: 'Highway corridor meta description',
   cardImageUrl: 'https://cdn.example.com/projects/cards/card.webp',
   bannerImageUrl: 'https://cdn.example.com/projects/banners/banner.webp',
   galleryImages: ['https://cdn.example.com/projects/gallery/1.webp'],
@@ -174,6 +176,8 @@ describe('ProjectsService', () => {
         {
           title: ' Highway Corridor ',
           category: ' Highways ',
+          metaTitle: ' Highway Meta Title ',
+          metaDescription: ' Highway meta description ',
           status: ContentStatus.PUBLISHED,
         },
         {
@@ -201,6 +205,8 @@ describe('ProjectsService', () => {
       assert.equal(createArg.data.title, 'Highway Corridor');
       assert.equal(createArg.data.slug, 'highway-corridor-2');
       assert.equal(createArg.data.category, 'Highways');
+      assert.equal(createArg.data.metaTitle, 'Highway Meta Title');
+      assert.equal(createArg.data.metaDescription, 'Highway meta description');
       assert.equal('displayOrder' in createArg.data, false);
       assert.equal(createArg.data.status, PrismaContentStatus.published);
       assert.equal(
@@ -648,11 +654,18 @@ describe('ProjectsService', () => {
       });
 
       const dtoFromJsonNull = await pipe.transform(
-        { location: null, clientName: '   ' },
+        {
+          location: null,
+          clientName: '   ',
+          metaTitle: null,
+          metaDescription: 'null',
+        },
         { type: 'body', metatype: UpdateProjectDto },
       );
       assert.equal(dtoFromJsonNull.location, null);
       assert.equal(dtoFromJsonNull.clientName, null);
+      assert.equal(dtoFromJsonNull.metaTitle, null);
+      assert.equal(dtoFromJsonNull.metaDescription, null);
       assert.equal(dtoFromJsonNull.sector, undefined);
 
       const dtoFromMultipartNullString = await pipe.transform(
