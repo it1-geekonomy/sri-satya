@@ -18,11 +18,11 @@ export async function generateMetadata({
   const path = `/our-projects/${slug}`;
   const project = await fetchPublishedProjectSeo(slug);
   if (!project) {
-    return { title: "Project Not Found", alternates: { canonical: path } };
+    return { title: null, description: null, alternates: { canonical: path } };
   }
 
   return {
-    title: { absolute: project.metaTitle?.trim() || project.title },
+    title: project.metaTitle?.trim() ? { absolute: project.metaTitle.trim() } : null,
     description: project.metaDescription?.trim() || null,
     alternates: { canonical: path },
   };
