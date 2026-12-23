@@ -121,7 +121,7 @@ export class ProjectsController {
   })
   @UseInterceptors(
     FileFieldsInterceptor(PROJECT_UPLOAD_FIELDS, {
-      limits: { fileSize: 20 * 1024 * 1024 },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   async create(
@@ -192,7 +192,7 @@ export class ProjectsController {
   })
   @UseInterceptors(
     FileFieldsInterceptor(PROJECT_UPLOAD_FIELDS, {
-      limits: { fileSize: 20 * 1024 * 1024 },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   async update(

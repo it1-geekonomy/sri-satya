@@ -51,7 +51,7 @@ export class ServicesController {
   @ApiBody({ type: CreateServiceMultipartDto })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 20 * 1024 * 1024 },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   @ApiOperation({ summary: 'Create service (admin)' })
@@ -150,7 +150,7 @@ export class ServicesController {
   @ApiBody({ type: UpdateServiceMultipartDto })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 20 * 1024 * 1024 },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   @ApiOperation({ summary: 'Update service (admin)' })
