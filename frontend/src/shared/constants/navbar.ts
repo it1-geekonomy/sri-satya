@@ -14,7 +14,7 @@ export const NAV_LINKS: readonly NavItem[] = [
 ];
 
 export const CTA: NavItem = {
-  label: "Discuss the project",
+  label: "Discuss a project",
   href: "/contact-us",
 };
 
