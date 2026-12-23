@@ -110,7 +110,11 @@ main() {
     wait_for "frontend" 60 compose exec -T frontend node -e "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" || true
   fi
 
-  compose up -d --remove-orphans
+  if [[ "$USE_REGISTRY" == "true" ]]; then
+    compose up -d --no-build --remove-orphans
+  else
+    compose up -d --remove-orphans
+  fi
 
   if [[ "$reload_nginx" == "true" ]]; then
     log "Reloading nginx"
