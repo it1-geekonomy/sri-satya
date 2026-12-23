@@ -20,6 +20,7 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -78,10 +79,22 @@ export class ProjectsController {
 
   @Public()
   @Get('public/:slug')
-  @ApiOperation({ summary: 'Get a published project by slug (public)' })
-  @ApiOkResponse({ description: 'Project details' })
-  async findPublishedBySlug(@Param('slug') slug: string) {
-    const data = await this.projectsService.findPublishedBySlug(slug);
+  @ApiOperation({
+    summary: 'Get a published project by slug with related projects (public)',
+  })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiOkResponse({ description: 'Project details with related projects' })
+  async findPublishedBySlug(
+    @Param('slug') slug: string,
+    @Query('limit') limit?: string,
+    @Query('page') page?: string,
+  ) {
+    const data = await this.projectsService.findPublishedBySlug(
+      slug,
+      limit ? parseInt(limit, 10) : undefined,
+      page ? parseInt(page, 10) : undefined,
+    );
     return {
       statusCode: HttpStatus.OK,
       data,
