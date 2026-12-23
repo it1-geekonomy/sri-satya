@@ -69,8 +69,6 @@ function BlogCard({ post }: { post: HomeBlog }) {
               alt={title}
               fill
               sizes="(min-width: 768px) 40vw, 90vw"
-              // Images from the CMS are full URLs (R2 / CDN), so they skip the Next image optimizer
-              unoptimized={/^https?:\/\//i.test(imageSrc)}
               className="object-cover"
             />
           ) : (

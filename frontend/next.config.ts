@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    formats: ["image/avif", "image/webp"],
     // All images on the Cloudflare R2 CDN: static website images (/website/…)
     // and CMS uploads (/teams/, /certifications/, /clients/, /projects/, /blogs/ …).
     remotePatterns: [

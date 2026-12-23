@@ -69,8 +69,6 @@ function ProjectCardContent({
                 alt={title}
                 fill
                 sizes="(min-width: 1024px) 45vw, (min-width: 768px) 55vw, 90vw"
-                // Images from the CMS are full URLs (R2 / CDN), so they skip the Next image optimizer
-                unoptimized={/^https?:\/\//i.test(imageSrc)}
                 className="object-cover"
               />
             ) : (
