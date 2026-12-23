@@ -45,6 +45,8 @@ const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   resumeUrl: "Resume",
   position: "Position Applying For",
   cardImageUrl: "Card Image",
+  metaTitle: "Meta Title",
+  metaDescription: "Meta Description",
 };
 
 const LINK_KEYS = new Set(["resumeUrl"]);
@@ -213,6 +215,13 @@ export function CmsDetailView({
   const entries = Object.entries(record).filter(
     ([key]) => !HIDDEN_DETAIL_KEYS.has(key),
   );
+  const presentKeys = new Set(entries.map(([key]) => key));
+  for (const field of config.fields) {
+    if (field.type === "file" || field.type === "multifile") continue;
+    if (HIDDEN_DETAIL_KEYS.has(field.name) || presentKeys.has(field.name)) continue;
+    entries.push([field.name, record[field.name]]);
+    presentKeys.add(field.name);
+  }
 
   return (
     <div className="flex flex-col gap-6">
