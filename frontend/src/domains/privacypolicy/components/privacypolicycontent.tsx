@@ -10,11 +10,17 @@ const BODY = "font-45-light text-[#000000]";
 const LABEL = "font-55-roman text-[#000000]";
 const CMS_CONTENT_CLASS = [
   "[&>*+*]:mt-[clamp(12px,1.2vw,20px)]",
+  "[&_h1]:mt-[clamp(24px,2.6vw,48px)] [&_h1]:font-55-roman [&_h1]:text-black",
   "[&_h2]:mt-[clamp(24px,2.6vw,48px)] [&_h2]:font-55-roman [&_h2]:text-black",
   "[&_h3]:mt-[clamp(16px,1.8vw,28px)] [&_h3]:font-55-roman [&_h3]:text-black",
+  "[&_h4]:mt-[clamp(14px,1.5vw,22px)] [&_h4]:font-55-roman [&_h4]:text-black",
   "[&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_li+li]:mt-[0.4em] [&_li]:marker:text-[#6B1720]",
   "[&_blockquote]:border-l-2 [&_blockquote]:border-[#6B1720] [&_blockquote]:pl-[1em] [&_blockquote]:italic",
   "[&_a]:text-[#6B1720] [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:no-underline",
+  "[&_table]:my-[clamp(12px,1.4vw,20px)] [&_table]:w-full [&_table]:min-w-[28rem] [&_table]:border-collapse [&_table]:text-left",
+  "[&_th]:border [&_th]:border-[#d6d6d2] [&_th]:bg-[#fafaf9] [&_th]:px-2.5 [&_th]:py-2 [&_th]:align-top [&_th]:font-55-roman",
+  "[&_td]:border [&_td]:border-[#d6d6d2] [&_td]:px-2.5 [&_td]:py-2 [&_td]:align-top",
+  "overflow-x-auto",
   "[&>:first-child]:mt-0",
 ].join(" ");
 
