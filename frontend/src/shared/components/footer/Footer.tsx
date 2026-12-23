@@ -11,10 +11,9 @@ import {
   LEGAL_LINKS,
   QUICK_LINKS,
   RULER,
-  SERVICE_LINKS,
   SOCIALS,
-  type FooterLink,
 } from "@/shared/constants/footer";
+import { FooterServiceLinks, LinkList } from "./FooterServiceLinks";
 
 
 type FooterColumnProps = {
@@ -33,23 +32,6 @@ function FooterColumn({ title, children, className = "" }: FooterColumnProps) {
       </Typography>
       {children}
     </div>
-  );
-}
-
-function LinkList({ label, links }: { label: string; links: readonly FooterLink[] }) {
-  return (
-    <nav aria-label={label}>
-      <ul className="flex flex-col gap-3.5">
-        {links.map(({ label: text, href }) => (
-          <li key={href}>
-            {/* Links — Helvetica Neue LT Std 45 Light */}
-            <Typography as={Link} href={href} variant="body-2" className="font-45-light! text-[#BFBFBF] transition-colors duration-200 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]">
-              {text}
-            </Typography>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 
@@ -204,7 +186,7 @@ export default function Footer() {
           </FooterColumn>
 
           <FooterColumn title="Our Services">
-            <LinkList label="Our services" links={SERVICE_LINKS} />
+            <FooterServiceLinks />
           </FooterColumn>
 
           <FooterColumn
