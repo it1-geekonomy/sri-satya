@@ -1,12 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata, STATIC_PAGE_SEO } from "@/shared/constants/seo";
 import CTAsection from "@/shared/components/CTAsection";
-
-export const metadata: Metadata = buildPageMetadata(
-  STATIC_PAGE_SEO.home.path,
-  STATIC_PAGE_SEO.home.title,
-  STATIC_PAGE_SEO.home.description,
-);
 import { getHomeBanners } from "@/domains/home/api";
 import Homebanner from "@/domains/home/components/Homebanner";
 import Aboutsection from "@/domains/home/components/aboutsection";
@@ -17,21 +12,31 @@ import OurProjects from "@/domains/home/components/ourProjects";
 import { Certifications } from "@/domains/about/components/Certifications";
 import OurBlogs from "@/domains/home/components/ourBlogs";
 
-export default async function HomePage() {
-  const initialBanners = await getHomeBanners();
+export const metadata: Metadata = buildPageMetadata(
+  STATIC_PAGE_SEO.home.path,
+  STATIC_PAGE_SEO.home.title,
+  STATIC_PAGE_SEO.home.description,
+);
 
+async function HomeBannerSection() {
+  const initialBanners = await getHomeBanners();
+  return <Homebanner initialSlides={initialBanners} />;
+}
+
+export default function HomePage() {
   return (
     <>
-      <Homebanner initialSlides={initialBanners} />
-    <Aboutsection />
-    <OurClients />
-    <OurServices />
-    <OurProcess />
-    <OurProjects />
-    <Certifications />
-    <OurBlogs />
-    <CTAsection />
+      <Suspense fallback={<Homebanner initialSlides={[]} />}>
+        <HomeBannerSection />
+      </Suspense>
+      <Aboutsection />
+      <OurClients />
+      <OurServices />
+      <OurProcess />
+      <OurProjects />
+      <Certifications />
+      <OurBlogs />
+      <CTAsection />
     </>
   );
 }
-  
