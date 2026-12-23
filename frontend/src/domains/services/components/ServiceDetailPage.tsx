@@ -1,20 +1,31 @@
-import { Suspense } from "react";
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Typography } from "@/lib/Typography";
+import { useDetail } from "@/lib/useDetail";
 import CtaSection from "@/shared/components/CTAsection";
 import { Container } from "@/shared/components/container/Container";
+import { DetailStatus } from "@/shared/components/detail-status/DetailStatus";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
 import { CmsRichContent } from "@/shared/components/cms-rich-content/CmsRichContent";
 import { fetchPublishedServiceBySlug } from "../api";
+import { getServiceDetail } from "../api";
+export default function ServiceDetailPage({ slug }: { slug: string }) {
+  const { state, retry } = useDetail(slug, getServiceDetail);
 
-async function ServiceDetailContent({ slug }: { slug: string }) {
-  const service = await fetchPublishedServiceBySlug(slug);
-  if (!service) {
-    notFound();
+  if (state.status === "not-found") notFound();
+  if (state.status !== "ready") {
+    return (
+      <>
+        <DetailStatus status={state.status} onRetry={retry} />
+        <CtaSection />
+      </>
+    );
   }
 
+  const service = state.data;
   const related = service.related;
 
   return (
@@ -108,13 +119,5 @@ async function ServiceDetailContent({ slug }: { slug: string }) {
       </article>
       <CtaSection />
     </>
-  );
-}
-
-export default function ServiceDetailPage({ slug }: { slug: string }) {
-  return (
-    <Suspense fallback={null}>
-      <ServiceDetailContent slug={slug} />
-    </Suspense>
   );
 }
