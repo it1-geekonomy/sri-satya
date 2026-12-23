@@ -1,5 +1,5 @@
-import sanitizeHtml from "sanitize-html";
 import { getApiOrigin } from "@/lib/api";
+import { sanitizeCmsHtml } from "@/lib/cmsHtml";
 
 export const COMPANY = "Sri Satya Constructions";
 
@@ -20,15 +20,6 @@ export type CmsLegalDocument = {
 };
 
 type RawDoc = Record<string, unknown>;
-
-function sanitizeContent(html: string) {
-  return sanitizeHtml(html, {
-    allowedTags: ["h2", "h3", "p", "br", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "blockquote", "a"],
-    allowedAttributes: { a: ["href", "target", "rel"] },
-    allowedSchemes: ["http", "https", "mailto", "tel"],
-    transformTags: { a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }, true) },
-  });
-}
 
 function isPublished(doc: RawDoc) {
   const status = doc.status;
@@ -80,7 +71,7 @@ export async function fetchLegalDocument(kind: LegalKind, signal?: AbortSignal):
         title: String(doc.title ?? ""),
         company: COMPANY,
         updatedAt: String(doc.updatedAt ?? doc.updated_at ?? doc.createdAt ?? "") || undefined,
-        html: sanitizeContent(content),
+        html: sanitizeCmsHtml(content),
       };
     } catch (error) {
       if ((error as Error).name === "AbortError") throw error;
