@@ -437,4 +437,4 @@ export class ProjectsService {
       sections: Array.isArray(project.sections) ? project.sections : [],
     };
   }
-}
+} 
