@@ -7,7 +7,6 @@ import {
   type ChangeEvent,
   type FocusEvent,
   type FormEvent,
-  type KeyboardEvent,
 } from "react";
 import Image from "next/image";
 import { Typography } from "@/lib/Typography";
@@ -39,8 +38,6 @@ type InputElement = HTMLInputElement | HTMLTextAreaElement;
 
 // Careers fields have the same shape as the contact fields, so FormField accepts them.
 const CAREERS_FIELDS = CAREERS_FORM_FIELDS as unknown as readonly Field[];
-const POSITIONS: readonly string[] = CAREERS_CONTENT.positions;
-const OTHER_OPTION: string = CAREERS_CONTENT.otherOption;
 
 const formGrid =
   "mt-[clamp(24px,2.3vw,44px)] grid w-full grid-cols-1 gap-y-[25px] sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-1 lg:gap-x-0";
@@ -71,24 +68,6 @@ function validate(field: Field, value: string): string | undefined {
   return undefined;
 }
 
-function ChevronIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      aria-hidden="true"
-      className={cn(
-        "size-[clamp(16px,1.2vw,22px)] shrink-0 text-[#202020] transition-transform duration-200",
-        open && "rotate-180",
-      )}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
 function TrashIcon() {
   return (
     <svg
@@ -109,183 +88,6 @@ function TrashIcon() {
   );
 }
 
-/* ───────────────────────── Position dropdown ─────────────────────────
-   When "Other" is selected, the trigger itself becomes a text input,
-   so the typed position replaces the word "Other". */
-
-function PositionSelect({
-  value,
-  customValue,
-  onChange,
-  onCustomChange,
-  hasError,
-  hasCustomError,
-}: {
-  value: string;
-  customValue: string;
-  onChange: (value: string) => void;
-  onCustomChange: (value: string) => void;
-  hasError: boolean;
-  hasCustomError: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  const isOther = value === OTHER_OPTION;
-
-  // Close when clicking outside
-  useEffect(() => {
-    if (!open) return;
-
-    const handleOutside = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, [open]);
-
-  const openList = () => {
-    setActive(Math.max(POSITIONS.indexOf(value), 0));
-    setOpen(true);
-  };
-
-  const select = (position: string) => {
-    onChange(position);
-    setOpen(false);
-  };
-
-  // Shared by the dropdown button and the typing input
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape") {
-      setOpen(false);
-      return;
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!open) return openList();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((i) => (i + step + POSITIONS.length) % POSITIONS.length);
-      return;
-    }
-    if (event.key === "Enter" || (event.key === " " && !isOther)) {
-      // Enter inside the input must never submit the form while the list is open
-      if (!isOther || open) event.preventDefault();
-      if (!open) {
-        if (!isOther) openList();
-        return;
-      }
-      if (active >= 0) select(POSITIONS[active]);
-    }
-  };
-
-  const borderClass = hasError
-    ? "border-[#D92D20]"
-    : open
-      ? "border-black"
-      : "border-[#C9C9C5] focus-visible:border-black";
-
-  return (
-    <div ref={rootRef} className="relative">
-      {isOther ? (
-        <div className="relative">
-          <Typography
-            as="input"
-            variant="body"
-            type="text"
-            name="customPosition"
-            id="career-position"
-            value={customValue}
-            placeholder={CAREERS_CONTENT.customPositionPlaceholder}
-            aria-label={CAREERS_CONTENT.customPositionLabel}
-            aria-invalid={hasCustomError ? true : undefined}
-            autoComplete="off"
-            autoFocus
-            onChange={(e: ChangeEvent<HTMLInputElement>) => onCustomChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            className={cn(
-              fieldBase,
-              fieldBorder(hasCustomError),
-              "pr-8 font-55-roman text-[#202020]",
-              "placeholder:font-45-light placeholder:tracking-normal placeholder:text-[#626260]",
-            )}
-          />
-          <button
-            type="button"
-            aria-label={CAREERS_CONTENT.showPositionsLabel}
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            aria-controls="career-position-list"
-            onClick={() => (open ? setOpen(false) : openList())}
-            className="absolute bottom-[9px] right-0 flex h-6 items-center focus:outline-none"
-          >
-            <ChevronIcon open={open} />
-          </button>
-        </div>
-      ) : (
-        <Typography
-          as="button"
-          variant="body"
-          type="button"
-          id="career-position"
-          role="combobox"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls="career-position-list"
-          aria-labelledby="career-position-label"
-          aria-invalid={hasError ? true : undefined}
-          onClick={() => (open ? setOpen(false) : openList())}
-          onKeyDown={handleKeyDown}
-          className={cn(
-            fieldBase,
-            "flex items-center justify-between text-left",
-            borderClass,
-            value ? "font-55-roman text-[#202020]" : "font-45-light text-[#626260]",
-          )}
-        >
-          {value || CAREERS_CONTENT.positionPlaceholder}
-          <ChevronIcon open={open} />
-        </Typography>
-      )}
-
-      {open && (
-        <ul
-          id="career-position-list"
-          role="listbox"
-          aria-labelledby="career-position-label"
-          className="absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden border border-[#E0E0DD] bg-white py-0.5 shadow-lg"
-        >
-          {POSITIONS.map((position, index) => {
-            const isActive = index === active;
-            const isSelected = position === value;
-            return (
-              <Typography
-                key={position}
-                as="li"
-                variant="body-4"
-                role="option"
-                aria-selected={isSelected}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => select(position)}
-                className={cn(
-                  "cursor-pointer px-3 py-1.5 font-45-light leading-5",
-                  isActive
-                    ? "bg-[#772427] text-white"
-                    : isSelected
-                      ? "text-[#772427]"
-                      : "text-[#202020]",
-                )}
-              >
-                {position}
-              </Typography>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 /* ───────────────────────── Careers form (default export) ───────────────────────── */
 
 export default function CareersForm() {
@@ -293,12 +95,8 @@ export default function CareersForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
-  const [position, setPosition] = useState("");
-  const [customPosition, setCustomPosition] = useState("");
   const [fileName, setFileName] = useState("");
   const resumeRef = useRef<HTMLInputElement>(null);
-
-  const isOther = position === OTHER_OPTION;
 
   // Hide the success message after a few seconds
   useEffect(() => {
@@ -316,15 +114,6 @@ export default function CareersForm() {
   const handleBlur = (field: Field) => (event: FocusEvent<InputElement>) => {
     const error = validate(field, event.target.value);
     setErrors((prev) => ({ ...prev, [field.id]: error }));
-  };
-
-  const handlePositionChange = (value: string) => {
-    setPosition(value);
-    clear("position");
-    if (value !== OTHER_OPTION) {
-      setCustomPosition("");
-      clear("customPosition");
-    }
   };
 
   // Accept only PDF / DOC / DOCX up to 5MB. A wrong file is rejected and the input is emptied.
@@ -376,10 +165,8 @@ export default function CareersForm() {
       if (error) next[field.id] = error;
     });
 
+    const position = (form.elements.namedItem("position") as HTMLInputElement).value.trim();
     if (!position) next.position = CAREERS_CONTENT.errors.position;
-    if (isOther && !customPosition.trim()) {
-      next.customPosition = CAREERS_CONTENT.errors.customPosition;
-    }
 
     const file = (form.elements.namedItem("resume") as HTMLInputElement).files?.[0];
     if (!file) next.resume = CAREERS_CONTENT.errors.resume;
@@ -392,7 +179,6 @@ export default function CareersForm() {
     if (Object.keys(next).length > 0 || !file) return;
 
     const { fullName, email, phone, message } = collectLeadFields(form, CAREERS_FIELDS);
-    const finalPosition = isOther ? customPosition.trim() : position;
 
     setSubmitting(true);
     try {
@@ -402,13 +188,11 @@ export default function CareersForm() {
         phone: phone || undefined,
         message,
         inquiryType: "job",
-        position: finalPosition,
+        position,
         cv: file,
       });
 
       form.reset();
-      setPosition("");
-      setCustomPosition("");
       setFileName("");
       setSuccess(true);
     } catch (err) {
@@ -450,30 +234,42 @@ export default function CareersForm() {
           />
         ))}
 
-        {/* Position dropdown (turns into a typing field when "Other" is selected) */}
+        {/* Position: the applicant types it */}
         <div>
           <Typography
             as="label"
             variant="body-2"
-            id="career-position-label"
             htmlFor="career-position"
             className={labelClass}
           >
             {CAREERS_CONTENT.positionLabel}
           </Typography>
-          <PositionSelect
-            value={position}
-            customValue={customPosition}
-            onChange={handlePositionChange}
-            onCustomChange={(value) => {
-              setCustomPosition(value);
-              clear("customPosition");
+          <Typography
+            as="input"
+            variant="body"
+            type="text"
+            id="career-position"
+            name="position"
+            placeholder={CAREERS_CONTENT.positionPlaceholder}
+            autoComplete="organization-title"
+            maxLength={100}
+            required
+            aria-invalid={errors.position ? true : undefined}
+            onChange={() => clear("position")}
+            onBlur={(event: FocusEvent<HTMLInputElement>) => {
+              const error = event.target.value.trim()
+                ? undefined
+                : CAREERS_CONTENT.errors.position;
+              setErrors((prev) => ({ ...prev, position: error }));
             }}
-            hasError={Boolean(errors.position)}
-            hasCustomError={Boolean(errors.customPosition)}
+            className={cn(
+              fieldBase,
+              fieldBorder(Boolean(errors.position)),
+              "font-55-roman text-[#202020]",
+              "placeholder:font-45-light placeholder:tracking-normal placeholder:text-[#626260]",
+            )}
           />
-          <input type="hidden" name="position" value={position} />
-          {(errors.position || errors.customPosition) && (
+          {errors.position && (
             <Typography
               as="p"
               variant="body-4"
@@ -481,7 +277,7 @@ export default function CareersForm() {
               className={errorClass}
               style={{ color: CONTACT_ERROR_COLOR }}
             >
-              {errors.position ?? errors.customPosition}
+              {errors.position}
             </Typography>
           )}
         </div>
