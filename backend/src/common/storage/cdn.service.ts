@@ -21,7 +21,7 @@ const DOCUMENT_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
-const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
 export type CdnFileKind = 'image' | 'document';
@@ -159,11 +159,11 @@ export class CdnService {
 
     if (!IMAGE_TYPES.has(file.mimetype)) {
       throw new BadRequestException(
-        'Only WebP, AVIF, JPEG, or PNG images are allowed (max 20MB).',
+        'Only WebP, AVIF, JPEG, or PNG images are allowed (max 5MB).',
       );
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      throw new BadRequestException('Image must be 20MB or smaller.');
+      throw new BadRequestException('Image must be 5MB or smaller.');
     }
   }
 }
