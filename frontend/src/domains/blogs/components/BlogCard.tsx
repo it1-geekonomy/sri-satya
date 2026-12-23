@@ -35,10 +35,10 @@ export function BlogCard({ blog }: BlogCardProps) {
       </div>
 
       <div className="flex-1 px-5 pt-5 pb-6 lg:px-6 2xl:px-9 2xl:pt-7 2xl:pb-10">
-        <Typography variant="label-3" as="h3" className="font-75-bold tracking-[-0.02em] normal-case text-[#000000]">
+        <Typography variant="body-3" as="h3" className="font-75-bold tracking-[-0.02em] normal-case text-[#000000]">
           {title}
         </Typography>
-        <Typography variant="body-3" as="p" className="mt-2 font-45-light text-[#000000]">
+        <Typography variant="label-3" as="p" className="mt-2 font-45-light text-[#000000] normal-case">
           {shortDescription}
         </Typography>
       </div>
