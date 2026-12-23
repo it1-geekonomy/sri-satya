@@ -128,7 +128,7 @@ export class ProjectsService {
     return this.serialize(await this.findActiveRow(id));
   }
 
-  async findPublishedBySlug(slug: string) {
+  async findPublishedBySlug(slug: string, limit = 3, page = 1) {
     const project = await this.prisma.project.findFirst({
       where: {
         slug,
@@ -139,7 +139,26 @@ export class ProjectsService {
     if (!project) {
       throw new NotFoundException('Project not found');
     }
-    return this.serialize(project);
+
+    const safeLimit =
+      Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100) : 3;
+    const safePage = Number.isFinite(page) && page > 0 ? page : 1;
+
+    const related = await this.listProjects(
+      {
+        id: { not: project.id },
+        status: PrismaContentStatus.published,
+        deletedAt: null,
+      },
+      { page: safePage, limit: safeLimit },
+      [{ createdAt: 'desc' }],
+      PUBLIC_PROJECT_LIST_SELECT,
+    );
+
+    return {
+      ...this.serialize(project),
+      related,
+    };
   }
 
   async update(
