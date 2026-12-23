@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { BlogDetail } from "@/domains/blogs/components/BlogDetail";
 import { blogs } from "@/shared/constants/blogslug";
 import CtaSection from "@/shared/components/CTAsection";
@@ -14,6 +15,9 @@ type BlogPageProps = {
 export async function generateMetadata({
   params,
 }: BlogPageProps): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   const { slug } = await params;
   return {
     title: "Blog",

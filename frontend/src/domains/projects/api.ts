@@ -26,7 +26,6 @@ export async function fetchPublishedProjectSeo(slug: string) {
   try {
     const response = await fetch(
       API_BASE_URL + "/projects/public/" + encodeURIComponent(slug) + "?limit=1&page=1",
-      { cache: "no-store" },
     );
     if (!response.ok) return null;
     const payload = (await response.json()) as { data?: ApiProject };
