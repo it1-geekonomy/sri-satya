@@ -266,7 +266,7 @@ describe('BlogsService', () => {
       });
     });
 
-    it('findAllPublic enforces deletedAt=null and status=published', async () => {
+    it('findAllPublic enforces deletedAt=null, status=published, and selects card summary fields only', async () => {
       await service.findAllPublic({
         includeDeleted: true,
         onlyDeleted: true,
@@ -283,6 +283,17 @@ describe('BlogsService', () => {
         orderBy: [{ blogDate: 'desc' }, { createdAt: 'desc' }],
         skip: 0,
         take: 20,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          category: true,
+          blogDate: true,
+          shortDescription: true,
+          cardImageUrl: true,
+          bannerImageUrl: true,
+          contentImageUrl: true,
+        },
       });
     });
   });
@@ -290,9 +301,15 @@ describe('BlogsService', () => {
   describe('findPublishedBySlugWithRelated & findOne', () => {
     it('findPublishedBySlugWithRelated returns blog with paginated related blogs or throws NotFoundException', async () => {
       const relatedBlog = {
-        ...baseBlog,
         id: '22222222-2222-4222-8222-222222222222',
         slug: 'related-camp',
+        title: baseBlog.title,
+        category: baseBlog.category,
+        blogDate: baseBlog.blogDate,
+        shortDescription: baseBlog.shortDescription,
+        cardImageUrl: baseBlog.cardImageUrl,
+        bannerImageUrl: baseBlog.bannerImageUrl,
+        contentImageUrl: baseBlog.contentImageUrl,
       };
       prismaMock.blog.findFirst.mock.mockImplementation(async () => baseBlog);
       prismaMock.blog.findMany.mock.mockImplementation(async () => [
@@ -306,10 +323,29 @@ describe('BlogsService', () => {
         1,
       );
       assert.equal(found.id, baseBlog.id);
+      assert.equal(found.contentBeforeImage, baseBlog.contentBeforeImage);
       assert.deepEqual(found.related, {
         data: [relatedBlog],
         meta: { total: 1, page: 1, limit: 3, totalPages: 1 },
       });
+      assert.deepEqual(
+        (
+          prismaMock.blog.findMany.mock.calls[0].arguments[0] as {
+            select?: unknown;
+          }
+        ).select,
+        {
+          id: true,
+          slug: true,
+          title: true,
+          category: true,
+          blogDate: true,
+          shortDescription: true,
+          cardImageUrl: true,
+          bannerImageUrl: true,
+          contentImageUrl: true,
+        },
+      );
 
       prismaMock.blog.findFirst.mock.mockImplementation(async () => null);
       await assert.rejects(

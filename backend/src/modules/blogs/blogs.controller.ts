@@ -18,6 +18,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
+  ApiOkResponse,
   ApiOperation,
   ApiQuery,
   ApiTags,
@@ -82,7 +83,11 @@ export class BlogsController {
 
   @Public()
   @Get('public')
-  @ApiOperation({ summary: 'List published blogs (public)' })
+  @ApiOperation({ summary: 'List published blogs (public card summary)' })
+  @ApiOkResponse({
+    description:
+      'Paginated published blogs with id, slug, title, category, blogDate, shortDescription, cardImageUrl, bannerImageUrl, contentImageUrl',
+  })
   async findPublished(@Query() query: QueryBlogsDto) {
     const result = await this.blogsService.findAllPublic(query);
     return { statusCode: HttpStatus.OK, ...result };
