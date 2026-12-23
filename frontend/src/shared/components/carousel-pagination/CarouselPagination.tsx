@@ -21,10 +21,10 @@ function getPageTokens(currentPage: number, total: number): PageToken[] {
   }
 
   const anchors = new Set<number>([1, total]);
-  if (currentPage <= 3) {
+  if (currentPage <= 2) {
     anchors.add(2);
     anchors.add(3);
-  } else if (currentPage >= total - 2) {
+  } else if (currentPage >= total - 1) {
     anchors.add(total - 2);
     anchors.add(total - 1);
   } else {
@@ -44,7 +44,9 @@ function getPageTokens(currentPage: number, total: number): PageToken[] {
       if (gap >= 10) {
         const mid = Math.floor((prev + num) / 2);
         tokens.push({ id: `ellipsis-${prev}-${mid}` }, mid, { id: `ellipsis-${mid}-${num}` });
-      } else if (gap > 1) {
+      } else if (gap === 2) {
+        tokens.push(prev + 1);
+      } else if (gap > 2) {
         tokens.push({ id: `ellipsis-${prev}-${num}` });
       }
     }
@@ -74,7 +76,9 @@ export default function CarouselPagination({
   onChange,
   counterLabel = "Page",
 }: CarouselPaginationProps) {
-  const currentPage = Math.min(Math.max(current + 1, 1), Math.max(total, 1));
+  if (total <= 1) return <div aria-hidden="true" className="h-3 sm:h-4" />;
+
+  const currentPage = Math.min(Math.max(current + 1, 1), total);
   const tokens = getPageTokens(currentPage, total);
 
   return (

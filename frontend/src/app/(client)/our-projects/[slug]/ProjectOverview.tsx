@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { Typography } from "@/lib/Typography";
 import ProjectDetailSection from "./ProjectDetailSection";
 
@@ -30,11 +29,8 @@ export default function ProjectOverview({
             as="p"
             className="pt-2 flex flex-wrap items-center justify-center gap-x-4.5 gap-y-1 font-65-medium capitalize text-black md:justify-start"
           >
-            {metaItems.map((item, index) => (
-              <Fragment key={item}>
-                {index > 0 && <span aria-hidden="true">/</span>}
-                <span>{item}</span>
-              </Fragment>
+            {metaItems.map((item) => (
+              <span key={item}>{item}</span>
             ))}
           </Typography>
         )}
@@ -45,7 +41,7 @@ export default function ProjectOverview({
           <Typography
             key={index}
             variant="body-2"
-            className="text-left tracking-normal capitalize text-[#2C2C2C] md:text-justify"
+            className="text-left tracking-normal capitalize text-[#2C2C2C] lg:text-justify"
           >
             {paragraph}
           </Typography>

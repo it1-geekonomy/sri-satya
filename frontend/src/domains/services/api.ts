@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL, getPublicItem, type PublicItem } from "@/lib/api";
 import { buildPageMetadata, SERVICE_SLUG_SEO } from "@/shared/constants/seo";
 
 export type ApiServiceDropdownItem = {
@@ -153,6 +153,12 @@ export async function fetchPublishedServiceBySlug(slug: string): Promise<Resolve
   } catch {
     return null;
   }
+}
+
+export async function getServiceDetail(slug: string): Promise<PublicItem<ResolvedServiceDetail>> {
+  const result = await getPublicItem<ApiServiceDetail>(`/services/public/${encodeURIComponent(slug)}`);
+  if (!result || result === "not-found") return result;
+  return mapApiServiceToDetail(result);
 }
 
 export async function getServicePageMetadata(slug: string): Promise<Metadata> {

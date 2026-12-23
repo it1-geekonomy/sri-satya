@@ -13,6 +13,8 @@ export default function ProjectSections({
 }) {
   if (!sections || sections.length === 0) return null;
 
+  const hasContracts = sections.some((section) => /\bcontract\s+\d+/i.test(section.title));
+
   return (
     <>
       {sections.map((section, idx) => {
@@ -52,7 +54,7 @@ export default function ProjectSections({
 
         return (
           <Fragment key={key}>
-            <ProjectSectionDivider />
+            {!hasContracts && <ProjectSectionDivider />}
             <ProjectDetailSection
               heading={section.title}
               headingId={`project-section-${idx}`}
