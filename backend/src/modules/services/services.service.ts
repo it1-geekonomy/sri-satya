@@ -69,6 +69,8 @@ export class ServicesService {
             content: dto.content ?? null,
             scopeItems: serializeScopeItems(dto.scopeItems),
             displayOrder: dto.displayOrder ?? 1,
+            metaTitle: nullableTrim(dto.metaTitle) ?? null,
+            metaDescription: nullableTrim(dto.metaDescription) ?? null,
             status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
           },
         });
@@ -206,6 +208,8 @@ export class ServicesService {
               ? { scopeItems: serializeScopeItems(dto.scopeItems) }
               : {}),
             displayOrder: dto.displayOrder,
+            metaTitle: nullableTrim(dto.metaTitle),
+            metaDescription: nullableTrim(dto.metaDescription),
             status: dto.status as PrismaContentStatus | undefined,
           },
         });

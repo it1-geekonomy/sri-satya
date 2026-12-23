@@ -11,7 +11,6 @@ const RISE = 40;
 const IN_MS = 650;
 const OUT_MS = 350;
 const LATE_MS = 1500;
-const HIDE_MS = 500;
 const SMALL_SCREEN_PX = 1024;
 const MOBILE_PX = 640;
 
@@ -176,7 +175,7 @@ export default function PageTransition() {
       shouldScrollTop = false;
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
-    if (wasFirst && performance.now() > HIDE_MS + 150) return;
+    if (wasFirst) return;
 
     const root = getRoot();
     const seen = new WeakSet<Element>();
@@ -231,14 +230,53 @@ export default function PageTransition() {
 
     scan();
 
+    // Safety net: start anything that is on screen but still hidden
+    const catchUp = () => {
+      waiting.forEach((anim, el) => {
+        if (!inView(el)) return;
+        io.unobserve(el);
+        waiting.delete(el);
+        start(anim, 0);
+      });
+    };
+
+    let idle: ReturnType<typeof setTimeout>;
+    const later = () => {
+      clearTimeout(idle);
+      idle = setTimeout(catchUp, 200);
+    };
+
+    // After a width change (Inspect, rotation), measure the slide direction again
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        waiting.forEach((anim, el) => {
+          anim.cancel(); // puts the element back in place so it measures correctly
+          (anim.effect as KeyframeEffect).setKeyframes(frames(dirOf(el), false));
+          anim.pause(); // hidden again, waiting for its turn
+        });
+      }
+      later();
+    };
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", later, { capture: true, passive: true });
+
     const mo = new MutationObserver(scan);
     mo.observe(root, { childList: true, subtree: true });
-    const timer = setTimeout(() => mo.disconnect(), LATE_MS);
+    const timer = setTimeout(() => {
+      mo.disconnect();
+      catchUp();
+    }, LATE_MS);
 
     return () => {
       mo.disconnect();
       io.disconnect();
       clearTimeout(timer);
+      clearTimeout(idle);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", later, { capture: true });
       waiting.forEach((anim) => anim.cancel());
     };
   }, [pathname]);
@@ -288,10 +326,5 @@ export default function PageTransition() {
     return () => document.removeEventListener("click", onClick, true);
   }, [router]);
 
-  return (
-    <style>{`
-      html:not([data-pt]) main { opacity: 0; animation: pt-failsafe 0s ${HIDE_MS}ms forwards; }
-      @keyframes pt-failsafe { to { opacity: 1; } }
-    `}</style>
-  );
+  return null;
 }

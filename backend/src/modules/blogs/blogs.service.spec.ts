@@ -63,6 +63,8 @@ describe('BlogsService', () => {
     cardImageUrl: 'https://cdn.example.com/blogs/old-card.webp',
     bannerImageUrl: 'https://cdn.example.com/blogs/old-banner.webp',
     contentImageUrl: 'https://cdn.example.com/blogs/old-content.webp',
+    metaTitle: 'Health Camp Meta Title',
+    metaDescription: 'Health camp meta description',
     status: PrismaContentStatus.draft,
     createdAt: new Date('2026-12-04T10:00:00.000Z'),
     updatedAt: new Date('2026-12-04T10:00:00.000Z'),
@@ -141,15 +143,27 @@ describe('BlogsService', () => {
           title: 'Annual Health Camp!',
           category: 'Healthcare',
           blogDate: '2026-12-04',
+          metaTitle: '  Health Camp SEO Title  ',
+          metaDescription: '  Health camp SEO description  ',
         },
         { cardImage: [sampleCardFile], contentImage: [sampleContentFile] },
       );
 
       const createArg = prismaMock.blog.create.mock.calls[0].arguments[0] as {
-        data: { slug: string; status: PrismaContentStatus };
+        data: {
+          slug: string;
+          status: PrismaContentStatus;
+          metaTitle: string | null;
+          metaDescription: string | null;
+        };
       };
       assert.equal(createArg.data.slug, 'annual-health-camp-2');
       assert.equal(createArg.data.status, PrismaContentStatus.draft);
+      assert.equal(createArg.data.metaTitle, 'Health Camp SEO Title');
+      assert.equal(
+        createArg.data.metaDescription,
+        'Health camp SEO description',
+      );
     });
 
     it('throws ConflictException when explicit slug already exists without uploading files', async () => {
@@ -252,7 +266,7 @@ describe('BlogsService', () => {
       });
     });
 
-    it('findAllPublic enforces deletedAt=null and status=published', async () => {
+    it('findAllPublic enforces deletedAt=null, status=published, and selects card summary fields only', async () => {
       await service.findAllPublic({
         includeDeleted: true,
         onlyDeleted: true,
@@ -269,6 +283,17 @@ describe('BlogsService', () => {
         orderBy: [{ blogDate: 'desc' }, { createdAt: 'desc' }],
         skip: 0,
         take: 20,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          category: true,
+          blogDate: true,
+          shortDescription: true,
+          cardImageUrl: true,
+          bannerImageUrl: true,
+          contentImageUrl: true,
+        },
       });
     });
   });
@@ -276,9 +301,15 @@ describe('BlogsService', () => {
   describe('findPublishedBySlugWithRelated & findOne', () => {
     it('findPublishedBySlugWithRelated returns blog with paginated related blogs or throws NotFoundException', async () => {
       const relatedBlog = {
-        ...baseBlog,
         id: '22222222-2222-4222-8222-222222222222',
         slug: 'related-camp',
+        title: baseBlog.title,
+        category: baseBlog.category,
+        blogDate: baseBlog.blogDate,
+        shortDescription: baseBlog.shortDescription,
+        cardImageUrl: baseBlog.cardImageUrl,
+        bannerImageUrl: baseBlog.bannerImageUrl,
+        contentImageUrl: baseBlog.contentImageUrl,
       };
       prismaMock.blog.findFirst.mock.mockImplementation(async () => baseBlog);
       prismaMock.blog.findMany.mock.mockImplementation(async () => [
@@ -292,10 +323,29 @@ describe('BlogsService', () => {
         1,
       );
       assert.equal(found.id, baseBlog.id);
+      assert.equal(found.contentBeforeImage, baseBlog.contentBeforeImage);
       assert.deepEqual(found.related, {
         data: [relatedBlog],
         meta: { total: 1, page: 1, limit: 3, totalPages: 1 },
       });
+      assert.deepEqual(
+        (
+          prismaMock.blog.findMany.mock.calls[0].arguments[0] as {
+            select?: unknown;
+          }
+        ).select,
+        {
+          id: true,
+          slug: true,
+          title: true,
+          category: true,
+          blogDate: true,
+          shortDescription: true,
+          cardImageUrl: true,
+          bannerImageUrl: true,
+          contentImageUrl: true,
+        },
+      );
 
       prismaMock.blog.findFirst.mock.mockImplementation(async () => null);
       await assert.rejects(

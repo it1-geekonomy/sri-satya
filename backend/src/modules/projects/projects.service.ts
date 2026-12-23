@@ -82,6 +82,8 @@ export class ProjectsService {
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
             sections: (dto.sections ?? []) as Prisma.InputJsonValue,
+            metaTitle: nullableTrim(dto.metaTitle) ?? null,
+            metaDescription: nullableTrim(dto.metaDescription) ?? null,
             status,
           },
         });
@@ -226,6 +228,8 @@ export class ProjectsService {
             completionStatus: nullableTrim(dto.completionStatus),
             serviceScope: nullableTrim(dto.serviceScope),
             shortDescription: nullableTrim(dto.shortDescription),
+            metaTitle: nullableTrim(dto.metaTitle),
+            metaDescription: nullableTrim(dto.metaDescription),
             ...(dto.sections !== undefined
               ? { sections: dto.sections as Prisma.InputJsonValue }
               : {}),
@@ -472,4 +476,4 @@ export class ProjectsService {
       sections: Array.isArray(project.sections) ? project.sections : [],
     };
   }
-} 
+}

@@ -46,6 +46,7 @@ export type CmsFieldConfig = {
   readonly previewKey?: string;
   readonly min?: number;
   readonly minLength?: number;
+  readonly maxLength?: number;
   readonly step?: string;
 };
 
@@ -81,6 +82,24 @@ const STATUS_OPTIONS: readonly CmsFieldOption[] = [
   { label: "Draft", value: "draft" },
   { label: "Published", value: "published" },
   { label: "Archived", value: "archived" },
+];
+
+const SEO_META_FIELDS: readonly CmsFieldConfig[] = [
+  {
+    name: "metaTitle",
+    label: "Meta Title",
+    type: "text",
+    maxLength: 255,
+    placeholder: "Page Meta Title | Sri Satya Constructions",
+    helperText: "Optional SEO title for search results. Up to 255 characters.",
+  },
+  {
+    name: "metaDescription",
+    label: "Meta Description",
+    type: "textarea",
+    placeholder: "Concise SEO meta description for search engines.",
+    helperText: "Optional SEO description for search results.",
+  },
 ];
 
 export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
@@ -296,6 +315,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         helperText:
           "Recommended 1400 × 900 px. WebP, AVIF, JPEG, or PNG",
       },
+      ...SEO_META_FIELDS,
     ],
   },
   services: {
@@ -384,6 +404,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         defaultValue: "draft",
         options: STATUS_OPTIONS,
       },
+      ...SEO_META_FIELDS,
     ],
   },
   blogs: {
@@ -488,6 +509,7 @@ export const CMS_MODULES: Record<CmsModuleKey, CmsModuleConfig> = {
         type: "richtext",
         placeholder: "Article body after the content image...",
       },
+      ...SEO_META_FIELDS,
     ],
   },
   clients: {
