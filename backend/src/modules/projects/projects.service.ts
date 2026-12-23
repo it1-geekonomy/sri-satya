@@ -82,6 +82,8 @@ export class ProjectsService {
               media.bannerUrl ?? dto.bannerImageUrl?.trim() ?? null,
             galleryImages: [...(dto.galleryImages ?? []), ...media.galleryUrls],
             sections: (dto.sections ?? []) as Prisma.InputJsonValue,
+            metaTitle: nullableTrim(dto.metaTitle) ?? null,
+            metaDescription: nullableTrim(dto.metaDescription) ?? null,
             status,
           },
         });
@@ -128,7 +130,7 @@ export class ProjectsService {
     return this.serialize(await this.findActiveRow(id));
   }
 
-  async findPublishedBySlug(slug: string) {
+  async findPublishedBySlug(slug: string, limit = 3, page = 1) {
     const project = await this.prisma.project.findFirst({
       where: {
         slug,
@@ -139,7 +141,59 @@ export class ProjectsService {
     if (!project) {
       throw new NotFoundException('Project not found');
     }
-    return this.serialize(project);
+
+    const safeLimit =
+      Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100) : 3;
+    const safePage = Number.isFinite(page) && page > 0 ? page : 1;
+
+    const relatedOrder: Prisma.ProjectOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+    ];
+    const sameCategoryWhere: Prisma.ProjectWhereInput = {
+      id: { not: project.id },
+      category: { equals: project.category, mode: 'insensitive' },
+      status: PrismaContentStatus.published,
+      deletedAt: null,
+    };
+
+    const sameCategory = await this.listProjects(
+      sameCategoryWhere,
+      { page: safePage, limit: safeLimit },
+      relatedOrder,
+      PUBLIC_PROJECT_LIST_SELECT,
+    );
+
+    let related = sameCategory;
+    if (sameCategory.data.length < safeLimit) {
+      const remaining = safeLimit - sameCategory.data.length;
+      const otherSkip = Math.max(
+        0,
+        (safePage - 1) * safeLimit - sameCategory.meta.total,
+      );
+      const others = await this.listProjects(
+        {
+          id: { not: project.id },
+          NOT: { category: { equals: project.category, mode: 'insensitive' } },
+          status: PrismaContentStatus.published,
+          deletedAt: null,
+        },
+        { page: safePage, limit: remaining },
+        relatedOrder,
+        PUBLIC_PROJECT_LIST_SELECT,
+        otherSkip,
+      );
+      related = buildPaginatedResult(
+        [...sameCategory.data, ...others.data],
+        sameCategory.meta.total + others.meta.total,
+        safePage,
+        safeLimit,
+      );
+    }
+
+    return {
+      ...this.serialize(project),
+      related,
+    };
   }
 
   async update(
@@ -174,6 +228,8 @@ export class ProjectsService {
             completionStatus: nullableTrim(dto.completionStatus),
             serviceScope: nullableTrim(dto.serviceScope),
             shortDescription: nullableTrim(dto.shortDescription),
+            metaTitle: nullableTrim(dto.metaTitle),
+            metaDescription: nullableTrim(dto.metaDescription),
             ...(dto.sections !== undefined
               ? { sections: dto.sections as Prisma.InputJsonValue }
               : {}),
@@ -318,9 +374,11 @@ export class ProjectsService {
     query: QueryProjectsDto,
     orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ createdAt: 'desc' }],
     select?: Prisma.ProjectSelect,
+    skipOverride?: number,
   ) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
+    const skip = skipOverride ?? (page - 1) * limit;
     const where: Prisma.ProjectWhereInput = { ...baseWhere };
 
     if (query.category?.trim()) {
@@ -341,7 +399,7 @@ export class ProjectsService {
       this.prisma.project.findMany({
         where,
         orderBy,
-        skip: (page - 1) * limit,
+        skip,
         take: limit,
         ...(select ? { select } : {}),
       }),

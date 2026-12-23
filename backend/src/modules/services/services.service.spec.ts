@@ -54,6 +54,8 @@ describe('ServicesService', () => {
       },
     ],
     displayOrder: 1,
+    metaTitle: 'Industrial Construction Meta Title',
+    metaDescription: 'Industrial construction meta description',
     status: PrismaContentStatus.draft,
     createdAt: new Date('2026-12-08T10:00:00.000Z'),
     updatedAt: new Date('2026-12-08T10:00:00.000Z'),
@@ -388,6 +390,8 @@ describe('ServicesService', () => {
       await service.update(baseService.id, {
         shortDescription: null,
         content: 'null',
+        metaTitle: null,
+        metaDescription: 'null',
       });
 
       const updateArg = prismaMock.service.update.mock.calls[0]
@@ -396,6 +400,8 @@ describe('ServicesService', () => {
       };
       assert.equal(updateArg.data.shortDescription, null);
       assert.equal(updateArg.data.content, null);
+      assert.equal(updateArg.data.metaTitle, null);
+      assert.equal(updateArg.data.metaDescription, null);
       assert.equal(updateArg.data.title, undefined);
     });
   });

@@ -10,6 +10,7 @@ import { CmsStatusBadge, formatCmsDate } from "./CmsStatusBadge";
 import { useCmsDialog } from "./CmsDialogProvider";
 import { CmsPageHeader } from "./CmsPageHeader";
 import { CmsImageLightbox } from "./CmsImageLightbox";
+import { CmsRichContent } from "@/shared/components/cms-rich-content/CmsRichContent";
 
 const IMAGE_KEYS = [
   "bannerImageUrl",
@@ -36,15 +37,6 @@ const RICH_TEXT_KEYS = new Set([
   "contentBeforeImage",
   "contentAfterImage",
 ]);
-
-function sanitizeBasicHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
-    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, "")
-    .replace(/\son\w+="[^"]*"/gi, "")
-    .replace(/\son\w+='[^']*'/gi, "")
-    .replace(/javascript:/gi, "");
-}
 
 const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   createdAt: "Created On",
@@ -337,10 +329,7 @@ export function CmsDetailView({
                 ) : key === "scopeItems" ? (
                   renderScopeItems(value)
                 ) : RICH_TEXT_KEYS.has(key) && typeof value === "string" && value ? (
-                  <div
-                    className="whitespace-normal [&_a]:text-[#6b1720] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#6b1720] [&_blockquote]:pl-3 [&_blockquote]:italic [&_h2]:mt-2 [&_h2]:mb-1 [&_h2]:font-55-roman [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:mb-1 [&_h3]:font-55-roman [&_h3]:text-base [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: sanitizeBasicHtml(value) }}
-                  />
+                  <CmsRichContent html={value} className="whitespace-normal" />
                 ) : key === "sections" && Array.isArray(value) ? (
                   value.length === 0 ? (
                     <span className="text-[#8e8e8e]">—</span>

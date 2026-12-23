@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { getStoredToken } from "../../_lib/auth";
 import { cmsGetById, type CmsRecord } from "../../_lib/cms-api";
 import { CMS_MODULES, type CmsModuleKey } from "../../_constants/cms-modules";
@@ -10,7 +10,10 @@ import { CmsForm } from "./CmsForm";
 import { CmsPageHeader } from "./CmsPageHeader";
 
 export function CmsCreateView({ moduleKey }: { moduleKey: CmsModuleKey }) {
-  return <CmsForm config={CMS_MODULES[moduleKey]} mode="create" />;
+  // Cache Components keeps this page mounted after navigation, so a later
+  // Create click would otherwise reopen the previous draft.
+  const { bfcacheId } = useRouter();
+  return <CmsForm key={bfcacheId} config={CMS_MODULES[moduleKey]} mode="create" />;
 }
 
 function resolveRecordId(id: string | string[] | undefined): string {

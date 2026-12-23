@@ -8,6 +8,7 @@ set -Eeuo pipefail
 APP_DIR="${APP_DIR:-/opt/sri-satya}"
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 REBUILD_ALL="${REBUILD_ALL:-false}"
+USE_REGISTRY="${USE_REGISTRY:-false}"
 BUILD_BACKEND="${BUILD_BACKEND:-}"
 BUILD_FRONTEND="${BUILD_FRONTEND:-}"
 BUILD_NGINX="${BUILD_NGINX:-}"
@@ -85,8 +86,13 @@ main() {
   log "Services to build: ${services[*]:-none}"
 
   for service in "${services[@]}"; do
-    log "Building $service"
-    compose build "$service"
+    if [[ "$USE_REGISTRY" == "true" ]]; then
+      log "Pulling $service from registry"
+      compose pull "$service"
+    else
+      log "Building $service"
+      compose build "$service"
+    fi
   done
 
   log "Starting postgres"
@@ -104,7 +110,11 @@ main() {
     wait_for "frontend" 60 compose exec -T frontend node -e "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" || true
   fi
 
-  compose up -d --remove-orphans
+  if [[ "$USE_REGISTRY" == "true" ]]; then
+    compose up -d --no-build --remove-orphans
+  else
+    compose up -d --remove-orphans
+  fi
 
   if [[ "$reload_nginx" == "true" ]]; then
     log "Reloading nginx"

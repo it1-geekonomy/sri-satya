@@ -1,0 +1,172 @@
+name: Deploy to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to rebuild and deploy
+        type: choice
+        options:
+          - changed
+          - all
+          - frontend
+          - backend
+        default: changed
+      rebuild_all:
+        description: Force rebuild every service (same as service=all)
+        type: boolean
+        default: false
+
+# Never run two deploys at once, and never cancel one halfway through.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DEPLOY_BRANCH: ${{ github.ref_name }}
+  PUBLIC_URL: ${{ vars.PUBLIC_URL || 'http://45.74.156.8' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.calc.outputs.backend }}
+      frontend: ${{ steps.calc.outputs.frontend }}
+      nginx: ${{ steps.calc.outputs.nginx }}
+      owner: ${{ steps.calc.outputs.owner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'frontend/**'
+            nginx:
+              - 'nginx/**'
+      - name: Calculate build targets
+        id: calc
+        run: |
+          CHOICE="${{ inputs.service || 'changed' }}"
+          REBUILD_ALL="${{ inputs.rebuild_all || 'false' }}"
+
+          FILTER_BACKEND="${{ steps.filter.outputs.backend }}"
+          FILTER_FRONTEND="${{ steps.filter.outputs.frontend }}"
+          FILTER_NGINX="${{ steps.filter.outputs.nginx }}"
+
+          BUILD_BACKEND="false"
+          BUILD_FRONTEND="false"
+          BUILD_NGINX="$FILTER_NGINX"
+
+          if [ "$REBUILD_ALL" = "true" ] || [ "$CHOICE" = "all" ]; then
+            BUILD_BACKEND="true"
+            BUILD_FRONTEND="true"
+          elif [ "$CHOICE" = "backend" ]; then
+            BUILD_BACKEND="true"
+          elif [ "$CHOICE" = "frontend" ]; then
+            BUILD_FRONTEND="true"
+          else
+            [ "$FILTER_BACKEND" = "true" ] && BUILD_BACKEND="true"
+            [ "$FILTER_FRONTEND" = "true" ] && BUILD_FRONTEND="true"
+          fi
+
+          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+
+          echo "backend=$BUILD_BACKEND" >> "$GITHUB_OUTPUT"
+          echo "frontend=$BUILD_FRONTEND" >> "$GITHUB_OUTPUT"
+          echo "nginx=$BUILD_NGINX" >> "$GITHUB_OUTPUT"
+          echo "owner=$OWNER" >> "$GITHUB_OUTPUT"
+
+          echo "=== Planned Deployment Targets ==="
+          echo "  Backend:  $BUILD_BACKEND"
+          echo "  Frontend: $BUILD_FRONTEND"
+          echo "  Nginx:    $BUILD_NGINX"
+
+  backend:
+    name: Build & Push Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: ghcr.io/${{ needs.changes.outputs.owner }}/sri-satya-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+  frontend:
+    name: Build & Push Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ghcr.io/${{ needs.changes.outputs.owner }}/sri-satya-frontend:latest
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ env.PUBLIC_URL }}/api
+            NEXT_PUBLIC_SITE_URL=${{ env.PUBLIC_URL }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  deploy:
+    name: Deploy to Server
+    needs: [changes, backend, frontend]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pull & Restart on Server
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          DEPLOY_BRANCH: ${{ env.DEPLOY_BRANCH }}
+          REBUILD_ALL: ${{ inputs.rebuild_all || 'false' }}
+          USE_REGISTRY: "true"
+          GHCR_OWNER: ${{ needs.changes.outputs.owner }}
+          BUILD_BACKEND: ${{ needs.changes.outputs.backend }}
+          BUILD_FRONTEND: ${{ needs.changes.outputs.frontend }}
+          BUILD_NGINX: ${{ needs.changes.outputs.nginx }}
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
+          GIT_FETCH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT || 22 }}
+          command_timeout: 15m
+          envs: DEPLOY_BRANCH,REBUILD_ALL,USE_REGISTRY,GHCR_OWNER,BUILD_BACKEND,BUILD_FRONTEND,BUILD_NGINX,GHCR_ACTOR,GHCR_TOKEN,GIT_FETCH_URL
+          script: |
+            set -e
+            cd /opt/sri-satya
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin
+            GIT_TERMINAL_PROMPT=0 git fetch --quiet "$GIT_FETCH_URL" "+refs/heads/$DEPLOY_BRANCH:refs/remotes/origin/$DEPLOY_BRANCH"
+            git show "origin/$DEPLOY_BRANCH:deploy.sh" > /tmp/sri-satya-deploy.sh
+            bash /tmp/sri-satya-deploy.sh
