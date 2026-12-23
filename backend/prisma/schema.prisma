@@ -96,6 +96,8 @@ model Blog {
   contentImageUrl    String?       @map("content_image_url") @db.Text
   cardImageUrl       String        @map("card_image_url") @db.Text
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
+  metaTitle        String?       @map("meta_title") @db.VarChar(255)
+  metaDescription  String?       @map("meta_description") @db.Text
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -122,6 +124,8 @@ model Project {
   bannerImageUrl   String?       @map("banner_image_url") @db.Text
   galleryImages    Json          @default("[]") @map("gallery_images") @db.JsonB
   sections         Json          @default("[]") @db.JsonB
+  metaTitle        String?       @map("meta_title") @db.VarChar(255)
+  metaDescription  String?       @map("meta_description") @db.Text
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
@@ -204,6 +208,8 @@ model Service {
   content          String?       @db.Text
   scopeItems       Json          @default("[]") @map("scope_items") @db.JsonB
   displayOrder     Int           @default(1) @map("display_order")
+  metaTitle        String?       @map("meta_title") @db.VarChar(255)
+  metaDescription  String?       @map("meta_description") @db.Text
   status           ContentStatus @default(draft)
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz

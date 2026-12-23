@@ -16,6 +16,7 @@ import {
   emptyToUndefined,
   OptionalNullableString,
 } from '../../../common/dto/dto-transforms';
+import { SeoMetaDto } from '../../../common/dto/seo-meta.dto';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
 const trimValue = ({ value }: { value: unknown }) =>
@@ -91,7 +92,7 @@ const parseScopeItems = ({ value }: { value: unknown }) => {
   return parsed.map(parseScopeItemEntry);
 };
 
-export class CreateServiceDto {
+export class CreateServiceDto extends SeoMetaDto {
   @ApiProperty({
     example: 'Industrial Construction',
     description: 'Short service name (distinct from the page display title)',
