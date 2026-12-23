@@ -39,6 +39,7 @@ export type ApiServiceDetail = {
 export type RelatedServiceCard = {
   slug: string;
   titleLines: readonly string[];
+  displayOrder: number;
 };
 
 export type ResolvedServiceDetail = {
@@ -118,6 +119,7 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
     ? api.related.map((item) => ({
         slug: item.slug,
         titleLines: toTitleLines(item.title || item.serviceName),
+        displayOrder: item.displayOrder,
       }))
     : [];
 
@@ -180,7 +182,53 @@ export async function getServicePageMetadata(slug: string): Promise<Metadata> {
   };
 }
 
-export async function fetchPublicServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
+const DROPDOWN_CACHE_KEY = "services-dropdown";
+// The saved list expires so that changes made in the CMS still reach returning visitors.
+const DROPDOWN_CACHE_MS = 60 * 60 * 1000;
+
+let dropdownRequest: Promise<ApiServiceDropdownItem[]> | null = null;
+
+function readDropdownCache(): ApiServiceDropdownItem[] | null {
+  try {
+    const cached = JSON.parse(localStorage.getItem(DROPDOWN_CACHE_KEY) ?? "null") as {
+      savedAt: number;
+      items: ApiServiceDropdownItem[];
+    } | null;
+    if (!cached || !Array.isArray(cached.items) || Date.now() - cached.savedAt > DROPDOWN_CACHE_MS) return null;
+    return cached.items;
+  } catch {
+    return null; // storage blocked or unreadable: ask the API
+  }
+}
+
+function writeDropdownCache(items: ApiServiceDropdownItem[]): void {
+  try {
+    localStorage.setItem(DROPDOWN_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items }));
+  } catch {
+    // storage blocked or full: the list is simply requested again next time
+  }
+}
+
+/**
+ * Published services for menus: the copy saved in the browser, else the API.
+ * An empty or failed answer is not saved, so the next call tries again. Browser only.
+ */
+export function getServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
+  const cached = readDropdownCache();
+  if (cached) return Promise.resolve(cached);
+
+  dropdownRequest ??= fetchPublicServicesDropdown()
+    .then((items) => {
+      if (items.length > 0) writeDropdownCache(items);
+      return items;
+    })
+    .finally(() => {
+      dropdownRequest = null;
+    });
+  return dropdownRequest;
+}
+
+async function fetchPublicServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
   try {
     const response = await fetch(`${API_BASE_URL}/services/public`, {
       cache: "no-store",

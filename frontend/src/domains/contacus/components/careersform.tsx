@@ -378,7 +378,10 @@ export default function CareersForm() {
             aria-busy={submitting}
             className={cn(
               "inline-flex h-[47px] w-fit items-center gap-2.5 border border-black px-4 font-55-roman uppercase text-black",
-              "disabled:cursor-not-allowed disabled:opacity-60",
+              // Burgundy hover
+              "cursor-pointer transition-colors duration-200 hover:border-[#6B1720] hover:bg-[#6B1720] hover:text-white",
+              "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6B1720]",
+              "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-black disabled:hover:bg-transparent disabled:hover:text-black",
             )}
           >
             {submitting ? "Submitting..." : CAREERS_CONTENT.submit}
