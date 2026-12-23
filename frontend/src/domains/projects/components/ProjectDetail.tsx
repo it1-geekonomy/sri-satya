@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { notFound } from "next/navigation";
 import { useDetail } from "@/lib/useDetail";
 import { DetailStatus } from "@/shared/components/detail-status/DetailStatus";
@@ -14,15 +13,10 @@ import { getProjectDetail } from "../api";
 export function ProjectDetail({ slug }: { slug: string }) {
   const { state, retry } = useDetail(slug, getProjectDetail);
 
-  const title = state.status === "ready" ? state.data.project.title : null;
-  useEffect(() => {
-    if (title) document.title = title;
-  }, [title]);
-
   if (state.status === "not-found") notFound();
   if (state.status !== "ready") return <DetailStatus status={state.status} onRetry={retry} />;
 
-  const { project, related } = state.data;
+  const { project, related, relatedMeta } = state.data;
 
   const metaItems = project.services?.trim() ? [project.services.trim()] : [];
 
@@ -46,7 +40,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
       />
       <ProjectSections sections={project.sections} />
       <ProjectGallery project={project} />
-      <RelatedProjectsHeading projects={related} />
+      <RelatedProjectsHeading key={project.slug} slug={project.slug} projects={related} meta={relatedMeta} />
     </>
   );
 }

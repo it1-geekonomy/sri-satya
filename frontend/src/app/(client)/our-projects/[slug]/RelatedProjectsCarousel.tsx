@@ -1,97 +1,165 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import CarouselPagination from "@/shared/components/carousel-pagination/CarouselPagination";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import type { PageMeta } from "@/lib/api";
+import type { Project } from "@/shared/constants/ourprojecttypes";
+import { getRelatedProjectsPage } from "@/domains/projects/api";
+import { ProjectCard } from "@/domains/projects/components/ProjectCard";
+import SwipeCarousel from "@/shared/components/carousel-pagination/SwipeCarousel";
 
-const CARDS_PER_PAGE = 2;
-
-function getPageStep(carousel: HTMLDivElement) {
-  return carousel.clientWidth + (parseFloat(getComputedStyle(carousel).columnGap) || 0);
+function getResponsiveLimit() {
+  return window.matchMedia("(max-width: 767px)").matches ? 1 : 2;
 }
 
-export default function RelatedProjectsCarousel({ children }: { children: ReactNode[] }) {
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const carouselId = useId();
-  const [{ page, pageCount }, setPagination] = useState({ page: 0, pageCount: children.length });
-  const groups = Array.from({ length: Math.ceil(children.length / CARDS_PER_PAGE) }, (_, index) =>
-    children.slice(index * CARDS_PER_PAGE, (index + 1) * CARDS_PER_PAGE),
+function subscribeToBreakpoint(onChange: () => void) {
+  const media = window.matchMedia("(max-width: 767px)");
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function buildInitialPages(initialProjects: Project[], initialMeta: PageMeta): Record<string, Project[]> {
+  const seeded: Record<string, Project[]> = {
+    [`${initialMeta.limit}:${initialMeta.page}`]: initialProjects,
+  };
+  if (initialMeta.limit > 1 && initialMeta.page === 1) {
+    initialProjects.forEach((project, index) => {
+      seeded[`1:${index + 1}`] = [project];
+    });
+  }
+  return seeded;
+}
+
+export default function RelatedProjectsCarousel({
+  slug,
+  initialProjects,
+  initialMeta,
+}: {
+  slug: string;
+  initialProjects: Project[];
+  initialMeta: PageMeta;
+}) {
+  const limit = useSyncExternalStore(subscribeToBreakpoint, getResponsiveLimit, () => initialMeta.limit);
+  const [activePage, setActivePage] = useState(initialMeta.page);
+  const [total, setTotal] = useState(initialMeta.total);
+  const [pagesByKey, setPagesByKey] = useState<Record<string, Project[]>>(() =>
+    buildInitialPages(initialProjects, initialMeta),
+  );
+  const [attempt, setAttempt] = useState(0);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const currentPage = Math.min(activePage, totalPages);
+  const cacheKey = `${limit}:${currentPage}`;
+  const requestKey = `${cacheKey}:${attempt}`;
+  const isLoaded = Boolean(pagesByKey[cacheKey]);
+
+  const fetchPage = useCallback(
+    (pageNum: number, retryAttempt = 0) => {
+      const key = `${limit}:${pageNum}`;
+      if (pagesByKey[key]) return;
+      getRelatedProjectsPage(slug, pageNum, limit).then((next) => {
+        if (next) {
+          setFailedKey(null);
+          setTotal((prev) => Math.max(prev, next.meta.total));
+          setPagesByKey((prev) => ({ ...prev, [`${limit}:${next.meta.page}`]: next.projects }));
+        } else {
+          setFailedKey(`${key}:${retryAttempt}`);
+        }
+      });
+    },
+    [slug, limit, pagesByKey],
   );
 
-  const updatePagination = useCallback(() => {
-    const carousel = carouselRef.current;
-    if (!carousel?.clientWidth) return;
-
-    // Each page holds one card on mobile and a pair from the md breakpoint.
-    const step = getPageStep(carousel);
-    const count = Math.max(1, Math.round((carousel.scrollWidth - carousel.clientWidth) / step) + 1);
-    const current = Math.max(0, Math.min(count - 1, Math.round(carousel.scrollLeft / step)));
-    setPagination((previous) =>
-      previous.page === current && previous.pageCount === count
-        ? previous
-        : { page: current, pageCount: count },
-    );
-  }, []);
-
   useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-
-    const observer = new ResizeObserver(updatePagination);
-    observer.observe(carousel);
-    updatePagination();
-    return () => observer.disconnect();
-  }, [updatePagination, children.length]);
-
-  const changePage = (nextPage: number) => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    carousel.scrollTo({
-      left: nextPage * getPageStep(carousel),
-      behavior,
+    if (isLoaded) return;
+    let active = true;
+    getRelatedProjectsPage(slug, currentPage, limit).then((next) => {
+      if (!active) return;
+      if (next) {
+        setFailedKey(null);
+        setTotal((prev) => Math.max(prev, next.meta.total));
+        setPagesByKey((prev) => ({ ...prev, [`${limit}:${next.meta.page}`]: next.projects }));
+      } else {
+        setFailedKey(requestKey);
+      }
     });
-    document.getElementById("similar-projects")?.scrollIntoView({
-      behavior,
-      block: "start",
-    });
-  };
-
-  if (children.length === 0) return null;
+    return () => {
+      active = false;
+    };
+  }, [slug, currentPage, limit, isLoaded, requestKey]);
 
   return (
-    <div className="pt-3 flex min-w-0 flex-col text-[#171717] md:pt-5 lg:pt-10">
-      <div
-        ref={carouselRef}
-        id={carouselId}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Similar projects"
-        tabIndex={0}
-        onScroll={updatePagination}
-        className="flex w-full snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:overflow-x-hidden sm:overscroll-x-auto"
-      >
-        {groups.map((cards, index) => (
-          <ul key={index} className="contents md:grid md:w-full md:min-w-0 md:shrink-0 md:snap-start md:snap-always md:grid-cols-2 md:gap-7">
-            {cards.map((card, cardIndex) => (
-              <li key={cardIndex} className="w-full min-w-0 shrink-0 snap-start snap-always md:w-auto md:snap-align-none">
-                {card}
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
+    <SwipeCarousel
+      key={limit}
+      ariaLabel="Similar projects"
+      paginationLabel="Similar projects pagination"
+      itemLabel="similar projects"
+      scrollIntoViewId="similar-projects"
+      className="pt-3 flex min-w-0 flex-col text-[#171717] md:pt-5 lg:pt-10"
+      trackClassName="gap-7"
+      paginationClassName="mt-[clamp(24px,2.4vw,40px)]"
+      initialPage={currentPage - 1}
+      initialPageCount={totalPages}
+      onPageChange={(index) => setActivePage(index + 1)}
+      onSwipeIntent={(delta) => {
+        const targetPage = currentPage + delta;
+        if (targetPage >= 1 && targetPage <= totalPages) {
+          fetchPage(targetPage, attempt);
+        }
+      }}
+    >
+      {Array.from({ length: totalPages }, (_, index) => {
+        const pageNum = index + 1;
+        const pageCacheKey = `${limit}:${pageNum}`;
+        const items = pagesByKey[pageCacheKey];
+        const hasError = !items && failedKey === `${pageCacheKey}:${attempt}`;
 
-      <div className="mt-[clamp(24px,2.4vw,40px)]">
-        <CarouselPagination
-          label="Similar projects pagination"
-          itemLabel="similar projects"
-          controlsId={carouselId}
-          current={page}
-          total={pageCount}
-          onChange={changePage}
-        />
-      </div>
-    </div>
+        return (
+          <div key={pageNum} className="w-full min-w-0 shrink-0">
+            {items ? (
+              <ul className="grid grid-cols-1 gap-7 md:grid-cols-2">
+                {items.map((project) => (
+                  <li key={project.slug} className="min-w-0">
+                    <ProjectCard
+                      project={{
+                        slug: project.slug,
+                        title: project.title,
+                        category: project.services ?? "Construction",
+                        clientName: project.clientName,
+                        location: project.location,
+                        cardImageUrl: project.cardImageUrl || project.heroImage || null,
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : hasError ? (
+              <div className="flex min-h-[260px] items-center justify-center border border-[#EAEAEA]">
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => setAttempt((prev) => prev + 1)}
+                >
+                  Retry loading projects
+                </button>
+              </div>
+            ) : (
+              <ul aria-busy="true" className="grid grid-cols-1 gap-7 md:grid-cols-2">
+                {Array.from({ length: limit }, (_, slotIndex) => (
+                  <li key={slotIndex} className="flex flex-col border border-[#DCDCDC] bg-white">
+                    <div className="aspect-16/10 w-full animate-pulse bg-[#F2F2F2]" />
+                    <div className="flex flex-col gap-4 p-5">
+                      <div className="h-6 w-32 animate-pulse bg-[#F2F2F2]" />
+                      <div className="h-7 w-2/3 animate-pulse bg-[#F2F2F2]" />
+                      <div className="mt-2 h-10 w-full animate-pulse bg-[#F2F2F2]" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </SwipeCarousel>
   );
 }

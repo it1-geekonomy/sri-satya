@@ -1,13 +1,15 @@
 import type { Project } from "@/shared/constants/ourprojecttypes";
+import type { PageMeta } from "@/lib/api";
 import { Typography } from "@/lib/Typography";
-import { ProjectCard } from "@/domains/projects/components/ProjectCard";
 import { Container } from "@/shared/components/container/Container";
 import RelatedProjectsCarousel from "./RelatedProjectsCarousel";
 
 export default function RelatedProjectsHeading({
-  projects,
+  projects, slug, meta,
 }: {
   projects: Project[];
+  slug: string;
+  meta: PageMeta;
 }) {
   if (projects.length === 0) return null;
 
@@ -34,21 +36,7 @@ export default function RelatedProjectsHeading({
             Similar Projects
           </Typography>
         </header>
-        <RelatedProjectsCarousel key={projects.map((project) => project.slug).join(",")}>
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.slug}
-              project={{
-                slug: project.slug,
-                title: project.title,
-                category: project.services ?? "Construction",
-                clientName: project.clientName,
-                location: project.location,
-                cardImageUrl: project.cardImageUrl || project.heroImage || null,
-              }}
-            />
-          ))}
-        </RelatedProjectsCarousel>
+        <RelatedProjectsCarousel slug={slug} initialProjects={projects} initialMeta={meta} />
       </Container>
     </section>
   );

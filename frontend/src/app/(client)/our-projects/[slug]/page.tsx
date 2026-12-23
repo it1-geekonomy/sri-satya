@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { fetchPublishedProjectBySlug } from "@/domains/projects/api";
+import { fetchPublishedProjectSeo } from "@/domains/projects/api";
 import { ProjectDetail } from "@/domains/projects/components/ProjectDetail";
 import CTAsection from "@/shared/components/CTAsection";
-import { buildPageMetadata, PROJECT_SLUG_SEO } from "@/shared/constants/seo";
 
 // Wait for the project content without a loading screen.
 export const instant = false;
@@ -17,20 +16,15 @@ export async function generateMetadata({
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
   const path = `/our-projects/${slug}`;
-  const preset = PROJECT_SLUG_SEO[slug];
-  if (preset) {
-    return buildPageMetadata(path, preset.title, preset.description);
-  }
-
-  const project = await fetchPublishedProjectBySlug(slug);
+  const project = await fetchPublishedProjectSeo(slug);
   if (!project) {
     return { title: "Project Not Found", alternates: { canonical: path } };
   }
 
   return {
-    title: project.title,
-    description: `${project.title}. ${project.subtitle}`,
-    alternates: { canonical: `/our-projects/${project.slug}` },
+    title: { absolute: project.metaTitle?.trim() || project.title },
+    description: project.metaDescription?.trim() || null,
+    alternates: { canonical: path },
   };
 }
 
