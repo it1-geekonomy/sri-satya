@@ -13,12 +13,28 @@ export type ApiProject = {
   completionStatus: string | null;
   serviceScope: string | null;
   shortDescription: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   cardImageUrl: string | null;
   bannerImageUrl: string | null;
   galleryImages: string[];
   sections: ProjectSectionItem[];
   related?: ProjectApiItem[] | { data: ProjectApiItem[]; meta?: PageMeta };
 };
+
+export async function fetchPublishedProjectSeo(slug: string) {
+  try {
+    const response = await fetch(
+      API_BASE_URL + "/projects/public/" + encodeURIComponent(slug) + "?limit=1&page=1",
+      { cache: "no-store" },
+    );
+    if (!response.ok) return null;
+    const payload = (await response.json()) as { data?: ApiProject };
+    return payload.data ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** Backend project → card. Card photo = CMS "Card Image"; older projects without one fall back to the banner image. */
 function toProjectSummary(project: ProjectApiItem): ProjectSummary {
@@ -114,10 +130,20 @@ function mapRelatedProject(item: ProjectApiItem): Project {
   };
 }
 
+const RELATED_PROJECT_LIMIT = 3;
+
+function relatedPageMeta(meta: PageMeta, page: number, limit: number): PageMeta {
+  const total = Math.min(meta.total, RELATED_PROJECT_LIMIT);
+  return { total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+}
+
 export async function getProjectDetail(
   slug: string,
-): Promise<PublicItem<{ project: Project; related: Project[] }>> {
-  const result = await getPublicItem<ApiProject>(`/projects/public/${encodeURIComponent(slug)}`);
+): Promise<PublicItem<{ project: Project; related: Project[]; relatedMeta: PageMeta }>> {
+  const limit = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? 1 : 2;
+  const result = await getPublicItem<ApiProject>(
+    "/projects/public/" + encodeURIComponent(slug) + "?limit=" + limit + "&page=1",
+  );
   if (!result || result === "not-found") return result;
 
   const project = mapApiProjectToProject(result);
@@ -125,5 +151,30 @@ export async function getProjectDetail(
     ? result.related
     : (result.related?.data ?? []);
   const related = relatedItems.map(mapRelatedProject);
-  return { project, related };
+  const meta = !Array.isArray(result.related) ? result.related?.meta : undefined;
+  let total = meta?.total ?? related.length;
+  // The detail endpoint can report only the same-category count on a full page.
+  // All other published projects are eligible as fallback related projects.
+  if (meta && total < RELATED_PROJECT_LIMIT) {
+    const published = await getPublicPage<ProjectApiItem>("/projects/public?page=1&limit=1");
+    if (published) total = Math.max(total, published.meta.total - 1);
+  }
+  const relatedMeta = relatedPageMeta({ total, page: 1, limit, totalPages: 1 }, 1, limit);
+  return { project, related, relatedMeta };
+}
+
+export async function getRelatedProjectsPage(slug: string, page: number, limit: number) {
+  const offset = (page - 1) * limit;
+  const remaining = RELATED_PROJECT_LIMIT - offset;
+  if (remaining <= 0) return null;
+  const result = await getPublicItem<ApiProject>(
+    "/projects/public/" + encodeURIComponent(slug) + "?limit=" + limit + "&page=" + page,
+  );
+  if (!result || result === "not-found" || !result.related || Array.isArray(result.related) || !result.related.meta) {
+    return null;
+  }
+  return {
+    projects: result.related.data.slice(0, Math.min(limit, remaining)).map(mapRelatedProject),
+    meta: relatedPageMeta(result.related.meta, page, limit),
+  };
 }

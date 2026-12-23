@@ -28,7 +28,12 @@ export function BlogDetail({ slug }: { slug: string }) {
   const { blog, related } = state.data;
   return (
     <>
-      <PageBanner image={blog.heroImage} alt={blog.heroImageAlt} focus="top" />
+      <PageBanner
+        image={blog.heroImage}
+        alt={blog.heroImageAlt}
+        focus="top"
+        className="aspect-[9/4] sm:aspect-auto sm:h-80 lg:h-110 2xl:h-138"
+      />
       <BlogInfo blog={blog} />
       <RelatedBlogsHeading blogs={related} />
     </>

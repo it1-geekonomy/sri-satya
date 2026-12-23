@@ -16,6 +16,15 @@ import {
 import { FooterServiceLinks, LinkList } from "./FooterServiceLinks";
 
 
+// Same location as the map in MapSection.tsx
+const MAP_ADDRESS =
+  "Sri Satya Constructions, 1st Floor, Sridevi Properties, 372, Major Akshay Girish Kumar Rd, Yelahanka Satellite Town, Yelahanka New Town, Bengaluru, Karnataka 560064";
+
+const MAP = {
+  title: "Sri Satya Constructions location",
+  src: `https://www.google.com/maps?q=${encodeURIComponent(MAP_ADDRESS)}&output=embed`,
+} as const;
+
 type FooterColumnProps = {
   title: string;
   children: ReactNode;
@@ -127,7 +136,6 @@ async function BottomBar() {
   const year = await getCurrentYear();
 
   return (
-    
     <Typography
       as="div"
       variant="body"
@@ -162,8 +170,8 @@ export default function Footer() {
   return (
     <footer className="bg-[#090204] font-[family-name:var(--ff-helvetica-neue)]">
       <div className="pt-[clamp(64px,7.55vw,145px)] pb-[clamp(56px,4.3vw,82px)] px-[clamp(20px,8.036vw_-_34.3px,120px)] max-lg:pt-6 max-lg:pb-4">
-        
-<div className="grid grid-cols-[auto_auto] justify-center gap-x-[clamp(32px,7.589vw_-_45.7px,100px)] gap-y-12 md:grid-cols-3 md:justify-normal lg:grid-cols-[1fr_auto_auto_auto] lg:max-xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)_minmax(0,1.25fr)_minmax(0,1.25fr)] lg:max-xl:gap-x-8">          {/* Brand */}
+        <div className="grid grid-cols-[auto_auto] justify-center gap-x-[clamp(32px,7.589vw_-_45.7px,100px)] gap-y-12 md:grid-cols-3 md:justify-normal lg:grid-cols-[1fr_auto_auto_auto] lg:max-xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)_minmax(0,1.25fr)_minmax(0,1.25fr)] lg:max-xl:gap-x-8">
+          {/* Brand */}
           <div className="col-span-full text-center lg:col-span-1 lg:text-left">
             <Link href="/" aria-label={`${COMPANY_NAME} – Home`} className="inline-block">
               <Image
@@ -194,7 +202,8 @@ export default function Footer() {
             className="col-span-2 justify-self-center md:col-span-1 md:justify-self-stretch"
           >
             {/* Address — Helvetica Neue LT Std 45 Light */}
-<Typography as="address" variant="body-2" className="flex max-w-[420px] flex-col gap-2 not-italic lg:max-w-[clamp(260px,17.857vw_+_77.1px,420px)] lg:max-xl:max-w-none font-45-light! text-[#BFBFBF]">              <p>{CONTACT.address}</p>
+            <Typography as="address" variant="body-2" className="flex max-w-[420px] flex-col gap-2 not-italic lg:max-w-[clamp(260px,17.857vw_+_77.1px,420px)] lg:max-xl:max-w-none font-45-light! text-[#BFBFBF]">
+              <p>{CONTACT.address}</p>
               <a href={CONTACT.phone.href} className="transition-colors duration-200 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D12D3F]">
                 {CONTACT.phone.label}
               </a>
@@ -202,6 +211,19 @@ export default function Footer() {
                 {CONTACT.email.label}
               </a>
             </Typography>
+
+            {/* Map — fills the whole column width */}
+            <div className="mt-5 w-full max-w-[420px] overflow-hidden lg:max-w-[clamp(260px,17.857vw_+_77.1px,420px)] lg:max-xl:max-w-none">
+              <iframe
+                title={MAP.title}
+                src={MAP.src}
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+                className="block border-0"
+                style={{ width: "100%", height: 220 }}
+              />
+            </div>
           </FooterColumn>
         </div>
       </div>
