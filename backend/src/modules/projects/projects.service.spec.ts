@@ -392,11 +392,22 @@ describe('ProjectsService', () => {
       );
     });
 
-    it('returns published project by slug', async () => {
+    it('returns published project by slug with paginated related projects', async () => {
       const row = makeProjectRow({ status: PrismaContentStatus.published });
+      const relatedRow = makeProjectRow({
+        id: '22222222-2222-4222-8222-222222222222',
+        title: 'Expressway Bridge',
+        slug: 'expressway-bridge',
+        sector: 'Transport',
+        status: PrismaContentStatus.published,
+      });
       prismaMock.project.findFirst.mock.mockImplementationOnce(async () => row);
+      prismaMock.$transaction.mock.mockImplementationOnce(async () => [
+        [relatedRow],
+        1,
+      ]);
 
-      const res = await service.findPublishedBySlug('highway-corridor');
+      const res = await service.findPublishedBySlug('highway-corridor', 2, 1);
 
       assert.deepEqual(
         prismaMock.project.findFirst.mock.calls[0].arguments[0],
@@ -408,7 +419,44 @@ describe('ProjectsService', () => {
           },
         },
       );
+      assert.deepEqual(prismaMock.project.findMany.mock.calls[0].arguments[0], {
+        where: {
+          id: { not: row.id },
+          status: PrismaContentStatus.published,
+          deletedAt: null,
+        },
+        orderBy: [{ createdAt: 'desc' }],
+        skip: 0,
+        take: 2,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          category: true,
+          clientName: true,
+          sector: true,
+          location: true,
+          cardImageUrl: true,
+          bannerImageUrl: true,
+        },
+      });
       assert.equal(res.slug, 'highway-corridor');
+      assert.deepEqual(res.related, {
+        data: [
+          {
+            id: relatedRow.id,
+            title: relatedRow.title,
+            slug: relatedRow.slug,
+            category: relatedRow.category,
+            clientName: relatedRow.clientName,
+            sector: 'Transport',
+            location: relatedRow.location,
+            cardImageUrl: relatedRow.cardImageUrl,
+            bannerImageUrl: relatedRow.bannerImageUrl,
+          },
+        ],
+        meta: { total: 1, page: 1, limit: 2, totalPages: 1 },
+      });
     });
 
     it('throws NotFoundException when published slug is not found', async () => {
