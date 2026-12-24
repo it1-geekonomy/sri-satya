@@ -10,8 +10,7 @@ import {
   HOME_SERVICES_PAD_X,
   type HomeService,
 } from "@/domains/home/constants/ourservices";
-import { getServicesDropdown } from "@/domains/services/api";
-import { useApiData } from "@/lib/useApiData";
+import { useServicesDropdown } from "@/domains/services/useServicesDropdown";
 import { resolveServiceHref } from "@/lib/api/serviceSlugs";
 
 /* ───────────────────────────── Icons ───────────────────────────── */
@@ -212,7 +211,7 @@ export default function HomeServices() {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   // Only the slugs come from the CMS; every text and picture below stays as in the constants.
-  const cmsServices = useApiData(getServicesDropdown) ?? [];
+  const cmsServices = useServicesDropdown() ?? [];
 
   const handleListPointerLeave = (event: PointerEvent<HTMLUListElement>) => {
     if (event.pointerType === "mouse") setActiveId(null);
