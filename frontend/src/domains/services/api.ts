@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { API_BASE_URL, getPublicItem, type PublicItem } from "@/lib/api";
+import { getPublic, getPublicItem, resolveApiAssetUrl } from "@/lib/api";
 
 export type ApiServiceDropdownItem = {
   slug: string;
@@ -130,7 +130,9 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
     slug: api.slug,
     title: toTitleLines(titleText),
     summary: api.shortDescription?.trim() || undefined,
-    imageUrl: api.serviceImageUrl?.trim() || null,
+    imageUrl: api.serviceImageUrl?.trim()
+      ? resolveApiAssetUrl(api.serviceImageUrl.trim())
+      : null,
     imageAlt: titleText || "Service image",
     overview,
     contentHtml,
@@ -139,38 +141,30 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
   };
 }
 
-export async function fetchPublishedServiceBySlug(slug: string): Promise<ResolvedServiceDetail | null> {
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/services/public/${encodeURIComponent(slug)}`,
-      { cache: "no-store" },
-    );
-    if (!response.ok) return null;
-
-    const payload = (await response.json().catch(() => null)) as {
-      data?: ApiServiceDetail;
-    } | null;
-    if (!payload?.data) return null;
-
-    return mapApiServiceToDetail(payload.data);
-  } catch {
-    return null;
-  }
-}
-
-export async function getServiceDetail(slug: string): Promise<PublicItem<ResolvedServiceDetail>> {
-  const result = await getPublicItem<ApiServiceDetail>(`/services/public/${encodeURIComponent(slug)}`);
+/**
+ * One published service by slug + related services: /api/services/public/:slug.
+ * "not-found" if there is no published service with that slug, null if the API is down.
+ */
+export async function getServiceDetail(
+  slug: string,
+): Promise<ResolvedServiceDetail | "not-found" | null> {
+  const result = await getPublicItem<ApiServiceDetail>(
+    `/services/public/${encodeURIComponent(slug)}`,
+  );
   if (!result || result === "not-found") return result;
   return mapApiServiceToDetail(result);
 }
 
+/**
+ * SEO for a service details page (runs on the server, in generateMetadata): ONLY the CMS Meta Title / Meta Description.
+ * Not filled in the CMS → not set (no fallback to other fields).
+ */
 export async function getServicePageMetadata(slug: string): Promise<Metadata> {
   const path = `/services/${slug}`;
-  const service = await getPublicItem<ApiServiceDetail>(`/services/public/${encodeURIComponent(slug)}`);
-  if (service === "not-found") {
-    return { title: null, description: null, alternates: { canonical: path } };
-  }
-  if (!service) {
+  const service = await getPublicItem<ApiServiceDetail>(
+    `/services/public/${encodeURIComponent(slug)}`,
+  );
+  if (!service || service === "not-found") {
     return { title: null, description: null, alternates: { canonical: path } };
   }
 
@@ -227,26 +221,16 @@ export function getServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
   return dropdownRequest;
 }
 
+/** Published services for menus: GET /api/services/public. Empty list if the API is down. */
 async function fetchPublicServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/services/public`, {
-      cache: "no-store",
-    });
-    if (!response.ok) return [];
+  const data = await getPublic<ApiServiceDropdownItem[]>("/services/public");
+  if (!Array.isArray(data)) return [];
 
-    const payload = (await response.json().catch(() => null)) as {
-      data?: unknown;
-    } | null;
-    if (!Array.isArray(payload?.data)) return [];
-
-    return (payload.data as ApiServiceDropdownItem[]).filter(
-      (item) =>
-        Boolean(item) &&
-        typeof item.slug === "string" &&
-        item.slug.trim().length > 0 &&
-        (typeof item.serviceName === "string" || typeof item.title === "string"),
-    );
-  } catch {
-    return [];
-  }
+  return data.filter(
+    (item) =>
+      Boolean(item) &&
+      typeof item.slug === "string" &&
+      item.slug.trim().length > 0 &&
+      (typeof item.serviceName === "string" || typeof item.title === "string"),
+  );
 }

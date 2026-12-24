@@ -253,11 +253,11 @@ export default function HomeServices() {
           <ServiceRow
             key={service.id}
             service={service}
-            href={resolveServiceHref(
-              cmsServices,
-              { id: service.id, title: service.title, fallbackHref: service.cta.href },
-              index,
-            )}
+            href={resolveServiceHref(cmsServices, {
+              id: service.id,
+              title: service.title,
+              fallbackHref: service.cta.href,
+            })}
             number={String(index + 1).padStart(2, "0")}
             open={activeId === service.id}
             onOpen={() => setActiveId(service.id)}

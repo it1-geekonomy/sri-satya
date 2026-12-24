@@ -11,20 +11,24 @@ const normalize = (text: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+function hrefForSlug(slug: string): string {
+  return `/services/${encodeURIComponent(slug)}`;
+}
+
 /**
  * Link of a home row: /services/<slug of the CMS service>.
- * The CMS service is found by (1) the same slug as the row id, (2) the same title, (3) the same position in the list.
- * If nothing is found (or the CMS has not answered yet), the row keeps its own link.
+ * Match by the row id, then by the slug already on the row link, then by title.
+ * List position is not used, because a different order would open the wrong service.
  */
 export function resolveServiceHref(
   cmsServices: readonly CmsServiceSlug[],
   row: { id: string; title: string; fallbackHref: string },
-  index: number,
 ): string {
+  const fallbackSlug = row.fallbackHref.replace(/^\/services\//, "");
   const match =
     cmsServices.find((service) => service.slug === row.id) ??
-    cmsServices.find((service) => normalize(service.title) === normalize(row.title)) ??
-    cmsServices[index];
+    cmsServices.find((service) => service.slug === fallbackSlug) ??
+    cmsServices.find((service) => normalize(service.title) === normalize(row.title));
 
-  return match ? `/services/${match.slug}` : row.fallbackHref;
+  return match ? hrefForSlug(match.slug) : row.fallbackHref;
 }
