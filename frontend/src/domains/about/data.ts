@@ -22,7 +22,7 @@ export const WHO_WE_ARE = {
   /** One photo split into three panels: left, centre (taller), right. */
   collage: {
     left: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798028227852-piz9w-rectangle-25-4-.webp", width: 222, height: 472 },
-    center: { src:  "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798028301537-xlu2f-rectangle-17-2-.webp", width: 270, height: 572 },
+    center: { src:   "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798087569825-udmxi-rectangle-17-3-1-.webp", width: 270, height: 572 },
     right: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798028259944-ip3wm-rectangle-26.webp", width: 222, height: 472 },
     alt: "Engineer in a hard hat reviewing building plans at a construction site",
   },
