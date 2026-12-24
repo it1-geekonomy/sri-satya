@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LOGO, SCROLL, SERVICE_ITEMS, type NavItem } from "@/shared/constants/navbar";
-import { getServicesDropdown } from "@/domains/services/api";
-import { useApiData } from "@/lib/useApiData";
+import { useServicesDropdown } from "@/domains/services/useServicesDropdown";
 import { CtaButton, NO_MOTION } from "./NavbarShared";
 import { DesktopNav } from "./NavbarDesktop";
 import { MenuToggle, MobileMenu, useMobileMenu } from "./NavbarMobile";
@@ -56,7 +55,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const scrolledDown = useHideOnScroll();
   const { open, toggle, close } = useMobileMenu(pathname);
-  const apiServices = useApiData(getServicesDropdown);
+  const apiServices = useServicesDropdown();
   const serviceItems: readonly NavItem[] =
     apiServices && apiServices.length > 0
       ? apiServices.map((service) => ({
