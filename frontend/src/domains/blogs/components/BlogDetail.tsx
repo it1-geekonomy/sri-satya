@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { notFound } from "next/navigation";
 import BlogInfo from "@/app/(client)/blogs/[slug]/BlogInfo";
 import RelatedBlogsHeading from "@/app/(client)/blogs/[slug]/RelatedBlogsHeading";
@@ -27,11 +27,6 @@ export function BlogDetail({ slug }: { slug: string }) {
   const load = useCallback((blogSlug: string) => getBlogDetail(blogSlug, relatedLimit), [relatedLimit]);
   const { state, retry } = useDetail(slug, load);
 
-  // Browser tab title = blog title.
-  const title = state.status === "ready" ? state.data.blog.title : null;
-  useEffect(() => {
-    if (title) document.title = title;
-  }, [title]);
 
   if (state.status === "not-found") notFound();
   if (state.status !== "ready") return <DetailStatus status={state.status} onRetry={retry} />;
