@@ -17,6 +17,7 @@ export interface HomeProjectCard {
   category: string; // grey label on the card
   clientName: string;
   location: string;
+  completionStatus: string; // e.g. "Completed" (empty = not shown)
   imageSrc: string | null;
 }
 
@@ -112,6 +113,7 @@ export async function fetchHomeProjects(
         category: pickText(item, CATEGORY_KEYS),
         clientName: pickText(item, CLIENT_KEYS),
         location: pickText(item, LOCATION_KEYS),
+        completionStatus: pickText(item, ["completionStatus"]),
         imageSrc: pickImage(item),
       };
     })
