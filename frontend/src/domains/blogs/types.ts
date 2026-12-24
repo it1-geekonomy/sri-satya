@@ -30,6 +30,9 @@ export type BlogApiItem = {
 
 /** Backend blog from GET /api/blogs/public/:slug: the full article plus related blogs (same category). */
 export type BlogDetailApiItem = BlogApiItem & {
+  /** CMS SEO fields (admin → Blogs). Empty → the page uses the blog title / short description. */
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   contentBeforeImage: string | null;
   contentAfterImage: string | null;
   related?: { data: BlogApiItem[] };

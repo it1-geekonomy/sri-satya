@@ -18,7 +18,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Link
       href={`/our-projects/${slug}`}
-      className="group flex h-full flex-col border border-[#00000070] bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
+      className="group flex h-full w-full min-w-0 flex-col border border-[#00000070] bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6b1720]"
     >
       {/* Card photo, or a grey placeholder while the API does not send an image yet. */}
       <div className="relative aspect-2/1 overflow-hidden bg-[#ebebeb]">

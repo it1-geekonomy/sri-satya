@@ -6,7 +6,7 @@ import CarouselPagination from "./CarouselPagination";
 const SWIPE_THRESHOLD_PX = 35;
 
 function getPageStep(carousel: HTMLDivElement) {
-  return carousel.clientWidth + (parseFloat(getComputedStyle(carousel).columnGap) || 0);
+  return carousel.getBoundingClientRect().width + (parseFloat(getComputedStyle(carousel).columnGap) || 0);
 }
 
 type SwipeCarouselProps = {
@@ -98,11 +98,11 @@ export default function SwipeCarousel({
     setPagination((prev) => (prev.page === nextPage ? prev : { ...prev, page: nextPage }));
     onPageChange?.(nextPage);
     carousel.scrollTo({
-      left: nextPage * getPageStep(carousel),
+      left: nextPage === pageCount - 1 ? carousel.scrollWidth : nextPage * getPageStep(carousel),
       behavior,
     });
     return behavior;
-  }, [onPageChange]);
+  }, [onPageChange, pageCount]);
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     const touch = event.touches[0];

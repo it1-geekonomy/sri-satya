@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
+import { getBlogMeta } from "@/domains/blogs/api";
 import { BlogDetail } from "@/domains/blogs/components/BlogDetail";
 import { blogs } from "@/shared/constants/blogslug";
 import CtaSection from "@/shared/components/CTAsection";
@@ -7,7 +8,6 @@ import CtaSection from "@/shared/components/CTAsection";
 // Wait for the blog content without a loading screen.
 export const instant = false;
 
-// The blog's own title is set in the browser once it loads (see BlogDetail).
 type BlogPageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -19,9 +19,13 @@ export async function generateMetadata({
   cacheLife("minutes");
 
   const { slug } = await params;
+  const path = `/blogs/${slug}`;
+  // SEO only from the CMS (Meta Title / Meta Description). Not filled → not set (no fallback to other fields).
+  const meta = await getBlogMeta(slug);
   return {
-    title: "Blog",
-    alternates: { canonical: `/blogs/${slug}` },
+    ...(meta?.title ? { title: { absolute: meta.title } } : {}),
+    ...(meta?.description ? { description: meta.description } : {}),
+    alternates: { canonical: path },
   };
 }
 
