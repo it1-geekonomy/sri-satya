@@ -27,6 +27,12 @@ export const BLOGS_PAGE_SIZES = { mobile: 4, tablet: 6, desktop: 12 } as const;
  */
 export const BLOGS_AUTO_PAGES_PER_CLICK = 0;
 
+/**
+ * Explore Insights (blog details): how many related blogs to load = how many cards Vikas's carousel shows in one row
+ * (phone 1 · tablet 2 · desktop 3; breakpoints sm = 640px, xl = 1280px). One API call, nothing loaded beyond that.
+ */
+export const BLOG_RELATED_LIMITS = { mobile: 1, tablet: 2, desktop: 3 } as const;
+
 const CONFIDENCE: BlogSummary = {
   slug: "building-with-confidence",
   title: "Building with Confidence: The Importance of Quality Construction",

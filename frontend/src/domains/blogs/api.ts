@@ -34,23 +34,22 @@ export async function getBlogsPage(
   };
 }
 
-/** How many cards "Explore Insights" shows (Figma: 3). */
-const RELATED_COUNT = 3;
-
 /**
- * Explore Insights cards: the backend's same-category blogs first; if fewer than 3,
+ * Explore Insights cards: the backend's same-category blogs first; if fewer than `limit`,
  * fill up with the latest published blogs (Figma mixes categories). Never the current blog, never twice.
+ * `limit` = cards Explore Insights shows in one row on this screen (3 / 2 / 1).
  */
-async function getRelatedBlogs(current: BlogDetailApiItem): Promise<BlogSummary[]> {
+async function getRelatedBlogs(current: BlogDetailApiItem, limit: number): Promise<BlogSummary[]> {
   const sameCategory = (current.related?.data ?? []).map(toBlogSummary);
   const cards = sameCategory.filter((blog): blog is BlogSummary => blog !== null);
-  if (cards.length >= RELATED_COUNT) return cards.slice(0, RELATED_COUNT);
+  if (cards.length >= limit) return cards.slice(0, limit);
 
-  // Only when needed: one extra call for the newest blogs (a few spare, in case some have no image or are already shown).
-  const latest = await getPublicPage<BlogApiItem>(`/blogs/public?page=1&limit=${RELATED_COUNT + 5}`);
+  // Only when needed: one extra call for the newest blogs — the screen's limit (3 / 2 / 1) + 1,
+  // because this list can include the blog being read, which is removed (so a full row still shows).
+  const latest = await getPublicPage<BlogApiItem>(`/blogs/public?page=1&limit=${limit + 1}`);
   const used = new Set([current.slug, ...cards.map((blog) => blog.slug)]);
   for (const item of latest?.data ?? []) {
-    if (cards.length >= RELATED_COUNT) break;
+    if (cards.length >= limit) break;
     const card = toBlogSummary(item);
     if (card && !used.has(card.slug)) {
       cards.push(card);
@@ -61,13 +60,16 @@ async function getRelatedBlogs(current: BlogDetailApiItem): Promise<BlogSummary[
 }
 
 /**
- * One published blog by slug + up to 3 Explore Insights blogs: /api/blogs/public/:slug.
+ * One published blog by slug + up to `relatedLimit` Explore Insights blogs: /api/blogs/public/:slug?limit=N.
  * "not-found" if there is no published blog with that slug, null if the API is down. Browser only.
  */
 export async function getBlogDetail(
   slug: string,
+  relatedLimit: number,
 ): Promise<{ blog: Blog; related: BlogSummary[] } | "not-found" | null> {
-  const result = await getPublicItem<BlogDetailApiItem>(`/blogs/public/${encodeURIComponent(slug)}`);
+  const result = await getPublicItem<BlogDetailApiItem>(
+    `/blogs/public/${encodeURIComponent(slug)}?limit=${relatedLimit}`,
+  );
   if (!result || result === "not-found") return result;
 
   // Article = text before the image, the content image, then text after it (same order as the CMS form).
@@ -91,6 +93,6 @@ export async function getBlogDetail(
       heroImageAlt: "",
       content,
     },
-    related: await getRelatedBlogs(result),
+    related: await getRelatedBlogs(result, relatedLimit),
   };
 }
