@@ -107,9 +107,13 @@ function SlideImage({ src, state, priority }: SlideImageProps) {
 
 type DotsProps = { count: number; active: number; onSelect: (index: number) => void };
 
+/**
+ * Pagination dots. The space between dots comes only from each button's small side padding (no min-width and
+ * no extra flex gap), so the visible gap is about 2 × the padding. Buttons stay 24px tall for an easy tap target.
+ */
 function Dots({ count, active, onSelect }: DotsProps) {
   return (
-    <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-[clamp(4px,0.5vw,10px)] xl:bottom-[1.5%]">
+    <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center xl:bottom-[1.5%]">
       {Array.from({ length: count }, (_, i) => (
         <button
           key={i}
@@ -117,7 +121,7 @@ function Dots({ count, active, onSelect }: DotsProps) {
           onClick={() => onSelect(i)}
           aria-label={`Go to slide ${i + 1} of ${count}`}
           aria-current={i === active ? "true" : undefined}
-          className="group flex min-h-6 min-w-6 items-center justify-center py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="group flex min-h-6 items-center justify-center px-[clamp(2px,0.3vw,5px)] py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <span
             className={`block h-[clamp(3px,0.25vw,5px)] rounded-xl transition-all duration-500 motion-reduce:transition-none ${
@@ -159,7 +163,6 @@ function BannerView({ slides }: { slides: readonly Slide[] }) {
   const { active, prev, goTo } = useCarousel(slides.length, HOME_BANNER_AUTOPLAY_MS);
 
   return (
-    
     <section
       aria-roledescription="carousel"
       aria-label="Featured construction projects"
