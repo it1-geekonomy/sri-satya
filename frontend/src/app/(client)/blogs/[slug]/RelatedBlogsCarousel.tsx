@@ -36,6 +36,7 @@ export default function RelatedBlogsCarousel({ children }: { children: ReactNode
       scrollIntoViewId="explore-insights"
       className="flex min-w-0 flex-col gap-6 pt-3 text-[#171717] md:pt-5 lg:pt-10"
       trackClassName="gap-6 lg:gap-8 2xl:gap-13"
+      paginationClassName={pageCount <= 1 ? "hidden" : undefined}
       initialPageCount={pageCount}
     >
       {groups.map((cards, index) => (
