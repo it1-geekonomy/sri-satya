@@ -30,7 +30,7 @@ export function FooterServiceLinks() {
     services && services.length > 0
       ? services.map((service) => ({
           label: service.serviceName || service.title,
-          href: `/services/${service.slug}`,
+          href: `/services/${encodeURIComponent(service.slug)}`,
         }))
       : SERVICE_LINKS;
 

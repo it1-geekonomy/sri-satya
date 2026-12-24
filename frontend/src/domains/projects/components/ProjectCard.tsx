@@ -13,7 +13,7 @@ type ProjectCardProps = {
  * The whole card is the link. Hovering the card turns "Read more" red (Figma hover variant: #6b1720, white text, no border).
  */
 export function ProjectCard({ project }: ProjectCardProps) {
-  const { slug, title, category, clientName, location, cardImageUrl } = project;
+  const { slug, title, category, clientName, location, completionStatus, cardImageUrl } = project;
 
   return (
     <Link
@@ -31,15 +31,31 @@ export function ProjectCard({ project }: ProjectCardProps) {
             className="object-cover object-top transition-transform duration-1000 ease-out group-hover:scale-108 motion-reduce:transition-none"
           />
         )}
+        {/* Mobile only: Completion Status on the photo, top-right (same style as the blog card's category tag). */}
+        {completionStatus && (
+          <Typography variant="caption-3" as="span" className="absolute top-0 right-0 bg-[#772427] px-2 py-3 font-55-roman tracking-[0.04em] text-[#ffffff] md:hidden">
+            {completionStatus}
+          </Typography>
+        )}
       </div>
 
       {/* Title uses the full card width; only the client/location row shares its line with the button.
           Top part grows (flex-1) so the client/location + button row sits at the bottom of every card. */}
       <div className="flex flex-1 flex-col px-5 pt-6 pb-5 lg:pt-8 lg:pr-6 lg:pl-8 2xl:pt-10 2xl:pb-4 2xl:pl-10">
         <div className="flex-1">
-          <Typography variant="caption-3" as="span" className="inline-flex bg-[#ebebeb] px-4 py-2.5 font-55-roman tracking-[0.04em] text-[#000000] 2xl:px-10">
-            {category}
-          </Typography>
+          {/* Category tag on the left, the CMS "Completion Status" on the right (only when filled; from md — on phones it sits on the photo). */}
+          {/* One line: on tablets (narrow cards) the status tag has less side padding so it fits next to the category;
+              from lg it grows back to the same padding as the category tag. */}
+          <div className="flex items-start justify-between gap-2">
+            <Typography variant="caption-3" as="span" className="inline-flex bg-[#ebebeb] px-4 py-2.5 font-55-roman tracking-[0.04em] text-[#000000] 2xl:px-10">
+              {category}
+            </Typography>
+            {completionStatus && (
+              <Typography variant="caption-3" as="span" className="hidden shrink-0 bg-[#6b1720] px-2 py-2.5 font-55-roman tracking-[0.04em] whitespace-nowrap text-[#ffffff] md:inline-flex lg:px-4 2xl:px-10">
+                {completionStatus}
+              </Typography>
+            )}
+          </div>
 
           {/* text-wrap: fill each line as far as it goes (the variant's text-pretty moves words down early). */}
           <Typography variant="heading-6" as="h3" className="mt-2 font-55-roman uppercase text-wrap text-[#000000]">

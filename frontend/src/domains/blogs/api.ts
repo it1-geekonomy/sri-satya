@@ -35,28 +35,14 @@ export async function getBlogsPage(
 }
 
 /**
- * Explore Insights cards: the backend's same-category blogs first; if fewer than `limit`,
- * fill up with the latest published blogs (Figma mixes categories). Never the current blog, never twice.
- * `limit` = cards Explore Insights shows in one row on this screen (3 / 2 / 1).
+ * Explore Insights cards = the backend's related blogs from the slug call (same category, never the current blog,
+ * published only, newest first), up to `limit` (= cards in one row on this screen: 3 / 2 / 1). No other API call.
  */
-async function getRelatedBlogs(current: BlogDetailApiItem, limit: number): Promise<BlogSummary[]> {
-  const sameCategory = (current.related?.data ?? []).map(toBlogSummary);
-  const cards = sameCategory.filter((blog): blog is BlogSummary => blog !== null);
-  if (cards.length >= limit) return cards.slice(0, limit);
-
-  // Only when needed: one extra call for the newest blogs — the screen's limit (3 / 2 / 1) + 1,
-  // because this list can include the blog being read, which is removed (so a full row still shows).
-  const latest = await getPublicPage<BlogApiItem>(`/blogs/public?page=1&limit=${limit + 1}`);
-  const used = new Set([current.slug, ...cards.map((blog) => blog.slug)]);
-  for (const item of latest?.data ?? []) {
-    if (cards.length >= limit) break;
-    const card = toBlogSummary(item);
-    if (card && !used.has(card.slug)) {
-      cards.push(card);
-      used.add(card.slug);
-    }
-  }
-  return cards;
+function getRelatedBlogs(current: BlogDetailApiItem, limit: number): BlogSummary[] {
+  return (current.related?.data ?? [])
+    .map(toBlogSummary)
+    .filter((blog): blog is BlogSummary => blog !== null)
+    .slice(0, limit);
 }
 
 /**
@@ -93,7 +79,7 @@ export async function getBlogDetail(
       heroImageAlt: "",
       content,
     },
-    related: await getRelatedBlogs(result, relatedLimit),
+    related: getRelatedBlogs(result, relatedLimit),
   };
 }
 

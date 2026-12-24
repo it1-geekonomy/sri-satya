@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,10 +11,19 @@ import { Container } from "@/shared/components/container/Container";
 import { DetailStatus } from "@/shared/components/detail-status/DetailStatus";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
 import { CmsRichContent } from "@/shared/components/cms-rich-content/CmsRichContent";
-import { fetchPublishedServiceBySlug } from "../api";
 import { getServiceDetail } from "../api";
+
+/**
+ * Service detail page content from the CMS (admin → Services).
+ * Loads in the browser from /api/services/public/:slug. A slug with no published service → the Not found page.
+ */
 export default function ServiceDetailPage({ slug }: { slug: string }) {
   const { state, retry } = useDetail(slug, getServiceDetail);
+
+  const title = state.status === "ready" ? state.data.title.join(" ") : null;
+  useEffect(() => {
+    if (title) document.title = title;
+  }, [title]);
 
   if (state.status === "not-found") notFound();
   if (state.status !== "ready") {
@@ -100,7 +110,7 @@ export default function ServiceDetailPage({ slug }: { slug: string }) {
               <Typography as="h2" id="related-services" variant="heading-3" className="mt-2 text-center md:mt-3 md:text-left">Related services</Typography>
               <div className="mt-6 grid gap-4 md:mt-9 md:grid-cols-3 md:gap-6">
                 {related.map((item) => (
-                  <Link key={item.slug} href={`/services/${item.slug}`} className="border border-[#d9d1ce] bg-white px-[1.625rem] py-6 hover:border-[#6b1720] focus-visible:outline-2 focus-visible:outline-[#6b1720]">
+                  <Link key={item.slug} href={`/services/${encodeURIComponent(item.slug)}`} className="border border-[#d9d1ce] bg-white px-[1.625rem] py-6 hover:border-[#6b1720] focus-visible:outline-2 focus-visible:outline-[#6b1720]">
                     <Typography as="span" variant="label-2" className="flex items-center justify-between font-55-roman tracking-[0.06em] text-[#6b1720]">
                       {String(item.displayOrder).padStart(2, "0")}
                       <Image src="/images/services/explore-arrow.svg" width={29} height={32} alt="" />
