@@ -61,7 +61,7 @@ export default function Navbar() {
     apiServices && apiServices.length > 0
       ? apiServices.map((service) => ({
           label: service.serviceName || service.title,
-          href: `/services/${service.slug}`,
+          href: `/services/${encodeURIComponent(service.slug)}`,
         }))
       : SERVICE_ITEMS;
 

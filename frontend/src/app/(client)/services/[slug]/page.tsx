@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import ServiceDetailPage from "@/domains/services/components/ServiceDetailPage";
 import { getServicePageMetadata } from "@/domains/services/api";
 
-// Wait for the service content without a loading screen.
+// The service's own content loads in the browser (see ServiceDetailPage).
 export const instant = false;
 
 type ServicePageProps = {
@@ -17,6 +17,10 @@ export async function generateMetadata({
   return getServicePageMetadata(slug);
 }
 
+/**
+ * Service detail: content comes from the CMS (admin → Services) by slug.
+ * The slug is read here on the server and passed down; the service itself loads in the browser.
+ */
 async function ServiceRouteContent({ params }: ServicePageProps) {
   const { slug } = await params;
   return <ServiceDetailPage slug={slug} />;
