@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { getServicesDropdown } from "@/domains/services/api";
-import { useApiData } from "@/lib/useApiData";
+import { useServicesDropdown } from "@/domains/services/useServicesDropdown";
 import { Typography } from "@/lib/Typography";
 import { SERVICE_LINKS, type FooterLink } from "@/shared/constants/footer";
 
@@ -25,7 +24,7 @@ export function LinkList({ label, links }: { label: string; links: readonly Foot
 
 /** "Our Services" links from the CMS (admin → Services). The fixed links stay if there are none to show. */
 export function FooterServiceLinks() {
-  const services = useApiData(getServicesDropdown);
+  const services = useServicesDropdown();
   const links =
     services && services.length > 0
       ? services.map((service) => ({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import BlogInfo from "@/app/(client)/blogs/[slug]/BlogInfo";
 import RelatedBlogsHeading from "@/app/(client)/blogs/[slug]/RelatedBlogsHeading";
@@ -27,6 +27,22 @@ export function BlogDetail({ slug }: { slug: string }) {
   const load = useCallback((blogSlug: string) => getBlogDetail(blogSlug, relatedLimit), [relatedLimit]);
   const { state, retry } = useDetail(slug, load);
 
+
+  // SEO in the browser: CMS Meta Title / Meta Description, only when filled (otherwise the site default stays).
+  const meta = state.status === "ready" ? state.data.meta : null;
+  useEffect(() => {
+    if (!meta) return;
+    if (meta.title) document.title = meta.title;
+    if (meta.description) {
+      let tag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      if (!tag) {
+        tag = document.createElement("meta");
+        tag.name = "description";
+        document.head.appendChild(tag);
+      }
+      tag.content = meta.description;
+    }
+  }, [meta]);
 
   if (state.status === "not-found") notFound();
   if (state.status !== "ready") return <DetailStatus status={state.status} onRetry={retry} />;
