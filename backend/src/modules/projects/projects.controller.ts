@@ -73,7 +73,7 @@ export class ProjectsController {
   @ApiOperation({ summary: 'List published projects (public)' })
   @ApiOkResponse({
     description:
-      'Paginated published projects with id, title, slug, category, clientName, sector, location, cardImageUrl, bannerImageUrl',
+      'Paginated published projects with id, title, slug, category, clientName, sector, location, completionStatus, cardImageUrl, bannerImageUrl',
   })
   findAllPublished(@Query() query: QueryProjectsDto) {
     return this.projectsService.findAllPublished(query);

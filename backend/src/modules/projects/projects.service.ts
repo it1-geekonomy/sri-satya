@@ -32,6 +32,7 @@ const PUBLIC_PROJECT_LIST_SELECT = {
   clientName: true,
   sector: true,
   location: true,
+  completionStatus: true,
   cardImageUrl: true,
   bannerImageUrl: true,
 } as const;
@@ -416,6 +417,7 @@ export class ProjectsService {
             clientName: item.clientName ?? null,
             sector: item.sector ?? null,
             location: item.location ?? null,
+            completionStatus: item.completionStatus ?? null,
             cardImageUrl: item.cardImageUrl,
             bannerImageUrl: item.bannerImageUrl ?? null,
           }))
