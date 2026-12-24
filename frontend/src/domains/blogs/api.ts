@@ -96,3 +96,16 @@ export async function getBlogDetail(
     related: await getRelatedBlogs(result, relatedLimit),
   };
 }
+
+/**
+ * SEO for a blog details page (runs on the server, in generateMetadata): ONLY the CMS Meta Title / Meta Description.
+ * Each is empty ("") when not filled in the CMS — no fallback to other fields. null if the blog is not found or the API is down.
+ */
+export async function getBlogMeta(slug: string): Promise<{ title: string; description: string } | null> {
+  const blog = await getPublicItem<BlogDetailApiItem>(`/blogs/public/${encodeURIComponent(slug)}?limit=1`);
+  if (!blog || blog === "not-found") return null;
+  return {
+    title: blog.metaTitle?.trim() ?? "",
+    description: blog.metaDescription?.trim() ?? "",
+  };
+}
