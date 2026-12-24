@@ -156,9 +156,8 @@ async function BottomBar() {
       </ul>
 
       <p className="sm:text-right sm:whitespace-nowrap">
-        Designed &amp; Developed By{" "}
-        <a href="https://thegeekonomy.com/" target="_blank" rel="noopener noreferrer" className="hover:underline focus-visible:underline">
-          Geekonomy
+        <a href="https://thegeekonomy.com/" target="_blank" rel="noopener noreferrer nofollow" className="hover:underline focus-visible:underline">
+          Designed &amp; Developed By Geekonomy
         </a>
       </p>
     </Typography>
