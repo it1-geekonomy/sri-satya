@@ -55,7 +55,7 @@ function ProjectCardContent({
   project: HomeProjectCard;
   showReadMore?: boolean;
 }) {
-  const { imageSrc, title, category, clientName, location, slug } = project;
+  const { imageSrc, title, category, clientName, location, completionStatus, slug } = project;
 
   return (
     <div className="flex min-w-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:col-start-1 lg:row-start-1 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)]">
@@ -73,6 +73,16 @@ function ProjectCardContent({
               />
             ) : (
               <div aria-hidden="true" className="absolute inset-0 bg-[#EBEBEB]" />
+            )}
+            {/* Completion status on the image, top-right (all screens) */}
+            {completionStatus && (
+              <Typography
+                as="p"
+                variant="body"
+                className="absolute top-0 right-0 bg-[#6B1720] px-2 py-[clamp(6px,0.6vw,10px)] font-55-roman whitespace-nowrap text-[#FFFFFF] uppercase lg:px-4"
+              >
+                {completionStatus}
+              </Typography>
             )}
           </div>
         </div>
