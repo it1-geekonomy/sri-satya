@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPublic, getPublicItem, resolveApiAssetUrl } from "@/lib/api";
+import { API_BASE_URL, getPublicItem, resolveApiAssetUrl } from "@/lib/api";
 
 export type ApiServiceDropdownItem = {
   slug: string;
@@ -176,61 +176,47 @@ export async function getServicePageMetadata(slug: string): Promise<Metadata> {
 }
 
 const DROPDOWN_CACHE_KEY = "services-dropdown";
-// The saved list expires so that changes made in the CMS still reach returning visitors.
-const DROPDOWN_CACHE_MS = 60 * 60 * 1000;
 
 let dropdownRequest: Promise<ApiServiceDropdownItem[]> | null = null;
 
-function readDropdownCache(): ApiServiceDropdownItem[] | null {
+function forgetSavedDropdown(): void {
   try {
-    const cached = JSON.parse(localStorage.getItem(DROPDOWN_CACHE_KEY) ?? "null") as {
-      savedAt: number;
-      items: ApiServiceDropdownItem[];
-    } | null;
-    if (!cached || !Array.isArray(cached.items) || Date.now() - cached.savedAt > DROPDOWN_CACHE_MS) return null;
-    return cached.items;
+    localStorage.removeItem(DROPDOWN_CACHE_KEY);
   } catch {
-    return null; // storage blocked or unreadable: ask the API
-  }
-}
-
-function writeDropdownCache(items: ApiServiceDropdownItem[]): void {
-  try {
-    localStorage.setItem(DROPDOWN_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items }));
-  } catch {
-    // storage blocked or full: the list is simply requested again next time
+    // storage blocked: the live request below is enough
   }
 }
 
 /**
- * Published services for menus: the copy saved in the browser, else the API.
- * An empty or failed answer is not saved, so the next call tries again. Browser only.
+ * Published services for menus. Always asks the API so a slug edited in the CMS
+ * is the one used by the next service link click. Browser only.
  */
 export function getServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
-  const cached = readDropdownCache();
-  if (cached) return Promise.resolve(cached);
+  forgetSavedDropdown();
 
-  dropdownRequest ??= fetchPublicServicesDropdown()
-    .then((items) => {
-      if (items.length > 0) writeDropdownCache(items);
-      return items;
-    })
-    .finally(() => {
-      dropdownRequest = null;
-    });
+  dropdownRequest ??= fetchPublicServicesDropdown().finally(() => {
+    dropdownRequest = null;
+  });
   return dropdownRequest;
 }
 
 /** Published services for menus: GET /api/services/public. Empty list if the API is down. */
 async function fetchPublicServicesDropdown(): Promise<ApiServiceDropdownItem[]> {
-  const data = await getPublic<ApiServiceDropdownItem[]>("/services/public");
-  if (!Array.isArray(data)) return [];
+  try {
+    const res = await fetch(`${API_BASE_URL}/services/public`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: ApiServiceDropdownItem[] };
+    const data = json.data;
+    if (!Array.isArray(data)) return [];
 
-  return data.filter(
-    (item) =>
-      Boolean(item) &&
-      typeof item.slug === "string" &&
-      item.slug.trim().length > 0 &&
-      (typeof item.serviceName === "string" || typeof item.title === "string"),
-  );
+    return data.filter(
+      (item) =>
+        Boolean(item) &&
+        typeof item.slug === "string" &&
+        item.slug.trim().length > 0 &&
+        (typeof item.serviceName === "string" || typeof item.title === "string"),
+    );
+  } catch {
+    return [];
+  }
 }
