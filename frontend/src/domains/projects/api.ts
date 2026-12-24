@@ -130,13 +130,6 @@ function mapRelatedProject(item: ProjectApiItem): Project {
   };
 }
 
-const RELATED_PROJECT_LIMIT = 3;
-
-function relatedPageMeta(meta: PageMeta, page: number, limit: number): PageMeta {
-  const total = Math.min(meta.total, RELATED_PROJECT_LIMIT);
-  return { total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
-}
-
 export async function getProjectDetail(
   slug: string,
 ): Promise<PublicItem<{ project: Project; related: Project[]; relatedMeta: PageMeta }>> {
@@ -152,21 +145,15 @@ export async function getProjectDetail(
     : (result.related?.data ?? []);
   const related = relatedItems.map(mapRelatedProject);
   const meta = !Array.isArray(result.related) ? result.related?.meta : undefined;
-  let total = meta?.total ?? related.length;
-  // The detail endpoint can report only the same-category count on a full page.
-  // All other published projects are eligible as fallback related projects.
-  if (meta && total < RELATED_PROJECT_LIMIT) {
-    const published = await getPublicPage<ProjectApiItem>("/projects/public?page=1&limit=1");
-    if (published) total = Math.max(total, published.meta.total - 1);
-  }
-  const relatedMeta = relatedPageMeta({ total, page: 1, limit, totalPages: 1 }, 1, limit);
+  // The detail total can omit other categories until the fallback runs.
+  // Count all published projects, excluding the project currently open.
+  const published = await getPublicPage<ProjectApiItem>("/projects/public?page=1&limit=3");
+  const total = published ? Math.max(0, published.meta.total - 1) : (meta?.total ?? related.length);
+  const relatedMeta = { total, page: 1, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
   return { project, related, relatedMeta };
 }
 
 export async function getRelatedProjectsPage(slug: string, page: number, limit: number) {
-  const offset = (page - 1) * limit;
-  const remaining = RELATED_PROJECT_LIMIT - offset;
-  if (remaining <= 0) return null;
   const result = await getPublicItem<ApiProject>(
     "/projects/public/" + encodeURIComponent(slug) + "?limit=" + limit + "&page=" + page,
   );
@@ -174,7 +161,7 @@ export async function getRelatedProjectsPage(slug: string, page: number, limit: 
     return null;
   }
   return {
-    projects: result.related.data.slice(0, Math.min(limit, remaining)).map(mapRelatedProject),
-    meta: relatedPageMeta(result.related.meta, page, limit),
+    projects: result.related.data.map(mapRelatedProject),
+    meta: result.related.meta,
   };
 }
