@@ -12,6 +12,7 @@ import {
   emptyToUndefined,
   OptionalNullableString,
 } from '../../../common/dto/dto-transforms';
+import { SeoMetaDto } from '../../../common/dto/seo-meta.dto';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
 
 const parseJsonArray = ({ value }: { value: unknown }) => {
@@ -57,7 +58,7 @@ const parseStringArray = ({ value }: { value: unknown }) => {
   return value;
 };
 
-export class CreateProjectDto {
+export class CreateProjectDto extends SeoMetaDto {
   @ApiProperty({ example: 'National Highway Corridor Upgrade', maxLength: 255 })
   @IsString()
   @IsNotEmpty()

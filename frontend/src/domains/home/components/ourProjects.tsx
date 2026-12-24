@@ -36,7 +36,7 @@ function ArrowIcon({ className }: { className?: string }) {
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <Typography as="p" variant="body" className="font-55-roman text-[#676767] uppercase">
         {label}
       </Typography>
@@ -47,7 +47,7 @@ function Meta({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Inside of one card (see LAYOUT at the top of the file). */
+/** Inside of one card (see CARD SIZE below). */
 function ProjectCardContent({
   project,
   showReadMore = true,
@@ -59,8 +59,8 @@ function ProjectCardContent({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:col-start-1 lg:row-start-1 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)]">
-      {/* Image: centered in the right column, slightly smaller than the column */}
-      <div className="relative order-1 min-h-[160px] min-w-0 flex-1 overflow-hidden md:order-2 md:min-h-0">
+      {/* Image: fixed 4:3 area on mobile (same on every card), right column from md */}
+      <div className="relative order-1 aspect-[4/3] w-full min-w-0 shrink-0 overflow-hidden max-md:max-h-[42svh] md:order-2 md:aspect-auto">
         <div className="absolute inset-0 flex items-center justify-center p-[clamp(12px,2.4vw,48px)]">
           <div className="relative aspect-[4/3] max-h-full w-full max-w-[100%] md:max-w-[95%] lg:max-w-[92%]">
             {imageSrc ? (
@@ -69,8 +69,6 @@ function ProjectCardContent({
                 alt={title}
                 fill
                 sizes="(min-width: 1024px) 45vw, (min-width: 768px) 55vw, 90vw"
-                // Images from the CMS are full URLs (R2 / CDN), so they skip the Next image optimizer
-                unoptimized={/^https?:\/\//i.test(imageSrc)}
                 className="object-cover"
               />
             ) : (
@@ -80,8 +78,8 @@ function ProjectCardContent({
         </div>
       </div>
 
-      {/* Info */}
-      <div className="order-2 flex min-w-0 shrink-0 flex-col gap-[clamp(20px,3vw,40px)] p-[clamp(16px,2.4vw,48px)] pt-0 md:order-1 md:justify-between md:border-r md:border-black md:pt-[clamp(16px,2.4vw,48px)]">
+      {/* Info: takes any extra height on mobile, details and button stay at the bottom */}
+      <div className="order-2 flex min-w-0 flex-1 flex-col justify-between gap-[clamp(20px,3vw,40px)] p-[clamp(16px,2.4vw,48px)] pt-0 md:order-1 md:border-r md:border-black md:pt-[clamp(16px,2.4vw,48px)]">
         <div className="flex flex-col items-start gap-[clamp(12px,1.6vw,32px)]">
           {category && (
             <Typography
@@ -99,7 +97,8 @@ function ProjectCardContent({
         </div>
 
         <div className="flex flex-col gap-[clamp(16px,2vw,32px)]">
-          <div className="flex flex-wrap gap-x-[clamp(24px,4vw,72px)] gap-y-3">
+          {/* Two equal columns on mobile, so client and location line up on every card */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:flex md:flex-wrap md:gap-x-[clamp(24px,4vw,72px)]">
             {clientName && <Meta label={HOME_PROJECTS_CONTENT.clientLabel} value={clientName} />}
             {location && <Meta label={HOME_PROJECTS_CONTENT.locationLabel} value={location} />}
           </div>
@@ -123,16 +122,15 @@ function ProjectCardContent({
 
 /*
   CARD SIZE
-  The sizes below are MINIMUMS (a card is never cut off) and never taller than the screen, so the stacking
-  effect keeps working on wide screens too:
-  - < 768px  : at least one screen high (max 620px)
+  The sizes below are MINIMUMS (a card is never cut off):
+  - < 768px  : no fixed minimum. Height comes from the image + text.
   - 768-1023 : at least 400px (or the screen height, if that is smaller)
   - >= 1024  : a grid with one cell. An invisible spacer (ratio 1180 x 580, but never taller than the screen)
                holds the minimum height and the card content sits on top of it.
   On top of that, useEqualCardHeights() makes every card as tall as the tallest one.
 */
 const CARD_BASE =
-  "flex flex-col min-h-[min(calc(100svh_-_var(--projects-top)_-_24px),620px)] bg-white " +
+  "flex flex-col bg-white " +
   "md:min-h-[min(400px,calc(100svh_-_var(--projects-top)_-_24px))] " +
   "lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)] lg:before:col-start-1 lg:before:row-start-1 lg:before:block lg:before:w-full lg:before:aspect-[1180/580] lg:before:max-h-[calc(100svh_-_var(--projects-top)_-_24px)] lg:before:content-['']";
 

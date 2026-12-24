@@ -20,6 +20,7 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -47,6 +48,8 @@ const PROJECT_FORM_PROPERTIES = {
   location: { type: 'string', example: 'Karnataka, India' },
   serviceScope: { type: 'string', example: 'EPC / Civil Infrastructure' },
   shortDescription: { type: 'string' },
+  metaTitle: { type: 'string' },
+  metaDescription: { type: 'string' },
   cardImage: { type: 'string', format: 'binary' },
   bannerImage: { type: 'string', format: 'binary' },
   galleryImages: {
@@ -78,10 +81,22 @@ export class ProjectsController {
 
   @Public()
   @Get('public/:slug')
-  @ApiOperation({ summary: 'Get a published project by slug (public)' })
-  @ApiOkResponse({ description: 'Project details' })
-  async findPublishedBySlug(@Param('slug') slug: string) {
-    const data = await this.projectsService.findPublishedBySlug(slug);
+  @ApiOperation({
+    summary: 'Get a published project by slug with related projects (public)',
+  })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiOkResponse({ description: 'Project details with related projects' })
+  async findPublishedBySlug(
+    @Param('slug') slug: string,
+    @Query('limit') limit?: string,
+    @Query('page') page?: string,
+  ) {
+    const data = await this.projectsService.findPublishedBySlug(
+      slug,
+      limit ? parseInt(limit, 10) : undefined,
+      page ? parseInt(page, 10) : undefined,
+    );
     return {
       statusCode: HttpStatus.OK,
       data,
@@ -106,7 +121,7 @@ export class ProjectsController {
   })
   @UseInterceptors(
     FileFieldsInterceptor(PROJECT_UPLOAD_FIELDS, {
-      limits: { fileSize: 20 * 1024 * 1024 },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   async create(
@@ -177,7 +192,7 @@ export class ProjectsController {
   })
   @UseInterceptors(
     FileFieldsInterceptor(PROJECT_UPLOAD_FIELDS, {
-      limits: { fileSize: 20 * 1024 * 1024 },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   async update(

@@ -87,15 +87,10 @@ export const CAREERS_CONTENT = {
   description:
     "Share your details and experience. We’ll contact you if your profile suits our opportunities.",
   positionLabel: "Position applying for",
-  positionPlaceholder: "Select a position",
-  positions: [
-    "Site Engineer",
-    "Project Manager",
-    "Civil Engineer",
-    "Architect",
-    "Quantity Surveyor",
-    "Other",
-  ],
+ positionPlaceholder: "Type the position you’re applying for",
+
+// inside errors:
+position: "Please enter your position.",
   otherOption: "Other",
   customPositionLabel: "Your position",
   customPositionPlaceholder: "Type your position",

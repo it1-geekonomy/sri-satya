@@ -21,9 +21,9 @@ export const WHO_WE_ARE = {
   ],
   /** One photo split into three panels: left, centre (taller), right. */
   collage: {
-    left: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663371449-kalpm-rectangle-25-16-.webp", width: 222, height: 472 },
-    center: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663464927-ztdws-rectangle-17-1-.webp", width: 270, height: 572 },
-    right: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1797663528261-805ag-rectangle-26-2-.webp", width: 222, height: 472 },
+    left: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798028227852-piz9w-rectangle-25-4-.webp", width: 222, height: 472 },
+    center: { src:   "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798087569825-udmxi-rectangle-17-3-1-.webp", width: 270, height: 572 },
+    right: { src: "https://pub-88ceae84120e4b1b949fe39c82f1cb5f.r2.dev/website/1798028259944-ip3wm-rectangle-26.webp", width: 222, height: 472 },
     alt: "Engineer in a hard hat reviewing building plans at a construction site",
   },
 } as const;
@@ -63,6 +63,6 @@ export const CLIENTS = {
 export const CERTIFICATIONS = {
   eyebrow: "OUR CREDENTIALS",
   title: "CERTIFICATIONS",
-  text: "Adhering to globally recognised standards in quality, safety and environmental management across our projects.",
+  text: "Adhering to globally recognized standards in quality, safety and environmental management across our projects.",
   // Certificate images come from the CMS (admin → Certifications) — see ./api.ts
 } as const;

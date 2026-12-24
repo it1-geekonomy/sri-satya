@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getPublic, getPublicItem, resolveApiAssetUrl } from "@/lib/api";
-import { buildPageMetadata, SERVICE_SLUG_SEO } from "@/shared/constants/seo";
 
 export type ApiServiceDropdownItem = {
   slug: string;
@@ -29,6 +28,8 @@ export type ApiServiceDetail = {
   title: string;
   slug: string;
   shortDescription: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   serviceImageUrl: string | null;
   content: string | null;
   scopeItems: ApiServiceScopeItem[];
@@ -49,6 +50,7 @@ export type ResolvedServiceDetail = {
   imageUrl: string | null;
   imageAlt: string;
   overview: readonly string[];
+  contentHtml: string | null;
   scope: readonly ApiServiceScopeItem[];
   related: readonly RelatedServiceCard[];
 };
@@ -97,6 +99,7 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
   const contentParagraphs = htmlToParagraphs(api.content);
   const shortParagraphs = splitParagraphs(api.shortDescription);
   const overview = contentParagraphs.length > 0 ? contentParagraphs : shortParagraphs;
+  const contentHtml = api.content?.trim() ? api.content : null;
 
   const scope = Array.isArray(api.scopeItems)
     ? api.scopeItems
@@ -132,6 +135,7 @@ export function mapApiServiceToDetail(api: ApiServiceDetail): ResolvedServiceDet
       : null,
     imageAlt: titleText || "Service image",
     overview,
+    contentHtml,
     scope,
     related,
   };
@@ -151,21 +155,22 @@ export async function getServiceDetail(
   return mapApiServiceToDetail(result);
 }
 
+/**
+ * SEO for a service details page (runs on the server, in generateMetadata): ONLY the CMS Meta Title / Meta Description.
+ * Not filled in the CMS → not set (no fallback to other fields).
+ */
 export async function getServicePageMetadata(slug: string): Promise<Metadata> {
   const path = `/services/${slug}`;
-  const preset = SERVICE_SLUG_SEO[slug];
-  if (preset) {
-    return buildPageMetadata(path, preset.title, preset.description);
-  }
-
-  const service = await getServiceDetail(slug);
+  const service = await getPublicItem<ApiServiceDetail>(
+    `/services/public/${encodeURIComponent(slug)}`,
+  );
   if (!service || service === "not-found") {
-    return { title: "Service Not Found", alternates: { canonical: path } };
+    return { title: null, description: null, alternates: { canonical: path } };
   }
 
   return {
-    title: service.title.join(" "),
-    description: service.summary || service.overview[0],
+    title: service.metaTitle?.trim() ? { absolute: service.metaTitle.trim() } : null,
+    description: service.metaDescription?.trim() || null,
     alternates: { canonical: path },
   };
 }

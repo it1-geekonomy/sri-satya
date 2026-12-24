@@ -19,13 +19,14 @@ type Status = "loading" | "idle" | "error";
 export function usePagedList<T>(
   loadPage: (page: number) => Promise<{ items: T[]; meta: PageMeta } | null>,
   getKey: (item: T) => string,
-  options: { autoPagesPerClick?: number } = {},
+  options: { autoPagesPerClick?: number; initialData?: { items: T[]; meta: PageMeta } | null } = {},
 ) {
   const autoPagesPerClick = options.autoPagesPerClick ?? Infinity;
-  const [items, setItems] = useState<T[]>([]);
-  const [page, setPage] = useState(0); // last page loaded
-  const [totalPages, setTotalPages] = useState(0);
-  const [status, setStatus] = useState<Status>("loading");
+  const initialData = options.initialData ?? null;
+  const [items, setItems] = useState<T[]>(() => initialData?.items ?? []);
+  const [page, setPage] = useState(() => initialData?.meta.page ?? 0); // last page loaded
+  const [totalPages, setTotalPages] = useState(() => initialData?.meta.totalPages ?? 0);
+  const [status, setStatus] = useState<Status>(() => (initialData ? "idle" : "loading"));
   const [autoLoad, setAutoLoad] = useState(false);
   const busy = useRef(false);
   const autoPagesLeft = useRef(0); // pages that may still load by scrolling since the last click
@@ -55,7 +56,13 @@ export function usePagedList<T>(
     [loadPage, getKey],
   );
 
+  const hasInitialData = useRef(initialData !== null);
+
   useEffect(() => {
+    if (hasInitialData.current) {
+      hasInitialData.current = false;
+      return;
+    }
     load(1);
   }, [load]);
 

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Typography } from "@/lib/Typography";
+import { CmsRichContent } from "@/shared/components/cms-rich-content/CmsRichContent";
 import type { Blog } from "@/shared/constants/blogtypes";
 
 export default function BlogInfo({ blog }: { blog: Blog }) {
@@ -11,7 +12,7 @@ export default function BlogInfo({ blog }: { blog: Blog }) {
             variant="heading-2"
             as="h1"
             id="blog-title"
-            className="text-black"
+            className="text-black max-md:leading-[1.15]"
           >
             {blog.title}
           </Typography>
@@ -32,6 +33,16 @@ export default function BlogInfo({ blog }: { blog: Blog }) {
                 >
                   {item.text}
                 </Typography>
+              );
+            }
+
+            if (item.type === "html") {
+              return (
+                <CmsRichContent
+                  key={key}
+                  html={item.html}
+                  className="text-left tracking-[0.04em] text-[#2C2C2C]"
+                />
               );
             }
 

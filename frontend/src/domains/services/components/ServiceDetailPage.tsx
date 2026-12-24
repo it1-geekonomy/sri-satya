@@ -10,6 +10,7 @@ import CtaSection from "@/shared/components/CTAsection";
 import { Container } from "@/shared/components/container/Container";
 import { DetailStatus } from "@/shared/components/detail-status/DetailStatus";
 import { SectionEyebrow } from "@/shared/components/section-eyebrow/SectionEyebrow";
+import { CmsRichContent } from "@/shared/components/cms-rich-content/CmsRichContent";
 import { getServiceDetail } from "../api";
 
 /**
@@ -73,9 +74,13 @@ export default function ServiceDetailPage({ slug }: { slug: string }) {
             <section aria-labelledby="service-overview" className="flex flex-col items-center gap-4 text-center md:items-start md:gap-[clamp(1.125rem,1.36vw,1.625rem)] md:text-left">
               <SectionEyebrow textCase="uppercase">Overview</SectionEyebrow>
               <Typography as="h2" id="service-overview" variant="heading-3">About the service</Typography>
-              {service.overview.map((copy, index) => (
-                <Typography key={`${index}-${copy.slice(0, 24)}`} variant="body-1" className="w-full text-left text-[#393431]">{copy}</Typography>
-              ))}
+              {service.contentHtml ? (
+                <CmsRichContent html={service.contentHtml} className="w-full text-left text-[#393431]" />
+              ) : (
+                service.overview.map((copy, index) => (
+                  <Typography key={`${index}-${copy.slice(0, 24)}`} variant="body-1" className="w-full text-left text-[#393431]">{copy}</Typography>
+                ))
+              )}
             </section>
             {service.scope.length > 0 && (
               <section aria-labelledby="service-scope" className="flex flex-col items-center gap-4 text-center md:items-stretch md:gap-6 md:text-left">

@@ -211,6 +211,8 @@ describe('Blogs DTO Validation', () => {
         shortDescription: null,
         contentBeforeImage: '   ',
         contentAfterImage: 'null',
+        metaTitle: null,
+        metaDescription: 'null',
       },
       { type: 'body', metatype: UpdateBlogDto },
     );
@@ -218,6 +220,8 @@ describe('Blogs DTO Validation', () => {
     assert.equal(dto.shortDescription, null);
     assert.equal(dto.contentBeforeImage, null);
     assert.equal(dto.contentAfterImage, null);
+    assert.equal(dto.metaTitle, null);
+    assert.equal(dto.metaDescription, null);
     assert.equal(dto.title, undefined);
   });
 });

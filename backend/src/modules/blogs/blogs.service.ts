@@ -23,6 +23,18 @@ import { UpdateBlogDto } from './dto/update-blog.dto';
 const CDN_FOLDER = 'blogs';
 const MAX_SLUG_LENGTH = 255;
 
+const PUBLIC_BLOG_CARD_SELECT = {
+  id: true,
+  slug: true,
+  title: true,
+  category: true,
+  blogDate: true,
+  shortDescription: true,
+  cardImageUrl: true,
+  bannerImageUrl: true,
+  contentImageUrl: true,
+} as const satisfies Prisma.BlogSelect;
+
 export interface BlogUploadFiles {
   cardImage?: CdnFile[];
   bannerImage?: CdnFile[];
@@ -71,6 +83,8 @@ export class BlogsService {
           contentImageUrl,
           cardImageUrl,
           bannerImageUrl,
+          metaTitle: nullableTrim(dto.metaTitle) ?? null,
+          metaDescription: nullableTrim(dto.metaDescription) ?? null,
           status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
         },
       });
@@ -116,6 +130,7 @@ export class BlogsService {
       [{ blogDate: 'desc' }, { createdAt: 'desc' }],
       query.page,
       query.limit,
+      PUBLIC_BLOG_CARD_SELECT,
     );
   }
 
@@ -150,6 +165,7 @@ export class BlogsService {
       [{ blogDate: 'desc' }, { createdAt: 'desc' }],
       safePage,
       safeLimit,
+      PUBLIC_BLOG_CARD_SELECT,
     );
 
     return {
@@ -214,6 +230,12 @@ export class BlogsService {
     }
     if (dto.contentAfterImage !== undefined) {
       data.contentAfterImage = nullableTrim(dto.contentAfterImage);
+    }
+    if (dto.metaTitle !== undefined) {
+      data.metaTitle = nullableTrim(dto.metaTitle);
+    }
+    if (dto.metaDescription !== undefined) {
+      data.metaDescription = nullableTrim(dto.metaDescription);
     }
     if (dto.status !== undefined) {
       data.status = dto.status as PrismaContentStatus;
@@ -314,11 +336,12 @@ export class BlogsService {
     return where;
   }
 
-  private async paginateBlogs(
+  private async paginateBlogs<TSelect extends Prisma.BlogSelect | undefined>(
     where: Prisma.BlogWhereInput,
     orderBy: Prisma.BlogOrderByWithRelationInput[],
     rawPage = 1,
     rawLimit = 20,
+    select?: TSelect,
   ) {
     const page = rawPage;
     const limit = rawLimit;
@@ -330,6 +353,7 @@ export class BlogsService {
         orderBy,
         skip,
         take: limit,
+        ...(select ? { select } : {}),
       }),
       this.prisma.blog.count({ where }),
     ]);

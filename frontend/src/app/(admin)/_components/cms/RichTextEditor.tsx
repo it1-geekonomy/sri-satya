@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { useEffect, useRef, useState } from "react";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
+import { TableKit } from "@tiptap/extension-table";
 import { cn } from "@/lib/cn";
+import { CMS_RICH_CONTENT_CLASS } from "@/lib/cmsHtml";
 import { useCmsDialog } from "./CmsDialogProvider";
 
 type RichTextEditorProps = {
@@ -52,6 +54,45 @@ function ToolbarButton({
   );
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** Excel / Sheets often paste tables as tab-separated plain text. */
+function plainTextToTableHtml(text: string): string | null {
+  const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+  if (!normalized.includes("\t")) return null;
+
+  const rows = normalized.split("\n").filter((row) => row.length > 0);
+  if (rows.length === 0) return null;
+
+  const cells = rows.map((row) => row.split("\t"));
+  const width = Math.max(...cells.map((row) => row.length));
+  if (width < 2 && rows.length < 2) return null;
+
+  const body = cells
+    .map((row, rowIndex) => {
+      const tag = rowIndex === 0 ? "th" : "td";
+      const padded = Array.from({ length: width }, (_, index) => row[index] ?? "");
+      return `<tr>${padded
+        .map((cell) => `<${tag}><p>${escapeHtml(cell.trim())}</p></${tag}>`)
+        .join("")}</tr>`;
+    })
+    .join("");
+
+  return `<table><tbody>${body}</tbody></table>`;
+}
+
+const EDITOR_CONTENT_CLASS = [
+  "min-h-[200px] max-h-[440px] overflow-auto p-3 font-45-light text-base leading-relaxed text-[#202020] focus:outline-none",
+  "[&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-[#8e8e8e] [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]",
+  CMS_RICH_CONTENT_CLASS,
+  "[&_.selectedCell]:bg-[#f3e8ea]",
+].join(" ");
+
 export function RichTextEditor({
   id,
   value,
@@ -62,18 +103,27 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const { prompt } = useCmsDialog();
   const [sourceMode, setSourceMode] = useState(false);
+  const editorRef = useRef<Editor | null>(null);
 
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
     extensions: [
       StarterKit.configure({
-        heading: { levels: [2, 3, 4] },
+        heading: { levels: [1, 2, 3, 4, 5, 6] },
         link: {
           openOnClick: false,
           HTMLAttributes: {
             rel: "noopener noreferrer",
             target: "_blank",
+          },
+        },
+      }),
+      TableKit.configure({
+        table: {
+          resizable: false,
+          HTMLAttributes: {
+            class: "cms-table",
           },
         },
       }),
@@ -85,8 +135,22 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         id,
-        class:
-          "min-h-[200px] max-h-[440px] overflow-y-auto p-3 font-45-light text-base leading-relaxed text-[#202020] focus:outline-none [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-[#8e8e8e] [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_a]:text-[#6b1720] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#6b1720] [&_blockquote]:pl-3 [&_blockquote]:italic [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:font-55-roman [&_h2]:text-lg [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:font-55-roman [&_h3]:text-base [&_h4]:mt-2 [&_h4]:mb-1 [&_h4]:font-55-roman [&_h4]:text-sm [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5",
+        class: EDITOR_CONTENT_CLASS,
+      },
+      handlePaste: (_view, event) => {
+        const clipboard = event.clipboardData;
+        if (!clipboard) return false;
+
+        const html = clipboard.getData("text/html");
+        if (/<table[\s>]/i.test(html)) return false;
+
+        const tableHtml = plainTextToTableHtml(clipboard.getData("text/plain"));
+        const current = editorRef.current;
+        if (!tableHtml || !current) return false;
+
+        event.preventDefault();
+        current.chain().focus().insertContent(tableHtml).run();
+        return true;
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -94,6 +158,10 @@ export function RichTextEditor({
       onChange(html);
     },
   });
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   useEffect(() => {
     if (!editor) return;
@@ -134,6 +202,7 @@ export function RichTextEditor({
   };
 
   const toolsDisabled = Boolean(disabled || sourceMode || !editor);
+  const inTable = Boolean(editor?.isActive("table"));
 
   return (
     <div
@@ -143,7 +212,6 @@ export function RichTextEditor({
         disabled && "opacity-60",
       )}
     >
-      {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#e5e5e2] bg-[#fafaf9] px-2 py-1.5">
         <div className="flex flex-wrap items-center gap-0.5">
           <ToolbarButton
@@ -232,6 +300,56 @@ export function RichTextEditor({
             disabled={toolsDisabled}
             onClick={() => editor?.chain().focus().toggleBlockquote().run()}
           />
+          <ToolbarButton
+            label="Table"
+            title="Insert table"
+            className="font-55-roman"
+            active={inTable}
+            disabled={toolsDisabled}
+            onClick={() =>
+              editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+            }
+          />
+
+          {inTable && (
+            <>
+              <ToolbarButton
+                label="+ Row"
+                title="Add row below"
+                className="font-55-roman"
+                disabled={toolsDisabled}
+                onClick={() => editor?.chain().focus().addRowAfter().run()}
+              />
+              <ToolbarButton
+                label="+ Col"
+                title="Add column after"
+                className="font-55-roman"
+                disabled={toolsDisabled}
+                onClick={() => editor?.chain().focus().addColumnAfter().run()}
+              />
+              <ToolbarButton
+                label="- Row"
+                title="Delete row"
+                className="font-55-roman"
+                disabled={toolsDisabled}
+                onClick={() => editor?.chain().focus().deleteRow().run()}
+              />
+              <ToolbarButton
+                label="- Col"
+                title="Delete column"
+                className="font-55-roman"
+                disabled={toolsDisabled}
+                onClick={() => editor?.chain().focus().deleteColumn().run()}
+              />
+              <ToolbarButton
+                label="Del Table"
+                title="Delete table"
+                className="font-55-roman"
+                disabled={toolsDisabled}
+                onClick={() => editor?.chain().focus().deleteTable().run()}
+              />
+            </>
+          )}
 
           <span aria-hidden="true" className="mx-1 h-4 w-px bg-[#d6d6d2]" />
 
@@ -284,7 +402,6 @@ export function RichTextEditor({
         </button>
       </div>
 
-      {/* Editor surface */}
       {sourceMode ? (
         <textarea
           id={id}

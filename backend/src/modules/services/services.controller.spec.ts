@@ -299,19 +299,34 @@ describe('Services DTO Validation', () => {
 
   it('clears nullable UpdateServiceDto fields when null, empty, or "null" is passed', async () => {
     const dto = await pipe.transform(
-      { shortDescription: null, content: 'null', title: undefined },
+      {
+        shortDescription: null,
+        content: 'null',
+        metaTitle: null,
+        metaDescription: 'null',
+        title: undefined,
+      },
       { type: 'body', metatype: UpdateServiceDto },
     );
 
     assert.equal(dto.shortDescription, null);
     assert.equal(dto.content, null);
+    assert.equal(dto.metaTitle, null);
+    assert.equal(dto.metaDescription, null);
     assert.equal(dto.title, undefined);
 
     const emptyDto = await pipe.transform(
-      { shortDescription: '   ', content: '' },
+      {
+        shortDescription: '   ',
+        content: '',
+        metaTitle: '  ',
+        metaDescription: '',
+      },
       { type: 'body', metatype: UpdateServiceDto },
     );
     assert.equal(emptyDto.shortDescription, null);
     assert.equal(emptyDto.content, null);
+    assert.equal(emptyDto.metaTitle, null);
+    assert.equal(emptyDto.metaDescription, null);
   });
 });
