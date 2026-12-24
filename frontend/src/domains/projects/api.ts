@@ -43,6 +43,7 @@ function toProjectSummary(project: ProjectApiItem): ProjectSummary {
     category: project.category,
     clientName: project.clientName,
     location: project.location ?? null,
+    completionStatus: project.completionStatus?.trim() || null,
     cardImageUrl: project.cardImageUrl ?? project.bannerImageUrl ?? null,
   };
 }
