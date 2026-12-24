@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { getBlogMeta } from "@/domains/blogs/api";
 import { BlogDetail } from "@/domains/blogs/components/BlogDetail";
 import { blogs } from "@/shared/constants/blogslug";
 import CtaSection from "@/shared/components/CTAsection";
@@ -20,13 +19,8 @@ export async function generateMetadata({
 
   const { slug } = await params;
   const path = `/blogs/${slug}`;
-  // SEO only from the CMS (Meta Title / Meta Description). Not filled → not set (no fallback to other fields).
-  const meta = await getBlogMeta(slug);
-  return {
-    ...(meta?.title ? { title: { absolute: meta.title } } : {}),
-    ...(meta?.description ? { description: meta.description } : {}),
-    alternates: { canonical: path },
-  };
+  // No API call on the server: the CMS Meta Title / Meta Description are set in the browser (see BlogDetail).
+  return { alternates: { canonical: path } };
 }
 
 /**
